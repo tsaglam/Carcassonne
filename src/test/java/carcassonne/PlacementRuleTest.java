@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import carcassonne.control.state.StateManning;
+import carcassonne.model.Player;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.tile.Tile;
@@ -105,6 +106,22 @@ public class PlacementRuleTest extends CarcassonneTest { // TODO add tests for m
         assertFalse(grid.place(0, 1, new Tile(TileType.CastleCenter)));
         assertFalse(grid.place(0, 2, new Tile(TileType.CastleCenter)));
         assertFalse(grid.place(2, 0, new Tile(TileType.CastleCenter)));
+    }
+
+    @Test
+    @DisplayName("Placing a meeple on a road claimed by another player")
+    void testPlacingMeepleOnClaimedPatternIsNotAllowed() {
+        game.newRound(2, 3, 3);
+        game.placeTileAndMeeple(TileType.Road, TILTED_LEFT, 0, 1, GridDirection.CENTER);
+        // Player 2 extends the claimed road:
+        game.placeTile(TileType.Road, TILTED_LEFT, 2, 1);
+        Player player = game.getRound().getPlayer(1);
+        Tile extendingTile = game.getGrid().getSpot(2, 1).getTile();
+        assertFalse(extendingTile.allowsPlacingMeeple(GridDirection.CENTER, player, settings));
+        // The request is rejected and the turn continues:
+        game.state().placeMeeple(GridDirection.CENTER);
+        assertState(StateManning.class);
+        assertEquals(7, player.getFreeMeeples(), "Player 2 should keep all meeples!");
     }
 
     @Test
