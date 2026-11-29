@@ -2,10 +2,8 @@ package carcassonne.view.secondary;
 
 import java.awt.Color;
 import java.awt.GridBagConstraints;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -19,7 +17,6 @@ import carcassonne.settings.GameSettings;
 import carcassonne.util.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * A view for the placement of Meeples on the Tile that was placed previously.
@@ -27,8 +24,8 @@ import carcassonne.view.util.ThreadingUtil;
  */
 public class MeepleView extends SecondaryView {
     private static final long serialVersionUID = 1449264387665531286L;
-    private final Map<GridDirection, JButton> meepleButtons;
-    private final Map<TerrainType, ImageIcon> placementButtonIcons;
+    private Map<GridDirection, JButton> meepleButtons;
+    private final Map<TerrainType, ImageIcon> meepleIcons;
     private Color defaultButtonColor;
     private Tile tile;
 
@@ -39,8 +36,7 @@ public class MeepleView extends SecondaryView {
      */
     public MeepleView(ControllerFacade controller, MainView ui) {
         super(controller, ui);
-        meepleButtons = new HashMap<>();
-        placementButtonIcons = new ConcurrentHashMap<>();
+        meepleIcons = new HashMap<>();
         buildButtonSkip();
         buildButtonGrid();
         pack();
@@ -58,7 +54,8 @@ public class MeepleView extends SecondaryView {
         }
         this.tile = tile;
         setCurrentPlayer(currentPlayer);
-        ThreadingUtil.runAndCallback(this::computePlacementButtonUpdates, this::applyPlacementButtonUpdates);
+        updatePlacementButtons();
+        showUI();
     }
 
     // build button grid
@@ -66,6 +63,7 @@ public class MeepleView extends SecondaryView {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.fill = GridBagConstraints.BOTH;
         constraints.gridwidth = 1;
+        meepleButtons = new HashMap<>();
         int index = 0;
         for (GridDirection direction : GridDirection.byRow()) {
             JButton button = new PlacementButton(controller, direction);
@@ -90,39 +88,34 @@ public class MeepleView extends SecondaryView {
     }
 
     /**
-     * Computes the current placement options for the meepleButtons, without touching the buttons.
-     * @return the button updates for each grid direction.
+     * Updates the meepleButtons to reflect the current placement options.
      */
-    private Map<GridDirection, PlacementButtonUpdate> computePlacementButtonUpdates() {
-        Map<GridDirection, PlacementButtonUpdate> updates = new EnumMap<>(GridDirection.class);
+    private void updatePlacementButtons() {
         for (GridDirection direction : GridDirection.values()) {
             TerrainType terrain = tile.getTerrain(direction);
             boolean placeable = tile.hasMeepleSpot(direction) && controller.getSettings().getMeepleRule(terrain);
-            TerrainType iconTerrain = placeable ? terrain : TerrainType.OTHER;
-            ImageIcon icon = placementButtonIcons.computeIfAbsent(iconTerrain,
-                    it -> ImageLoadingUtil.createHighDpiImageIcon(GameSettings.getMeeplePath(it, false)));
-            boolean enabled = placeable && tile.allowsPlacingMeeple(direction, currentPlayer, controller.getSettings());
-            Color background = enabled ? defaultButtonColor : currentPlayer.getColor().lightColor();
-            updates.put(direction, new PlacementButtonUpdate(icon, enabled, background));
+            JButton button = meepleButtons.get(direction);
+            if (placeable) {
+                button.setIcon(getMeepleIcon(terrain));
+            } else {
+                button.setIcon(getMeepleIcon(TerrainType.OTHER));
+            }
+            if (placeable && tile.allowsPlacingMeeple(direction, currentPlayer, controller.getSettings())) {
+                button.setEnabled(true);
+                button.setBackground(defaultButtonColor);
+            } else {
+                button.setEnabled(false);
+                button.setBackground(currentPlayer.getColor().lightColor());
+            }
         }
-        return updates;
     }
 
     /**
-     * Updates the meepleButtons to reflect the current placement options and shows the view.
-     * @param updates are the button updates for each grid direction.
+     * Returns the meeple icon for a terrain type, which is loaded only once.
+     * @param terrain is the terrain type of the meeple.
+     * @return the meeple icon.
      */
-    private void applyPlacementButtonUpdates(Map<GridDirection, PlacementButtonUpdate> updates) {
-        for (Map.Entry<GridDirection, PlacementButtonUpdate> entry : updates.entrySet()) {
-            JButton button = meepleButtons.get(entry.getKey());
-            PlacementButtonUpdate update = entry.getValue();
-            button.setIcon(update.icon());
-            button.setEnabled(update.enabled());
-            button.setBackground(update.background());
-        }
-        showUI();
-    }
-
-    private record PlacementButtonUpdate(ImageIcon icon, boolean enabled, Color background) {
+    private ImageIcon getMeepleIcon(TerrainType terrain) {
+        return meepleIcons.computeIfAbsent(terrain, it -> ImageLoadingUtil.createHighDpiImageIcon(GameSettings.getMeeplePath(it, false)));
     }
 }
