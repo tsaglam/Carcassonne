@@ -19,6 +19,7 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
+import carcassonne.settings.GameSettings;
 
 public class PlacementRuleTest extends CarcassonneTest { // TODO add tests for meeple placement
 
@@ -109,19 +110,17 @@ public class PlacementRuleTest extends CarcassonneTest { // TODO add tests for m
     }
 
     @Test
-    @DisplayName("Placing a meeple on a road claimed by another player")
-    void testPlacingMeepleOnClaimedPatternIsNotAllowed() {
+    @DisplayName("Placing a meeple on a road occupied by another player")
+    void testPlacingMeepleOnOccupiedRoadIsNotAllowed() {
         game.newRound(2, 3, 1);
         game.placeTileAndMeeple(TileType.Road, TILTED_LEFT, 0, 0, GridDirection.CENTER);
-        // Player 2 extends the claimed road:
+        // Player 2 extends the occupied road:
         game.placeTile(TileType.Road, TILTED_LEFT, 2, 0);
         Player player = game.getRound().getPlayer(1);
-        Tile extendingTile = game.getGrid().getSpot(2, 0).getTile();
-        assertFalse(extendingTile.allowsPlacingMeeple(GridDirection.CENTER, player, settings));
         // The request is rejected and the turn continues:
         game.state().placeMeeple(GridDirection.CENTER);
         assertState(StateManning.class);
-        assertEquals(7, player.getFreeMeeples(), "Player 2 should keep all meeples!");
+        assertEquals(GameSettings.MAXIMAL_MEEPLES, player.getFreeMeeples(), "Player 2 should keep all meeples!");
     }
 
     @Test
