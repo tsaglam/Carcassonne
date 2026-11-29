@@ -81,6 +81,34 @@ public class ScoreTest extends CarcassonneTest {
         assertEquals(expectedScore, game.getRound().getPlayer(1).getScore());
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @DisplayName("2 players share an unfinished castle at game end")
+    void testSharedUnfinishedCastleScoring(boolean splitScore) {
+        int castleTiles = 3;
+        int unfinishedCastleScore = castleTiles; // 1 per tile, no emblems
+        int expectedScore = splitScore ? (int) Math.ceil(unfinishedCastleScore / 2.0) : unfinishedCastleScore;
+        settings.setSplitPatternScore(splitScore);
+
+        // Setup (the starting tile is at 1,0):
+        game.newRound(2, 3, 2);
+        game.placeTileWithoutMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 0, 0);
+        game.placeTileWithoutMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 2, 0);
+
+        // Player 1 places the closed left end of the castle:
+        game.placeTileAndMeeple(TileType.CastleWall, TileRotation.TILTED_RIGHT, 0, 1, GridDirection.EAST);
+
+        // Player 2 places the right part, which is open towards the grid edge:
+        game.placeTileAndMeeple(TileType.CastleTube, 2, 1, GridDirection.WEST);
+
+        // Player 1 connects, the grid is full after this tile and the game ends with an unfinished castle:
+        game.placeTileWithoutMeeple(TileType.CastleTube, 1, 1);
+        assertState(StateGameOver.class);
+
+        assertEquals(expectedScore, game.getRound().getPlayer(0).getScore());
+        assertEquals(expectedScore, game.getRound().getPlayer(1).getScore());
+    }
+
     @Test
     @DisplayName("Player with more meeples takes a shared castle")
     void testMajorityTakesSharedCastle() {
