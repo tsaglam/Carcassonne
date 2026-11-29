@@ -52,6 +52,25 @@ public class TestGame {
         state().newRound(numberOfPlayers);
     }
 
+    /**
+     * Checks the game rules on every state change from now on.
+     */
+    public void checkRulesOnEveryStateChange() {
+        GameRuleChecker checker = new GameRuleChecker(settings);
+        stateMachine.setStateChangeListener(() -> {
+            if (getGrid() != null) {
+                checker.check(getRound(), getGrid(), getTileStack());
+            }
+        });
+    }
+
+    /**
+     * Checks the game rules once for the current state, for example after the game ended.
+     */
+    public void checkRules() {
+        new GameRuleChecker(settings).check(getRound(), getGrid(), getTileStack());
+    }
+
     public void abort() {
         assertNotEquals(StateIdle.class, state().getClass());
         state().abortGame();

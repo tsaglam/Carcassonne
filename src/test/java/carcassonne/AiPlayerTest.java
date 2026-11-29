@@ -2,6 +2,7 @@ package carcassonne;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import carcassonne.control.state.StateGameOver;
 import carcassonne.control.state.StateIdle;
+import carcassonne.model.terrain.TerrainType;
+import carcassonne.settings.GameSettings;
 import carcassonne.testutils.TestGame;
 
 /**
@@ -33,7 +36,10 @@ public class AiPlayerTest extends CarcassonneTest {
     @MethodSource("gameScenarios")
     @DisplayName("AI completes various game scenarios")
     void testVariousGameScenarios(GameScenario scenario) {
+        scenario.configuration.accept(settings);
+        game.checkRulesOnEveryStateChange();
         game.newRound(scenario.players, scenario.width, scenario.height);
+        game.checkRules();
         assertState(StateGameOver.class);
 
         game.skipPostGameStatistics();
@@ -43,9 +49,12 @@ public class AiPlayerTest extends CarcassonneTest {
     }
 
     private static Stream<Arguments> gameScenarios() {
-        return Stream.of(Arguments.of(new GameScenario("tiny grid", 2, 3, 3)), //
-                Arguments.of(new GameScenario("wide grid", 2, 25, 3)), //
-                Arguments.of(new GameScenario("many players", 5, 28, 5)));
+        return Stream.of(Arguments.of(new GameScenario("tiny grid", 2, 3, 3, it -> {
+        })), //
+                Arguments.of(new GameScenario("small grid, hand of tiles", 3, 4, 4, it -> it.setTilesPerPlayer(3))), //
+                Arguments.of(new GameScenario("many players", 5, 5, 5, it -> {
+                })), //
+                Arguments.of(new GameScenario("no field meeples", 2, 4, 4, it -> it.toggleMeepleRule(TerrainType.FIELDS))));
     }
 
     private void verifyAllPlayersScored(int numberOfPlayers) {
@@ -55,7 +64,7 @@ public class AiPlayerTest extends CarcassonneTest {
         }
     }
 
-    record GameScenario(String name, int players, int width, int height) {
+    record GameScenario(String name, int players, int width, int height, Consumer<GameSettings> configuration) {
         @Override
         public String toString() {
             return name + " (" + players + " players, " + width + "x" + height + ")";
