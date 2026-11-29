@@ -84,23 +84,35 @@ public class ScoreTest extends CarcassonneTest {
     @DisplayName("Completion of a road returns the meeple")
     void testRoadCompletion() {
         // Setup:
-        game.newRound(2, 3, 2);
+        game.newRound(2, 3, 1);
         Player player = game.getRound().getPlayer(0);
         // Player 1 starts the road west of the starting tile:
         game.placeTileAndMeeple(TileType.RoadEnd, TileRotation.TILTED_LEFT, 0, 0, GridDirection.EAST);
         assertEquals(6, player.getFreeMeeples());
         // Player 2 closes the road east of the starting tile:
         game.placeTileWithoutMeeple(TileType.RoadEnd, TileRotation.TILTED_RIGHT, 2, 0);
-        assertState(StatePlacing.class);
         assertEquals(3, player.getScore());
         assertEquals(7, player.getFreeMeeples(), "Meeple should be returned after the road is completed!");
     }
 
     @Test
-    @DisplayName("Unfinished castle with emblem at game end")
-    void testUnfinishedCastleScoring() {
+    @DisplayName("Completion of a castle with emblem")
+    void testCastleWithEmblemCompletion() {
+        // Setup:
         game.newRound(2, 3, 3);
         game.placeTileAndMeeple(TileType.CastleCenterSide, TileRotation.UPSIDE_DOWN, 1, 0, GridDirection.CENTER);
+        // Close the castle on both sides:
+        game.placeTileWithoutMeeple(TileType.CastleWall, TileRotation.TILTED_LEFT, 2, 0);
+        game.placeTileWithoutMeeple(TileType.CastleWall, TileRotation.TILTED_RIGHT, 0, 0);
+        assertState(StatePlacing.class);
+        assertEquals(10, game.getRound().getPlayer(0).getScore(), "Completed castle should score 2 per tile and 2 per emblem!");
+    }
+
+    @Test
+    @DisplayName("Unfinished castle with emblem at game end")
+    void testUnfinishedCastleScoring() {
+        game.newRound(2, 1, 3);
+        game.placeTileAndMeeple(TileType.CastleCenterSide, TileRotation.UPSIDE_DOWN, 0, 0, GridDirection.CENTER);
         assertEquals(0, game.getRound().getPlayer(0).getScore());
         game.abort();
         assertState(StateGameOver.class);
@@ -110,10 +122,8 @@ public class ScoreTest extends CarcassonneTest {
     @Test
     @DisplayName("Unfinished road at game end")
     void testUnfinishedRoadScoring() {
-        game.newRound(2, 3, 3);
-        game.placeTileAndMeeple(TileType.Road, TileRotation.TILTED_LEFT, 0, 1, GridDirection.CENTER);
-        assertEquals(0, game.getRound().getPlayer(0).getScore());
-        game.abort();
+        game.newRound(2, 2, 1);
+        game.placeTileAndMeeple(TileType.Road, TileRotation.TILTED_LEFT, 1, 0, GridDirection.CENTER);
         assertState(StateGameOver.class);
         assertEquals(2, game.getRound().getPlayer(0).getScore(), "Unfinished road should score 1 per tile!");
     }
@@ -121,19 +131,26 @@ public class ScoreTest extends CarcassonneTest {
     @Test
     @DisplayName("Unfinished monastery at game end")
     void testUnfinishedMonasteryScoring() {
-        game.newRound(2, 3, 3);
-        game.placeTileAndMeeple(TileType.Monastery, 1, 2, GridDirection.CENTER);
-        assertEquals(0, game.getRound().getPlayer(0).getScore());
-        game.abort();
+        game.newRound(2, 1, 2);
+        game.placeTileAndMeeple(TileType.Monastery, 0, 1, GridDirection.CENTER);
         assertState(StateGameOver.class);
         assertEquals(2, game.getRound().getPlayer(0).getScore(), "Unfinished monastery should score 1 plus 1 per surrounding tile!");
     }
 
     @Test
+    @DisplayName("Player with the highest score wins")
+    void testWinningPlayer() {
+        game.newRound(2, 2, 1);
+        game.placeTileAndMeeple(TileType.Road, TileRotation.TILTED_LEFT, 1, 0, GridDirection.CENTER);
+        assertState(StateGameOver.class);
+        assertEquals(game.getRound().getPlayer(0).getName(), game.getRound().winningPlayers());
+    }
+
+    @Test
     @DisplayName("Fields next to a completed castle at game end")
     void testFieldsScoring() {
-        game.newRound(2, 3, 3);
-        game.placeTileAndMeeple(TileType.CastleWall, TileRotation.UPSIDE_DOWN, 1, 0, GridDirection.NORTH);
+        game.newRound(2, 1, 3);
+        game.placeTileAndMeeple(TileType.CastleWall, TileRotation.UPSIDE_DOWN, 0, 0, GridDirection.NORTH);
         assertEquals(0, game.getRound().getPlayer(0).getScore(), "Fields should not be scored during the game!");
         game.abort();
         assertState(StateGameOver.class);

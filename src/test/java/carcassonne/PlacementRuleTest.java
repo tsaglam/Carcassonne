@@ -111,12 +111,12 @@ public class PlacementRuleTest extends CarcassonneTest { // TODO add tests for m
     @Test
     @DisplayName("Placing a meeple on a road claimed by another player")
     void testPlacingMeepleOnClaimedPatternIsNotAllowed() {
-        game.newRound(2, 3, 3);
-        game.placeTileAndMeeple(TileType.Road, TILTED_LEFT, 0, 1, GridDirection.CENTER);
+        game.newRound(2, 3, 1);
+        game.placeTileAndMeeple(TileType.Road, TILTED_LEFT, 0, 0, GridDirection.CENTER);
         // Player 2 extends the claimed road:
-        game.placeTile(TileType.Road, TILTED_LEFT, 2, 1);
+        game.placeTile(TileType.Road, TILTED_LEFT, 2, 0);
         Player player = game.getRound().getPlayer(1);
-        Tile extendingTile = game.getGrid().getSpot(2, 1).getTile();
+        Tile extendingTile = game.getGrid().getSpot(2, 0).getTile();
         assertFalse(extendingTile.allowsPlacingMeeple(GridDirection.CENTER, player, settings));
         // The request is rejected and the turn continues:
         game.state().placeMeeple(GridDirection.CENTER);
