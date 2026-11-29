@@ -2,6 +2,7 @@ package carcassonne.view.secondary;
 
 import java.awt.Color;
 import java.awt.GridBagConstraints;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,7 +37,7 @@ public class MeepleView extends SecondaryView {
      */
     public MeepleView(ControllerFacade controller, MainView ui) {
         super(controller, ui);
-        meepleIcons = new HashMap<>();
+        meepleIcons = new EnumMap<>(TerrainType.class);
         buildButtonSkip();
         buildButtonGrid();
         pack();
