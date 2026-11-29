@@ -26,6 +26,7 @@ import carcassonne.settings.GameSettings;
 public class GameRuleChecker {
     private final GameSettings settings;
     private final Map<Integer, Integer> lastScores = new HashMap<>();
+    private Round lastRound;
 
     /**
      * Creates a checker for games with the given settings.
@@ -42,6 +43,10 @@ public class GameRuleChecker {
      * @param tileStack is the current tile stack.
      */
     public void check(Round round, Grid grid, TileStack tileStack) {
+        if (round != lastRound) {
+            lastScores.clear(); // a new round resets the scores!
+            lastRound = round;
+        }
         checkMeepleConservation(round, grid);
         checkScoresNeverDecrease(round);
         checkPlacedTilesFit(grid);

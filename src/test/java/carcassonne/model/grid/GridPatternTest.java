@@ -2,7 +2,6 @@ package carcassonne.model.grid;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -98,7 +97,6 @@ class GridPatternTest {
         MonasteryPattern monastery = new MonasteryPattern(cathedral);
         CastleAndRoadPattern castle = new CastleAndRoadPattern(cathedral, GridDirection.NORTH, TerrainType.CASTLE);
 
-        assertInstanceOf(MonasteryPattern.class, monastery, "Pattern should be a monastery!");
         assertEquals(TerrainType.MONASTERY, monastery.getType(), "Monastery pattern should have the monastery type!");
         assertEquals(TerrainType.CASTLE, castle.getType(), "Castle pattern should have the castle type!");
         assertFalse(monastery.isComplete(), "Monastery should be incomplete without its 8 neighbors!");
