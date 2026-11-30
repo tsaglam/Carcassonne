@@ -48,12 +48,19 @@ public class AiPlayerTest extends CarcassonneTest {
     }
 
     private static Stream<Arguments> gameScenarios() {
-        return Stream.of(Arguments.of(new GameScenario("tiny grid", 2, 3, 3, it -> {
-        })), //
-                Arguments.of(new GameScenario("empty stack, hand of tiles", 3, 10, 10, it -> it.setTilesPerPlayer(3))), //
-                Arguments.of(new GameScenario("many players", 5, 5, 5, it -> {
-                })), //
-                Arguments.of(new GameScenario("no field meeples", 2, 4, 4, it -> it.toggleMeepleRule(TerrainType.FIELDS))));
+        return Stream.of(scenario("tiny grid", 2, 3, 3), //
+                scenario("empty stack, hand of tiles", 3, 10, 10, it -> it.setTilesPerPlayer(3)), //
+                scenario("many players", 5, 5, 5), //
+                scenario("no field meeples", 2, 4, 4, it -> it.toggleMeepleRule(TerrainType.FIELDS)));
+    }
+
+    private static Arguments scenario(String name, int players, int width, int height) {
+        return scenario(name, players, width, height, it -> {
+        }); // default settings!
+    }
+
+    private static Arguments scenario(String name, int players, int width, int height, Consumer<GameSettings> configuration) {
+        return Arguments.of(new GameScenario(name, players, width, height, configuration));
     }
 
     private void verifyAllPlayersScored(int numberOfPlayers) {
