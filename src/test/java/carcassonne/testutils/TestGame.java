@@ -65,13 +65,6 @@ public class TestGame {
         });
     }
 
-    /**
-     * Checks the game rules once for the current state, for example after the game ended.
-     */
-    public void checkRules() {
-        new GameRuleChecker(settings).check(getRound(), getGrid(), getTileStack());
-    }
-
     public void abort() {
         assertNotEquals(StateIdle.class, state().getClass());
         state().abortGame();

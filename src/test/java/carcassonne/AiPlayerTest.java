@@ -39,7 +39,6 @@ public class AiPlayerTest extends CarcassonneTest {
         scenario.configuration.accept(settings);
         game.checkRulesOnEveryStateChange();
         game.newRound(scenario.players, scenario.width, scenario.height);
-        game.checkRules();
         assertState(StateGameOver.class);
 
         game.skipPostGameStatistics();
@@ -51,7 +50,7 @@ public class AiPlayerTest extends CarcassonneTest {
     private static Stream<Arguments> gameScenarios() {
         return Stream.of(Arguments.of(new GameScenario("tiny grid", 2, 3, 3, it -> {
         })), //
-                Arguments.of(new GameScenario("small grid, hand of tiles", 3, 4, 4, it -> it.setTilesPerPlayer(3))), //
+                Arguments.of(new GameScenario("empty stack, hand of tiles", 3, 10, 10, it -> it.setTilesPerPlayer(3))), //
                 Arguments.of(new GameScenario("many players", 5, 5, 5, it -> {
                 })), //
                 Arguments.of(new GameScenario("no field meeples", 2, 4, 4, it -> it.toggleMeepleRule(TerrainType.FIELDS))));
