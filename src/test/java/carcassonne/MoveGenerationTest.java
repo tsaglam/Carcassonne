@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
-import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -70,10 +69,9 @@ public class MoveGenerationTest extends CarcassonneTest {
 
     private AbstractCarcassonneMove findMoveWithoutMeeple(TileType type, TileRotation rotation, int x, int y, Player player) {
         Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
-        Optional<? extends AbstractCarcassonneMove> move = moves.stream()
+        return moves.stream()
                 .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && !it.involvesMeeplePlacement())
-                .findFirst();
-        assertTrue(move.isPresent(), "Move with " + type + " in rotation " + rotation + " on (" + x + "|" + y + ") should be possible!");
-        return move.get();
+                .findFirst().orElseThrow(
+                        () -> new AssertionError("Move with " + type + " in rotation " + rotation + " on (" + x + "|" + y + ") should be possible!"));
     }
 }
