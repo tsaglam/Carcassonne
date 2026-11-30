@@ -1,8 +1,10 @@
 package carcassonne;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
+import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.GridDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
@@ -52,5 +55,30 @@ public class MoveGenerationTest extends CarcassonneTest {
         boolean containsMove = moves.stream()
                 .anyMatch(it -> it.getX() == 0 && it.getY() == 1 && it.getRequiredTileRotation() == TileRotation.TILTED_LEFT);
         assertTrue(containsMove, "Legal move with rotation " + TileRotation.TILTED_LEFT + " on (0|1) is missing");
+    }
+
+    @Test
+    @DisplayName("A tile diagonal to a monastery adds one point to the move value")
+    void testValueOfTileDiagonalToMonastery() {
+        game.newRound(2, 5, 5);
+        Player player = game.getRound().getPlayer(0);
+        game.placeTileAndMeeple(TileType.Monastery, 2, 3, GridDirection.CENTER); // monastery south of the starting tile!
+        // Roads lead to (4|4), so a tile fits on (3|4) while (2|4) and (3|3) next to the monastery stay free:
+        game.placeTileWithoutMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 3, 2);
+        game.placeTileWithoutMeeple(TileType.RoadCurve, 4, 2);
+        game.placeTileWithoutMeeple(TileType.Road, 4, 3);
+        game.placeTileWithoutMeeple(TileType.Road, 4, 4);
+
+        AbstractCarcassonneMove move = findMoveWithoutMeeple(TileType.CastleWall, TileRotation.UP, 3, 4, player);
+        assertEquals(1, move.getValue(), "Tile diagonal to the own monastery should add 1 point, not the whole monastery score!");
+    }
+
+    private AbstractCarcassonneMove findMoveWithoutMeeple(TileType type, TileRotation rotation, int x, int y, Player player) {
+        Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
+        Optional<? extends AbstractCarcassonneMove> move = moves.stream()
+                .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && !it.involvesMeeplePlacement())
+                .findFirst();
+        assertTrue(move.isPresent(), "Move with " + type + " in rotation " + rotation + " on (" + x + "|" + y + ") should be possible!");
+        return move.get();
     }
 }
