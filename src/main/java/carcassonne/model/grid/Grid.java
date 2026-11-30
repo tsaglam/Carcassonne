@@ -82,7 +82,7 @@ public class Grid {
 
     /**
      * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, and on all tiles of
-     * the castles touching the spot, since the fields touching a castle score more once it is completed.
+     * the castles touching the spot, since the fields adjacent to a castle score more once it is completed.
      * @param spot is the spot to be checked.
      * @return the list of the patterns.
      */
@@ -311,15 +311,13 @@ public class Grid {
     }
 
     /**
-     * Checks whether a castle contains a spot or has a castle edge facing it, the same before and after placing a tile.
+     * Checks whether a castle contains a neighbor of a spot whose castle edge faces the spot. Unlike containing the spot,
+     * this gives the same castles while the spot is free and after a tile is placed on it.
      * @param castle is the castle pattern.
      * @param spot is the spot.
      * @return true if the castle touches the spot.
      */
     private boolean isTouching(GridPattern castle, GridSpot spot) {
-        if (castle.containedSpots.contains(spot)) {
-            return true;
-        }
         for (GridDirection direction : GridDirection.directNeighbors()) {
             GridSpot neighbor = getNeighbor(spot, direction);
             if (neighbor != null && castle.containedSpots.contains(neighbor)
