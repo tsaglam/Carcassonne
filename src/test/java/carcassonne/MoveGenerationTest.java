@@ -1,8 +1,10 @@
 package carcassonne;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
+import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.GridDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
@@ -52,5 +55,27 @@ public class MoveGenerationTest extends CarcassonneTest {
         boolean containsMove = moves.stream()
                 .anyMatch(it -> it.getX() == 0 && it.getY() == 1 && it.getRequiredTileRotation() == TileRotation.TILTED_LEFT);
         assertTrue(containsMove, "Legal move with rotation " + TileRotation.TILTED_LEFT + " on (0|1) is missing");
+    }
+
+    @Test
+    @DisplayName("Completing a castle counts the points of an adjacent field")
+    void testValueOfCastleCompletionForAdjacentField() {
+        game.newRound(2, 3, 5);
+        Player player = game.getRound().getPlayer(0);
+        // Field north of the road, which touches the castle of the starting tile:
+        game.placeTileAndMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 2, 2, GridDirection.NORTH);
+        game.placeTileWithoutMeeple(TileType.CastleTube, TileRotation.TILTED_RIGHT, 1, 1); // extends the castle to the north!
+
+        AbstractCarcassonneMove move = findMoveWithoutMeeple(TileType.CastleWall, TileRotation.UPSIDE_DOWN, 1, 0, player);
+        assertEquals(3, move.getValue(), "Completing the castle should add 3 points to the own field next to it!");
+    }
+
+    private AbstractCarcassonneMove findMoveWithoutMeeple(TileType type, TileRotation rotation, int x, int y, Player player) {
+        Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
+        Optional<? extends AbstractCarcassonneMove> move = moves.stream()
+                .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && !it.involvesMeeplePlacement())
+                .findFirst();
+        assertTrue(move.isPresent(), "Move with " + type + " in rotation " + rotation + " on (" + x + "|" + y + ") should be possible!");
+        return move.get();
     }
 }
