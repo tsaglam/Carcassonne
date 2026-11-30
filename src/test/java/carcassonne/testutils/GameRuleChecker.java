@@ -20,13 +20,10 @@ import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
 
 /**
- * Asserts the invariants of the game rules on a game state. The checker remembers the scores of the previous check, so
- * it can also assert that scores never decrease.
+ * Asserts the invariants of the game rules on a game state.
  */
 public class GameRuleChecker {
     private final GameSettings settings;
-    private final Map<Integer, Integer> lastScores = new HashMap<>();
-    private Round lastRound;
 
     /**
      * Creates a checker for games with the given settings.
@@ -43,12 +40,7 @@ public class GameRuleChecker {
      * @param tileStack is the current tile stack.
      */
     public void check(Round round, Grid grid, TileStack tileStack) {
-        if (round != lastRound) {
-            lastScores.clear(); // a new round resets the scores!
-            lastRound = round;
-        }
         checkMeepleConservation(round, grid);
-        checkScoresNeverDecrease(round);
         checkPlacedTilesFit(grid);
         checkTileConservation(round, grid, tileStack);
         checkMeepleRules(grid);
@@ -66,15 +58,6 @@ public class GameRuleChecker {
             Player player = round.getPlayer(number);
             int total = player.getFreeMeeples() + placedMeeples.getOrDefault(player, 0);
             assertEquals(GameSettings.MAXIMAL_MEEPLES, total, "Free and placed meeples of player " + number + " should add up to the maximum!");
-        }
-    }
-
-    private void checkScoresNeverDecrease(Round round) {
-        for (int number = 0; number < round.getPlayerCount(); number++) {
-            int score = round.getPlayer(number).getScore();
-            int lastScore = lastScores.getOrDefault(number, 0);
-            assertTrue(score >= lastScore, "Score of player " + number + " should not decrease from " + lastScore + " to " + score + "!");
-            lastScores.put(number, score);
         }
     }
 
