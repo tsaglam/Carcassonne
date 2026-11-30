@@ -27,6 +27,7 @@ public class StateExposingStateMachine extends StateMachine {
     private final boolean printGridOnTransitions;
     private String lastPrintedGrid;
     private Class<? extends AbstractGameState> currentState;
+    private Runnable stateChangeListener;
 
     /**
      * Constructor using the specified view facade and game settings. A {@link RuleBasedAI} is automatically created based
@@ -52,6 +53,9 @@ public class StateExposingStateMachine extends StateMachine {
 
     @Override
     void changeState(Class<? extends AbstractGameState> stateType) {
+        if (stateChangeListener != null) {
+            stateChangeListener.run();
+        }
         if (printGridOnTransitions && grid != null) {
             printTurnInformation();
             printGrid();
@@ -74,6 +78,14 @@ public class StateExposingStateMachine extends StateMachine {
             System.out.print(currentGrid);
             lastPrintedGrid = currentGrid;
         }
+    }
+
+    /**
+     * Sets a listener that is called at the start of every state change, before the transition.
+     * @param listener is the listener to call.
+     */
+    public void setStateChangeListener(Runnable listener) {
+        stateChangeListener = listener;
     }
 
     /**
