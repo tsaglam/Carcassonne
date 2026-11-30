@@ -85,9 +85,7 @@ public class ScoreTest extends CarcassonneTest {
     @ValueSource(booleans = {false, true})
     @DisplayName("2 players share an unfinished castle at game end")
     void testSharedUnfinishedCastleScoring(boolean splitScore) {
-        int castleTiles = 3;
-        int unfinishedCastleScore = castleTiles; // 1 per tile, no emblems
-        int expectedScore = splitScore ? (int) Math.ceil(unfinishedCastleScore / 2.0) : unfinishedCastleScore;
+        int expectedScore = splitScore ? 2 : 3;
         settings.setSplitPatternScore(splitScore);
 
         // Setup (the starting tile is at 1,0):

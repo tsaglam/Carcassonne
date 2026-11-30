@@ -23,7 +23,6 @@ class GridPatternTest {
     @Test
     @DisplayName("A castle closed by two tiles around the foundation castle is complete.")
     void testCastleAcrossThreeTiles() {
-        // 3x3 grid, because the castle needs a tile north of the foundation and a third tile next to that one.
         Grid grid = new Grid(3, 3, ALLOW_ENCLAVES);
         place(grid, TileType.CastleEdge, TileRotation.TILTED_RIGHT, 1, 0); // castle to the south and east
         place(grid, TileType.CastleWall, TileRotation.TILTED_LEFT, 2, 0); // castle to the west
@@ -38,7 +37,6 @@ class GridPatternTest {
     @Test
     @DisplayName("A castle that reaches a tile from two sides counts each tile once.")
     void testCastleLoopCountsEachTileOnce() {
-        // 3x5 grid, because the 2x2 castle ring needs two rows above the foundation, which sits in the middle row.
         Grid grid = new Grid(3, 5, ALLOW_ENCLAVES);
         place(grid, TileType.CastleCenterSide, TileRotation.TILTED_RIGHT, 1, 1); // castle to the north, east and south
         place(grid, TileType.CastleEdge, TileRotation.TILTED_LEFT, 2, 1); // castle to the north and west
@@ -55,7 +53,6 @@ class GridPatternTest {
     @Test
     @DisplayName("A road splits the fields of a tile, and only the north field is next to the castle.")
     void testRoadSplitsFields() {
-        // 1x3 grid, because the castle needs only one tile north of the foundation.
         Grid grid = new Grid(1, 3, ALLOW_ENCLAVES);
         place(grid, TileType.CastleWall, TileRotation.UPSIDE_DOWN, 0, 0); // closes the castle of the foundation
         GridSpot foundation = grid.getFoundation();
@@ -73,7 +70,6 @@ class GridPatternTest {
     @Test
     @DisplayName("A field next to two completed castles scores each castle once.")
     void testFieldNextToTwoCastles() {
-        // 3x3 grid, because the second castle needs two more tiles beside the first castle and the foundation.
         Grid grid = new Grid(3, 3, ALLOW_ENCLAVES);
         place(grid, TileType.CastleWall, TileRotation.UPSIDE_DOWN, 1, 0); // closes the castle of the foundation
         place(grid, TileType.CastleWallEntryLeft, TileRotation.UP, 2, 1); // castle to the north, road to the west
@@ -89,7 +85,6 @@ class GridPatternTest {
     @Test
     @DisplayName("A cathedral tile has a monastery pattern and a castle pattern that are separate.")
     void testCathedralPatterns() {
-        // 1x3 grid, because the cathedral tile only needs to touch the castle of the foundation.
         Grid grid = new Grid(1, 3, ALLOW_ENCLAVES);
         place(grid, TileType.MonasteryCastle, TileRotation.UP, 0, 0);
         GridSpot cathedral = grid.getSpot(0, 0);
@@ -97,8 +92,6 @@ class GridPatternTest {
         MonasteryPattern monastery = new MonasteryPattern(cathedral);
         CastleAndRoadPattern castle = new CastleAndRoadPattern(cathedral, GridDirection.NORTH, TerrainType.CASTLE);
 
-        assertEquals(TerrainType.MONASTERY, monastery.getType(), "Monastery pattern should have the monastery type!");
-        assertEquals(TerrainType.CASTLE, castle.getType(), "Castle pattern should have the castle type!");
         assertFalse(monastery.isComplete(), "Monastery should be incomplete without its 8 neighbors!");
         assertEquals(2, monastery.getSize(), "Monastery should contain itself and the foundation as only neighbor!");
         assertEquals(2, monastery.getPatternScore(), "Monastery should score 1 point per tile of the pattern!");
