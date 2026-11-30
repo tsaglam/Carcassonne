@@ -82,7 +82,7 @@ public class Grid {
 
     /**
      * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, and on all tiles of
-     * the castles found there, since the fields touching a castle score more once it is completed.
+     * the castles touching the spot, since the fields touching a castle score more once it is completed.
      * @param spot is the spot to be checked.
      * @return the list of the patterns.
      */
@@ -94,7 +94,7 @@ public class Grid {
         for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
             gridPatterns.addAll(neighbor.createPatternList());
         }
-        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE).toList();
+        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && isTouching(it, spot)).toList();
         for (GridPattern castle : castles) {
             for (GridSpot castleSpot : castle.containedSpots) {
                 gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle
@@ -308,6 +308,26 @@ public class Grid {
      */
     private boolean isOnGrid(int x, int y) {
         return x >= 0 && x < width && y >= 0 && y < height;
+    }
+
+    /**
+     * Checks whether a castle contains a spot or has a castle edge facing it, the same before and after placing a tile.
+     * @param castle is the castle pattern.
+     * @param spot is the spot.
+     * @return true if the castle touches the spot.
+     */
+    private boolean isTouching(GridPattern castle, GridSpot spot) {
+        if (castle.containedSpots.contains(spot)) {
+            return true;
+        }
+        for (GridDirection direction : GridDirection.directNeighbors()) {
+            GridSpot neighbor = getNeighbor(spot, direction);
+            if (neighbor != null && castle.containedSpots.contains(neighbor)
+                    && neighbor.getTile().getTerrain(direction.opposite()) == TerrainType.CASTLE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings) {
