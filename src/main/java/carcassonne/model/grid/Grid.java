@@ -10,7 +10,6 @@ import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.TemporaryTile;
 import carcassonne.model.ai.ZeroSumMove;
-import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
@@ -82,7 +81,7 @@ public class Grid {
 
     /**
      * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, and on the monasteries
-     * of its diagonal neighbors.
+     * of its indirect (diagonal) neighbors.
      * @param spot is the spot to be checked.
      * @return the list of the patterns.
      */
@@ -94,11 +93,8 @@ public class Grid {
         for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
             gridPatterns.addAll(neighbor.createPatternList());
         }
-        for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.indirectNeighbors())) {
-            if (neighbor.getTile().getTerrain(GridDirection.CENTER) == TerrainType.MONASTERY && neighbor.isUntagged(GridDirection.CENTER)) {
-                gridPatterns.add(new MonasteryPattern(neighbor)); // diagonal monasteries
-            }
-        }
+        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
+        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
         gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
         return gridPatterns; // get patterns.
     }
