@@ -1,5 +1,6 @@
 package carcassonne;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.grid.GridDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
@@ -52,5 +54,24 @@ public class MoveGenerationTest extends CarcassonneTest {
         boolean containsMove = moves.stream()
                 .anyMatch(it -> it.getX() == 0 && it.getY() == 1 && it.getRequiredTileRotation() == TileRotation.TILTED_LEFT);
         assertTrue(containsMove, "Legal move with rotation " + TileRotation.TILTED_LEFT + " on (0|1) is missing");
+    }
+
+    @Test
+    @DisplayName("Completing a road counts the returned meeple as gained")
+    void testGainedMeepleOfCompletedRoad() {
+        game.newRound(2, 3, 1);
+        Player player = game.getRound().getPlayer(0);
+        game.placeTileAndMeeple(TileType.RoadEnd, TileRotation.TILTED_LEFT, 0, 0, GridDirection.EAST); // road west of the starting tile!
+
+        AbstractCarcassonneMove move = findMoveWithoutMeeple(TileType.RoadEnd, TileRotation.TILTED_RIGHT, 2, 0, player);
+        assertEquals(1, move.getGainedMeeples(), "Completing the own road should return its meeple!");
+    }
+
+    private AbstractCarcassonneMove findMoveWithoutMeeple(TileType type, TileRotation rotation, int x, int y, Player player) {
+        Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
+        return moves.stream()
+                .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && !it.involvesMeeplePlacement())
+                .findFirst().orElseThrow(
+                        () -> new AssertionError("Move with " + type + " in rotation " + rotation + " on (" + x + "|" + y + ") should be possible!"));
     }
 }
