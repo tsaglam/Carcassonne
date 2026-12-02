@@ -174,12 +174,13 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
     }
 
     /**
-     * Calculates how many meeples the acting player employs on a set of grid patterns.
+     * Calculates how many meeples the acting player employs on a set of grid patterns. Meeples on complete patterns are not
+     * employed, as they return to their owner.
      * @param patterns are the grid patterns to check.
      * @return the number of employed meeples.
      */
     protected int calculateEmployedMeeples(Collection<GridPattern> patterns) {
-        Stream<Meeple> localMeeples = patterns.stream().flatMap(it -> it.getMeepleList().stream());
+        Stream<Meeple> localMeeples = patterns.stream().filter(it -> !it.isComplete()).flatMap(it -> it.getMeepleList().stream());
         return Math.toIntExact(localMeeples.filter(it -> it.getOwner() == actingPlayer).count());
     }
 
