@@ -40,6 +40,7 @@ class ConcurrentTileImageScalerTest {
     private static final int MIN_SIZE = ZoomConfig.MIN_LEVEL.pixels();
     private static final int MAX_SIZE = ZoomConfig.MAX_LEVEL.pixels();
     private static final int STEP_SIZE = ZoomConfig.STEP_SMALL.pixels();
+    private static final int MULTI_RESOLUTION_LEVELS = 8; // keeps the working set within the cache limit!
 
     private static final int THREAD_COUNT = 200;
     private static final int OPERATIONS_PER_THREAD = 300;
@@ -166,7 +167,7 @@ class ConcurrentTileImageScalerTest {
                             int targetSize;
                             synchronized (RANDOM) {
                                 tile = tiles.get(RANDOM.nextInt(tiles.size()));
-                                targetSize = MIN_SIZE + STEP_SIZE * RANDOM.nextInt((MAX_SIZE - MIN_SIZE) / STEP_SIZE + 1);
+                                targetSize = TARGET_SIZE + STEP_SIZE * RANDOM.nextInt(MULTI_RESOLUTION_LEVELS);
                             }
 
                             Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, targetSize, fastScaling);
