@@ -57,6 +57,17 @@ public class MoveGenerationTest extends CarcassonneTest {
     }
 
     @Test
+    @DisplayName("Completing a road counts the returned meeple as gained")
+    void testGainedMeepleOfCompletedRoad() {
+        game.newRound(2, 3, 1);
+        Player player = game.getRound().getPlayer(0);
+        game.placeTileAndMeeple(TileType.RoadEnd, TileRotation.TILTED_LEFT, 0, 0, GridDirection.EAST); // road west of the starting tile!
+
+        AbstractCarcassonneMove move = findMoveWithoutMeeple(TileType.RoadEnd, TileRotation.TILTED_RIGHT, 2, 0, player);
+        assertEquals(1, move.getGainedMeeples(), "Completing the own road should return its meeple!");
+    }
+
+    @Test
     @DisplayName("A tile diagonal to a monastery adds one point to the move value")
     void testValueOfTileDiagonalToMonastery() {
         game.newRound(2, 5, 5);
