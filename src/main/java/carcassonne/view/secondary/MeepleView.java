@@ -2,9 +2,11 @@ package carcassonne.view.secondary;
 
 import java.awt.Color;
 import java.awt.GridBagConstraints;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 
 import carcassonne.control.ControllerFacade;
@@ -16,7 +18,6 @@ import carcassonne.settings.GameSettings;
 import carcassonne.util.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * A view for the placement of Meeples on the Tile that was placed previously.
@@ -25,6 +26,7 @@ import carcassonne.view.util.ThreadingUtil;
 public class MeepleView extends SecondaryView {
     private static final long serialVersionUID = 1449264387665531286L;
     private Map<GridDirection, JButton> meepleButtons;
+    private final Map<TerrainType, ImageIcon> meepleIcons;
     private Color defaultButtonColor;
     private Tile tile;
 
@@ -35,6 +37,7 @@ public class MeepleView extends SecondaryView {
      */
     public MeepleView(ControllerFacade controller, MainView ui) {
         super(controller, ui);
+        meepleIcons = new EnumMap<>(TerrainType.class);
         buildButtonSkip();
         buildButtonGrid();
         pack();
@@ -52,7 +55,8 @@ public class MeepleView extends SecondaryView {
         }
         this.tile = tile;
         setCurrentPlayer(currentPlayer);
-        ThreadingUtil.runAndCallback(this::updatePlacementButtons, this::showUI);
+        updatePlacementButtons();
+        showUI();
     }
 
     // build button grid
@@ -93,9 +97,9 @@ public class MeepleView extends SecondaryView {
             boolean placeable = tile.hasMeepleSpot(direction) && controller.getSettings().getMeepleRule(terrain);
             JButton button = meepleButtons.get(direction);
             if (placeable) {
-                button.setIcon(ImageLoadingUtil.createHighDpiImageIcon(GameSettings.getMeeplePath(terrain, false)));
+                button.setIcon(getMeepleIcon(terrain));
             } else {
-                button.setIcon(ImageLoadingUtil.createHighDpiImageIcon(GameSettings.getMeeplePath(TerrainType.OTHER, false)));
+                button.setIcon(getMeepleIcon(TerrainType.OTHER));
             }
             if (placeable && tile.allowsPlacingMeeple(direction, currentPlayer, controller.getSettings())) {
                 button.setEnabled(true);
@@ -105,5 +109,14 @@ public class MeepleView extends SecondaryView {
                 button.setBackground(currentPlayer.getColor().lightColor());
             }
         }
+    }
+
+    /**
+     * Returns the meeple icon for a terrain type, which is loaded only once.
+     * @param terrain is the terrain type of the meeple.
+     * @return the meeple icon.
+     */
+    private ImageIcon getMeepleIcon(TerrainType terrain) {
+        return meepleIcons.computeIfAbsent(terrain, it -> ImageLoadingUtil.createHighDpiImageIcon(GameSettings.getMeeplePath(it, false)));
     }
 }
