@@ -240,7 +240,7 @@ public class GridSpot {
         return getClass().getSimpleName() + "[on: (" + x + "|" + y + "), Occupied:" + isOccupied() + "]";
     }
 
-    private void addPatternIfMonastery(GridSpot spot, List<GridPattern> patternList) {
+    static void addPatternIfMonastery(GridSpot spot, Collection<GridPattern> patternList) {
         if (spot.getTile().getTerrain(CENTER) == TerrainType.MONASTERY && spot.isUntagged(CENTER)) {
             patternList.add(new MonasteryPattern(spot));
         }

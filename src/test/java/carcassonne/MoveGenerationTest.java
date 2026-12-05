@@ -67,6 +67,22 @@ public class MoveGenerationTest extends CarcassonneTest {
         assertEquals(1, move.getGainedMeeples(), "Completing the own road should return its meeple!");
     }
 
+    @Test
+    @DisplayName("A tile diagonal to a monastery adds one point to the move value")
+    void testValueOfTileDiagonalToMonastery() {
+        game.newRound(2, 5, 5);
+        Player player = game.getRound().getPlayer(0);
+        game.placeTileAndMeeple(TileType.Monastery, 2, 3, GridDirection.CENTER); // monastery south of the starting tile!
+        // Roads lead to the south-east corner, so a tile fits diagonal to the monastery while the two spots between stay free
+        game.placeTileWithoutMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 3, 2);
+        game.placeTileWithoutMeeple(TileType.RoadCurve, 4, 2);
+        game.placeTileWithoutMeeple(TileType.Road, 4, 3);
+        game.placeTileWithoutMeeple(TileType.Road, 4, 4);
+
+        AbstractCarcassonneMove move = findMoveWithoutMeeple(TileType.CastleWall, TileRotation.UP, 3, 4, player);
+        assertEquals(1, move.getValue(), "Tile diagonal to the own monastery should add 1 point, not the whole monastery score!");
+    }
+
     private AbstractCarcassonneMove findMoveWithoutMeeple(TileType type, TileRotation rotation, int x, int y, Player player) {
         Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
         return moves.stream()

@@ -3,6 +3,7 @@ package carcassonne.model.grid;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -80,8 +81,8 @@ public class Grid {
     }
 
     /**
-     * Method checks for patterns on a specific grid spot if it is occupied and additionally the direct neighbors.
-     * neighboring tiles.
+     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, and on the monasteries
+     * of its indirect (diagonal) neighbors.
      * @param spot is the spot to be checked.
      * @return the list of the patterns.
      */
@@ -93,6 +94,8 @@ public class Grid {
         for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
             gridPatterns.addAll(neighbor.createPatternList());
         }
+        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
+        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
         gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
         return gridPatterns; // get patterns.
     }
@@ -165,7 +168,7 @@ public class Grid {
                 }
             }
         }
-        Collections.sort(possibleMoves);
+        possibleMoves.sort(Comparator.naturalOrder());
         Collections.reverse(possibleMoves);
         return possibleMoves;
     }
