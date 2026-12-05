@@ -3,6 +3,7 @@ package carcassonne.model.grid;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -81,8 +82,9 @@ public class Grid {
     }
 
     /**
-     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, and on all tiles of
-     * the castles touching the spot, since the fields adjacent to a castle score more once it is completed.
+     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, on the monasteries of
+     * its indirect (diagonal) neighbors, and on all tiles of the castles touching the spot, since the fields adjacent to a
+     * castle score more once it is completed.
      * @param spot is the spot to be checked.
      * @return the list of the patterns.
      */
@@ -94,6 +96,8 @@ public class Grid {
         for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
             gridPatterns.addAll(neighbor.createPatternList());
         }
+        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
+        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
         List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
         for (GridPattern castle : castles) {
             for (GridSpot castleSpot : castle.containedSpots) {
@@ -172,7 +176,7 @@ public class Grid {
                 }
             }
         }
-        Collections.sort(possibleMoves);
+        possibleMoves.sort(Comparator.naturalOrder());
         Collections.reverse(possibleMoves);
         return possibleMoves;
     }
