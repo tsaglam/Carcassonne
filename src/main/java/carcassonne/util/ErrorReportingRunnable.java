@@ -10,7 +10,6 @@ import carcassonne.view.util.GameMessage;
  */
 public class ErrorReportingRunnable implements Runnable {
 
-    private static final String EMPTY_MESSAGE = "";
     private final Runnable wrappedTask;
     private final String messagePrefix;
 
