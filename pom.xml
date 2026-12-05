@@ -60,6 +60,10 @@
                                 <version>4.32</version>
                             </eclipse>
                             <removeUnusedImports/>
+                            <importOrder>
+                                <order>\#,java,javax,org,com,</order>
+                            </importOrder>
+                            <forbidWildcardImports/>
                         </java>
                         <pom>
                             <sortPom>
