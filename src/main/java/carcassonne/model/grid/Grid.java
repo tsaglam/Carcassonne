@@ -101,7 +101,7 @@ public class Grid {
         List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
         for (GridPattern castle : castles) {
             for (GridSpot castleSpot : castle.containedSpots) {
-                gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle
+                gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle, other patterns stay so their tags get removed!
             }
         }
         gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
