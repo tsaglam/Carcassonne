@@ -141,6 +141,22 @@ public class GridPattern {
     }
 
     /**
+     * Checks whether the pattern contains a neighbor of a spot whose edge of the pattern's terrain faces the spot. Unlike
+     * containing the spot, this gives the same patterns while the spot is free and after a tile is placed on it.
+     * @param spot is the spot.
+     * @return true if the pattern touches the spot.
+     */
+    public boolean isTouching(GridSpot spot) {
+        for (GridDirection direction : GridDirection.directNeighbors()) {
+            GridSpot neighbor = spot.getGrid().getNeighbor(spot, direction);
+            if (neighbor != null && containedSpots.contains(neighbor) && neighbor.getTile().getTerrain(direction.opposite()) == patternType) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Removes all OWN tags of all tiles of the pattern.
      */
     public void removeOwnTags() {

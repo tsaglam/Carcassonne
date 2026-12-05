@@ -68,6 +68,22 @@ public class MoveGenerationTest extends CarcassonneTest {
     }
 
     @Test
+    @DisplayName("Completing a castle counts the points of an adjacent field")
+    void testValueOfCastleCompletionForAdjacentField() {
+        game.newRound(2, 3, 7);
+        Player player = game.getRound().getPlayer(0);
+        // Field north of the road, which touches the castle of the starting tile and a second castle in the east:
+        game.placeTileAndMeeple(TileType.Road, TileRotation.TILTED_RIGHT, 2, 3, GridDirection.NORTH);
+        game.placeTileWithoutMeeple(TileType.CastleTube, TileRotation.TILTED_RIGHT, 1, 2); // extends the castle to the north!
+        game.placeTileWithoutMeeple(TileType.CastleWall, 2, 2);
+        game.placeTileWithoutMeeple(TileType.CastleWall, TileRotation.UPSIDE_DOWN, 2, 1); // completes the second castle!
+        game.placeTileWithoutMeeple(TileType.CastleTube, TileRotation.TILTED_RIGHT, 1, 1);
+
+        AbstractCarcassonneMove move = findMoveWithoutMeeple(TileType.CastleWall, TileRotation.UPSIDE_DOWN, 1, 0, player);
+        assertEquals(3, move.getValue(), "Completing the castle should add 3 points to the own field next to it!");
+    }
+
+    @Test
     @DisplayName("A tile diagonal to a monastery adds one point to the move value")
     void testValueOfTileDiagonalToMonastery() {
         game.newRound(2, 5, 5);
