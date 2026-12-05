@@ -94,7 +94,7 @@ public class Grid {
         for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
             gridPatterns.addAll(neighbor.createPatternList());
         }
-        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && isTouching(it, spot)).toList();
+        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
         for (GridPattern castle : castles) {
             for (GridSpot castleSpot : castle.containedSpots) {
                 gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle
@@ -308,24 +308,6 @@ public class Grid {
      */
     private boolean isOnGrid(int x, int y) {
         return x >= 0 && x < width && y >= 0 && y < height;
-    }
-
-    /**
-     * Checks whether a castle contains a neighbor of a spot whose castle edge faces the spot. Unlike containing the spot,
-     * this gives the same castles while the spot is free and after a tile is placed on it.
-     * @param castle is the castle pattern.
-     * @param spot is the spot.
-     * @return true if the castle touches the spot.
-     */
-    private boolean isTouching(GridPattern castle, GridSpot spot) {
-        for (GridDirection direction : GridDirection.directNeighbors()) {
-            GridSpot neighbor = getNeighbor(spot, direction);
-            if (neighbor != null && castle.containedSpots.contains(neighbor)
-                    && neighbor.getTile().getTerrain(direction.opposite()) == TerrainType.CASTLE) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings) {
