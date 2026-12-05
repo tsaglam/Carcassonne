@@ -203,8 +203,7 @@ public class StateTransitionTest extends CarcassonneTest {
         assertState(StateIdle.class);
         game.state().skip();
         assertState(StateIdle.class);
-        AbstractGameState idle = game.state();
-        assertThrows(IllegalStateException.class, () -> idle.placeMeeple(null));
+        assertPlaceMeepleRejected();
         assertState(StateIdle.class);
         assertDoesNotThrow(() -> game.state().placeTile(0, 0));
         assertState(StateIdle.class);
@@ -214,8 +213,7 @@ public class StateTransitionTest extends CarcassonneTest {
         // State placing
         game.newRound(2, 3, 3);
         assertState(StatePlacing.class);
-        AbstractGameState placing = game.state();
-        assertThrows(IllegalStateException.class, () -> placing.placeMeeple(null));
+        assertPlaceMeepleRejected();
         assertState(StatePlacing.class);
         assertDoesNotThrow(() -> game.state().newRound(2));
         assertState(StatePlacing.class);
@@ -231,8 +229,7 @@ public class StateTransitionTest extends CarcassonneTest {
         // State game over:
         game.abort();
         assertState(StateGameOver.class);
-        AbstractGameState gameOver = game.state();
-        assertThrows(IllegalStateException.class, () -> gameOver.placeMeeple(null));
+        assertPlaceMeepleRejected();
         assertState(StateGameOver.class);
         assertDoesNotThrow(() -> game.state().placeTile(0, 0));
         assertState(StateGameOver.class);
@@ -242,5 +239,10 @@ public class StateTransitionTest extends CarcassonneTest {
         // Back to idle:
         game.skipPostGameStatistics();
         assertState(StateIdle.class);
+    }
+
+    private void assertPlaceMeepleRejected() {
+        AbstractGameState state = game.state();
+        assertThrows(IllegalStateException.class, () -> state.placeMeeple(null));
     }
 }
