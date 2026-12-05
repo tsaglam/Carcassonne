@@ -4,14 +4,16 @@ on:
   push:
     paths:
       - ".github/workflows/spotless.yml"
+      - "formatter.xml"
       - "**/pom.xml"
       - "**/*.java"
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - ".github/workflows/spotless.yml"
+      - "formatter.xml"
       - "**/pom.xml"
-      - "**.java"
+      - "**/*.java"
 
 jobs:
   spotless-check:
