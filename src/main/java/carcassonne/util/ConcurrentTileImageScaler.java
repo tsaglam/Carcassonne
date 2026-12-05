@@ -22,6 +22,7 @@ public final class ConcurrentTileImageScaler {
     private static final ConcurrentMap<Integer, Semaphore> scalingMutexes = new ConcurrentHashMap<>();
     private static final ConcurrentMap<Integer, Semaphore> loadingMutexes = new ConcurrentHashMap<>();
     private static final int SINGLE_PERMIT = 1;
+    private static final double[] HIGH_DPI_FACTORS = {1.25, 1.5, 1.75, 2.0}; // multi resolution image DPI factors.
 
     private ConcurrentTileImageScaler() {
         // private constructor ensures non-instantiability!
@@ -50,7 +51,7 @@ public final class ConcurrentTileImageScaler {
      * @return the scaled multi-resolution {@link Image}
      */
     public static Image getScaledMultiResolutionImage(Tile tile, int targetSize, boolean fastScaling) {
-        double[] factors = GameSettings.HIGH_DPI_FACTORS;
+        double[] factors = HIGH_DPI_FACTORS;
         Image[] images = new Image[factors.length + 1];
 
         images[0] = getScaledImage(tile, targetSize, fastScaling);

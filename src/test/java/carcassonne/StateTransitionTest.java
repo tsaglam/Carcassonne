@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import carcassonne.control.state.AbstractGameState;
 import carcassonne.control.state.StateGameOver;
 import carcassonne.control.state.StateIdle;
 import carcassonne.control.state.StateManning;
@@ -202,7 +203,8 @@ public class StateTransitionTest extends CarcassonneTest {
         assertState(StateIdle.class);
         game.state().skip();
         assertState(StateIdle.class);
-        assertThrows(IllegalStateException.class, () -> game.state().placeMeeple(null));
+        AbstractGameState idle = game.state();
+        assertThrows(IllegalStateException.class, () -> idle.placeMeeple(null));
         assertState(StateIdle.class);
         assertDoesNotThrow(() -> game.state().placeTile(0, 0));
         assertState(StateIdle.class);
@@ -212,7 +214,8 @@ public class StateTransitionTest extends CarcassonneTest {
         // State placing
         game.newRound(2, 3, 3);
         assertState(StatePlacing.class);
-        assertThrows(IllegalStateException.class, () -> game.state().placeMeeple(null));
+        AbstractGameState placing = game.state();
+        assertThrows(IllegalStateException.class, () -> placing.placeMeeple(null));
         assertState(StatePlacing.class);
         assertDoesNotThrow(() -> game.state().newRound(2));
         assertState(StatePlacing.class);
@@ -228,7 +231,8 @@ public class StateTransitionTest extends CarcassonneTest {
         // State game over:
         game.abort();
         assertState(StateGameOver.class);
-        assertThrows(IllegalStateException.class, () -> game.state().placeMeeple(null));
+        AbstractGameState gameOver = game.state();
+        assertThrows(IllegalStateException.class, () -> gameOver.placeMeeple(null));
         assertState(StateGameOver.class);
         assertDoesNotThrow(() -> game.state().placeTile(0, 0));
         assertState(StateGameOver.class);
