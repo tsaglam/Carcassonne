@@ -1,8 +1,7 @@
 package carcassonne.model.ai;
 
 /**
- * Difficulty levels of an AI player. Harder levels place farmers earlier, easier levels now and then miss their best
- * move.
+ * Difficulty levels of an AI player.
  * @author Timur Saglam
  */
 public enum Difficulty {
@@ -12,18 +11,18 @@ public enum Difficulty {
 
     private final String name;
     private final double requiredFieldValue;
-    private final int topMoves;
+    private final int numberOfTopMoves;
 
     /**
      * Creates a difficulty level.
      * @param name is the readable name of the level.
      * @param requiredFieldValue is the field value a farmer needs early in the game, which drops to zero towards the end.
-     * @param topMoves is the number of best moves among which the AI picks its move at random.
+     * @param numberOfTopMoves is the number of best moves among which the AI picks its move at random.
      */
-    Difficulty(String name, double requiredFieldValue, int topMoves) {
+    Difficulty(String name, double requiredFieldValue, int numberOfTopMoves) {
         this.name = name;
         this.requiredFieldValue = requiredFieldValue;
-        this.topMoves = topMoves;
+        this.numberOfTopMoves = numberOfTopMoves;
     }
 
     /**
@@ -38,8 +37,8 @@ public enum Difficulty {
      * Getter for the number of best moves among which the AI picks its move at random.
      * @return the number of top moves.
      */
-    int getTopMoves() {
-        return topMoves;
+    int getNumberOfTopMoves() {
+        return numberOfTopMoves;
     }
 
     @Override

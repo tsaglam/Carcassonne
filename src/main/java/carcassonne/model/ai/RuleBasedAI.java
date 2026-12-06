@@ -48,7 +48,7 @@ public class RuleBasedAI implements ArtificialIntelligence {
         consideredMoves = filterEarlyFieldMoves(consideredMoves, stack, player, difficulty);
         // RULE 4: Find best move based on score value and meeple value, easier difficulties pick among the top moves:
         if (!consideredMoves.isEmpty()) {
-            currentMove = Optional.of(chooseAmongTopMoves(consideredMoves, stack, grid, difficulty.getTopMoves()));
+            currentMove = Optional.of(chooseAmongTopMoves(consideredMoves, stack, grid, difficulty.getNumberOfTopMoves()));
         }
         System.out.println(currentMove); // TODO (HIGH) [AI] remove debug output
         return currentMove;

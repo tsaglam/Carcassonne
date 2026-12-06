@@ -43,7 +43,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int PADDING = 5;
     private static final int PLAYER_LABEL_WIDTH = 75;
     private static final int PLAYER_LABEL_POSITION = 1;
-    private static final int BUTTON_VERTICAL_STRUT = 81;
+    private static final int BUTTON_VERTICAL_STRUT = 81; // leaves room for the difficulty dropdown without widening the dialog!
     private static final int CLOSE_BUTTON_WIDTH = 125;
 
     // TEXT:
@@ -63,7 +63,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String CLASSIC = " Tile (Classic)";
     private static final String CUSTOMIZE = "Customize";
     private static final String AI_PLAYER = "AI player";
-    private static final String DIFFICULTY_TOOL_TIP = "Hard places farmers earlier, easy now and then misses its best move.";
+    private static final String DIFFICULTY_TOOL_TIP = "Hard places farmers earlier, easy picks one of its two best moves at random.";
     private static final String PLAYERS = "Players:";
     private static final String CLOSE = "Close";
     private static final String TITLE = "Player Settings";
