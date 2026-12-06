@@ -13,12 +13,14 @@ import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 
+import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.MinkowskiDistance;
@@ -41,7 +43,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int PADDING = 5;
     private static final int PLAYER_LABEL_WIDTH = 75;
     private static final int PLAYER_LABEL_POSITION = 1;
-    private static final int BUTTON_VERTICAL_STRUT = 200;
+    private static final int BUTTON_VERTICAL_STRUT = 81;
     private static final int CLOSE_BUTTON_WIDTH = 125;
 
     // TEXT:
@@ -61,6 +63,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String CLASSIC = " Tile (Classic)";
     private static final String CUSTOMIZE = "Customize";
     private static final String AI_PLAYER = "AI player";
+    private static final String DIFFICULTY_TOOL_TIP = "Hard places farmers earlier, easy now and then misses its best move.";
     private static final String PLAYERS = "Players:";
     private static final String CLOSE = "Close";
     private static final String TITLE = "Player Settings";
@@ -281,10 +284,19 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
         panel.setOpaque(false);
         panel.add(embolden(new JLabel(PLAYER + (playerNumber + 1) + COLON)));
+        JComboBox<Difficulty> difficultyDropdown = new JComboBox<>(Difficulty.values());
+        difficultyDropdown.setSelectedItem(settings.getDifficulty(playerNumber));
+        difficultyDropdown.setEnabled(settings.isPlayerComputerControlled(playerNumber));
+        difficultyDropdown.setToolTipText(DIFFICULTY_TOOL_TIP);
+        difficultyDropdown.addActionListener(event -> settings.setDifficulty((Difficulty) difficultyDropdown.getSelectedItem(), playerNumber));
         JCheckBox checkBox = new JCheckBox(AI_PLAYER);
         checkBox.setSelected(settings.isPlayerComputerControlled(playerNumber));
-        checkBox.addActionListener(event -> settings.setPlayerComputerControlled(checkBox.isSelected(), playerNumber));
+        checkBox.addActionListener(event -> {
+            settings.setPlayerComputerControlled(checkBox.isSelected(), playerNumber);
+            difficultyDropdown.setEnabled(checkBox.isSelected()); // difficulty only applies to AI players!
+        });
         panel.add(checkBox);
+        panel.add(difficultyDropdown);
         panel.add(Box.createHorizontalStrut(BUTTON_VERTICAL_STRUT));
         JButton configurationButton = new JButton(CUSTOMIZE);
         configurationButton.addActionListener(scoreboard.getSettingsListener(playerNumber));
