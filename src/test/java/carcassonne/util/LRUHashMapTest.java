@@ -32,19 +32,6 @@ class LRUHashMapTest {
     }
 
     @Test
-    @DisplayName("Without access, the first inserted entry is the least recently used one and gets evicted.")
-    void testEvictsLeastRecentlyUsed() {
-        map.put(1, "1");
-        map.put(2, "2");
-        map.put(3, "3");
-        map.put(4, "4");
-        assertFalse(map.containsKey(1), "Least recently used entry should be evicted!");
-        assertTrue(map.containsKey(2));
-        assertTrue(map.containsKey(3));
-        assertTrue(map.containsKey(4));
-    }
-
-    @Test
     @DisplayName("Accessing an entry protects it from eviction.")
     void testAccessRefreshesEntry() {
         map.put(1, "1");

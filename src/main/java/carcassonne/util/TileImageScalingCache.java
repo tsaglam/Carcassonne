@@ -15,7 +15,7 @@ import carcassonne.model.tile.Tile;
  * @author Timur Saglam
  */
 public final class TileImageScalingCache {
-    private static final int MAXIMUM_SIZE = 8000; // smallest limit that keeps a zoom slider drag cached, higher ones cost gigabytes!
+    private static final int MAXIMUM_SIZE = 8000; // smallest limit that keeps a full zoom slider drag cached!
     private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
     private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
 
@@ -24,7 +24,7 @@ public final class TileImageScalingCache {
     }
 
     /**
-     * Retrieves an existing scaled image in this cache.
+     * Retrieves an existing scaled image in this cache. Original images are only found by {@link #getOriginal(Tile)}.
      * @param tile is the tile whose scaled image is requested.
      * @param size is the edge with of the (quadratic) image.
      * @return the cached image record or null if there is none.
@@ -43,7 +43,7 @@ public final class TileImageScalingCache {
     }
 
     /**
-     * Places a scaled image in this cache to enable its reuse.
+     * Places a scaled image in this cache to enable its reuse. Original images belong in {@link #putOriginal(Image, Tile)}.
      * @param image is the scaled image.
      * @param tile is the tile whose scaled image is requested.
      * @param size is the edge with of the scaled image.

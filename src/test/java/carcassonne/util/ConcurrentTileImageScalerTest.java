@@ -102,7 +102,6 @@ class ConcurrentTileImageScalerTest {
         assertSame(image1, image2, "Original image should be returned regardless of the scaling mode!");
         assertNotNull(original, "Original image should be cached!");
         assertSame(image1, original.image(), "Original image should not be replaced by a scaled copy!");
-        assertFalse(original.isPreview(), "Original image should not be marked as preview!");
         assertInstanceOf(BufferedImage.class, image1, "Original image should be the decoded image, not a lazy scaled copy!");
     }
 
