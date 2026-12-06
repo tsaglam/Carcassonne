@@ -40,7 +40,7 @@ class ConcurrentTileImageScalerTest {
     private static final int MIN_SIZE = ZoomConfig.MIN_LEVEL.pixels();
     private static final int MAX_SIZE = ZoomConfig.MAX_LEVEL.pixels();
     private static final int STEP_SIZE = ZoomConfig.STEP_SMALL.pixels();
-    private static final int MULTI_RESOLUTION_LEVELS = 8; // keeps the working set within the cache limit!
+    private static final int ZOOM_LEVEL_COUNT = 8; // keeps the working set within the cache limit!
 
     private static final int THREAD_COUNT = 200;
     private static final int OPERATIONS_PER_THREAD = 300;
@@ -97,7 +97,7 @@ class ConcurrentTileImageScalerTest {
 
         Image image1 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, fastScaling);
         Image image2 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, !fastScaling);
-        CachedImage original = TileImageScalingCache.getCached(tile, GameSettings.TILE_RESOLUTION);
+        CachedImage original = TileImageScalingCache.getOriginal(tile);
 
         assertSame(image1, image2, "Original image should be returned regardless of the scaling mode!");
         assertNotNull(original, "Original image should be cached!");
@@ -167,7 +167,7 @@ class ConcurrentTileImageScalerTest {
                             int targetSize;
                             synchronized (RANDOM) {
                                 tile = tiles.get(RANDOM.nextInt(tiles.size()));
-                                targetSize = TARGET_SIZE + STEP_SIZE * RANDOM.nextInt(MULTI_RESOLUTION_LEVELS);
+                                targetSize = TARGET_SIZE + STEP_SIZE * RANDOM.nextInt(ZOOM_LEVEL_COUNT);
                             }
 
                             Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, targetSize, fastScaling);

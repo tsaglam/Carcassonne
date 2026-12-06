@@ -89,7 +89,7 @@ public final class ConcurrentTileImageScaler {
     }
 
     private static Image getOriginalImage(Tile tile) {
-        CachedImage cached = TileImageScalingCache.getCached(tile, TILE_RESOLUTION);
+        CachedImage cached = TileImageScalingCache.getOriginal(tile);
         if (cached != null && !cached.isPreview()) {
             return cached.image();
         }
@@ -97,7 +97,7 @@ public final class ConcurrentTileImageScaler {
         Semaphore lock = loadingMutexes.computeIfAbsent(lockKey, k -> new Semaphore(SINGLE_PERMIT));
         lock.acquireUninterruptibly();
         try {
-            cached = TileImageScalingCache.getCached(tile, TILE_RESOLUTION);
+            cached = TileImageScalingCache.getOriginal(tile);
             if (cached != null && !cached.isPreview()) {
                 return cached.image();
             }
@@ -109,7 +109,7 @@ public final class ConcurrentTileImageScaler {
             } else {
                 image = ImageLoadingUtil.createBufferedImage(imagePath);
             }
-            TileImageScalingCache.putScaledImage(image, tile, TILE_RESOLUTION, false);
+            TileImageScalingCache.putOriginal(image, tile);
             return image;
         } finally {
             lock.release();

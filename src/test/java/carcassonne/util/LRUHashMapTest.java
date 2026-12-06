@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
  * JUnit 5 test for {@link LRUHashMap}.
- * @author Timur Saglam
  */
 class LRUHashMapTest {
     private static final int MAXIMUM_SIZE = 3;
@@ -22,6 +22,7 @@ class LRUHashMapTest {
     }
 
     @Test
+    @DisplayName("The map never holds more than the maximum number of entries.")
     void testSizeIsBounded() {
         for (int i = 0; i < MAXIMUM_SIZE * 10; i++) {
             map.put(i, Integer.toString(i));
@@ -31,18 +32,20 @@ class LRUHashMapTest {
     }
 
     @Test
-    void testEvictsLeastRecentlyInserted() {
+    @DisplayName("Without access, the first inserted entry is the least recently used one and gets evicted.")
+    void testEvictsLeastRecentlyUsed() {
         map.put(1, "1");
         map.put(2, "2");
         map.put(3, "3");
         map.put(4, "4");
-        assertFalse(map.containsKey(1), "Eldest entry should be evicted!");
+        assertFalse(map.containsKey(1), "Least recently used entry should be evicted!");
         assertTrue(map.containsKey(2));
         assertTrue(map.containsKey(3));
         assertTrue(map.containsKey(4));
     }
 
     @Test
+    @DisplayName("Accessing an entry protects it from eviction.")
     void testAccessRefreshesEntry() {
         map.put(1, "1");
         map.put(2, "2");

@@ -10,13 +10,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import carcassonne.model.tile.Tile;
 
 /**
- * Caches scaled images of tiles to improve the performance. Scaled images are kept in a bounded least recently used
- * cache. The original images (at {@link carcassonne.settings.GameSettings#TILE_RESOLUTION}) from which all scaled
- * images are derived are kept separately and are never evicted.
+ * Caches scaled images of tiles in a bounded least recently used cache. The original images, from which all scaled
+ * images are derived, are kept separately and are never evicted.
  * @author Timur Saglam
  */
 public final class TileImageScalingCache {
-    private static final int MAXIMUM_SIZE = 8000;
+    private static final int MAXIMUM_SIZE = 8000; // smallest limit that keeps a zoom slider drag cached, higher ones cost gigabytes!
     private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
     private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
 
@@ -31,18 +30,36 @@ public final class TileImageScalingCache {
      * @return the cached image record or null if there is none.
      */
     public static CachedImage getCached(Tile tile, int size) {
-        return selectMap(size).get(createKey(tile, size));
+        return scaledImages.get(createKey(tile, size));
     }
 
     /**
-     * Places a scaled image in this cache to enable its reuse. Images with the original tile resolution are never evicted.
+     * Retrieves the original image of a tile in this cache.
+     * @param tile is the tile whose original image is requested.
+     * @return the cached image record or null if there is none.
+     */
+    public static CachedImage getOriginal(Tile tile) {
+        return originalImages.get(createKey(tile, TILE_RESOLUTION));
+    }
+
+    /**
+     * Places a scaled image in this cache to enable its reuse.
      * @param image is the scaled image.
      * @param tile is the tile whose scaled image is requested.
      * @param size is the edge with of the scaled image.
      * @param preview determines if the image is a preview render or final render.
      */
     public static void putScaledImage(Image image, Tile tile, int size, boolean preview) {
-        selectMap(size).put(createKey(tile, size), new CachedImage(image, preview));
+        scaledImages.put(createKey(tile, size), new CachedImage(image, preview));
+    }
+
+    /**
+     * Places the original image of a tile in this cache, where it is never evicted.
+     * @param image is the original image.
+     * @param tile is the tile of the original image.
+     */
+    public static void putOriginal(Image image, Tile tile) {
+        originalImages.put(createKey(tile, TILE_RESOLUTION), new CachedImage(image, false));
     }
 
     /**
@@ -54,21 +71,9 @@ public final class TileImageScalingCache {
     }
 
     /**
-     * Returns the number of cached elements in this cache, including the original images.
-     * @return the number of cached elements.
-     */
-    public static int size() {
-        return scaledImages.size() + originalImages.size();
-    }
-
-    /**
      * Creates a primitive composite key for a tile type, a size, and an orientation using bit packing.
      */
     static int createKey(Tile tile, int size) {
         return size | (tile.getType().ordinal() << 9) | (tile.getImageIndex() << 15);
-    }
-
-    private static Map<Integer, CachedImage> selectMap(int size) {
-        return size == TILE_RESOLUTION ? originalImages : scaledImages;
     }
 }
