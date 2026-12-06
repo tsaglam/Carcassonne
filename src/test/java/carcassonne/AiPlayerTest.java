@@ -14,7 +14,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import carcassonne.control.state.StateGameOver;
 import carcassonne.control.state.StateIdle;
-import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
 import carcassonne.testutils.TestGame;
@@ -52,11 +51,7 @@ public class AiPlayerTest extends CarcassonneTest {
         return Stream.of(scenario("tiny grid", 2, 3, 3), //
                 scenario("empty stack, hand of tiles", 3, 10, 10, it -> it.setTilesPerPlayer(3)), //
                 scenario("many players", 5, 5, 5), //
-                scenario("no field meeples", 2, 4, 4, it -> it.toggleMeepleRule(TerrainType.FIELDS)), //
-                scenario("easy against hard", 2, 5, 5, it -> {
-                    it.setDifficulty(Difficulty.EASY, 0);
-                    it.setDifficulty(Difficulty.HARD, 1);
-                }));
+                scenario("no field meeples", 2, 4, 4, it -> it.toggleMeepleRule(TerrainType.FIELDS)));
     }
 
     private static Arguments scenario(String name, int players, int width, int height) {

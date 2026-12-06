@@ -43,7 +43,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int PADDING = 5;
     private static final int PLAYER_LABEL_WIDTH = 75;
     private static final int PLAYER_LABEL_POSITION = 1;
-    private static final int BUTTON_VERTICAL_STRUT = 81; // leaves room for the difficulty dropdown without widening the dialog!
+    private static final int BUTTON_HORIZONTAL_STRUT = 81; // leaves room for the difficulty dropdown without widening the dialog!
     private static final int CLOSE_BUTTON_WIDTH = 125;
 
     // TEXT:
@@ -297,7 +297,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         });
         panel.add(checkBox);
         panel.add(difficultyDropdown);
-        panel.add(Box.createHorizontalStrut(BUTTON_VERTICAL_STRUT));
+        panel.add(Box.createHorizontalStrut(BUTTON_HORIZONTAL_STRUT));
         JButton configurationButton = new JButton(CUSTOMIZE);
         configurationButton.addActionListener(scoreboard.getSettingsListener(playerNumber));
         panel.add(configurationButton);
