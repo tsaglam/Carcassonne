@@ -14,8 +14,8 @@ import carcassonne.settings.GameSettings;
 import carcassonne.view.PaintShop;
 
 /**
- * Thread-safe tile image scaling with a lock-free cache-hit fast path. Cache misses acquire a per-key semaphore to
- * prevent duplicate work when many grid positions request the same tile at the same size.
+ * Thread-safe tile image scaling. Cache misses acquire a per-key semaphore to prevent duplicate work when many grid
+ * positions request the same tile at the same size.
  * @author Timur Saglam
  */
 public final class ConcurrentTileImageScaler {

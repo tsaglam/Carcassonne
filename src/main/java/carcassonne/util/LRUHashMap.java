@@ -9,7 +9,7 @@ import java.util.Map;
  * @param <K> the key.
  * @param <V> the value.
  */
-public class LRUHashMap<K, V> extends LinkedHashMap<K, V> {
+final class LRUHashMap<K, V> extends LinkedHashMap<K, V> {
 
     private static final float LOAD_FACTOR = 0.75f; // default for LinkedHashMap
     private static final int INITIAL_SIZE = 100;
