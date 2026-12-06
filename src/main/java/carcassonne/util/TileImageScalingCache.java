@@ -16,7 +16,7 @@ import carcassonne.model.tile.Tile;
  * @author Timur Saglam
  */
 public final class TileImageScalingCache {
-    static final int MAXIMUM_SIZE = 8000;
+    private static final int MAXIMUM_SIZE = 8000;
     private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
     private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
 

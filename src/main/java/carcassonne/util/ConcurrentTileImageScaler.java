@@ -28,7 +28,7 @@ public final class ConcurrentTileImageScaler {
     }
 
     /**
-     * Returns the scaled image of a tile. Lock-free for cache hits.
+     * Returns the scaled image of a tile.
      * @param tile is the tile whose image is required.
      * @param targetSize is the edge length of the (quadratic) image in pixels.
      * @param fastScaling specifies whether a fast scaling algorithm should be used.

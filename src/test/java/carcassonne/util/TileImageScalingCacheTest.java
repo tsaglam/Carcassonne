@@ -25,6 +25,7 @@ import carcassonne.model.tile.TileType;
  * @author Timur Saglam
  */
 class TileImageScalingCacheTest {
+    private static final int MAXIMUM_SIZE = 8000; // same as the cache limit!
     private static final Image IMAGE = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 
     private List<Tile> tiles;
@@ -43,7 +44,7 @@ class TileImageScalingCacheTest {
     @Test
     void testSizeIsBoundedAtMaximum() {
         fillWithScaledImages();
-        assertEquals(TileImageScalingCache.MAXIMUM_SIZE, TileImageScalingCache.size());
+        assertEquals(MAXIMUM_SIZE, TileImageScalingCache.size());
     }
 
     @Test
@@ -58,7 +59,7 @@ class TileImageScalingCacheTest {
             assertSame(IMAGE, original.image());
             assertFalse(original.isPreview());
         }
-        assertEquals(TileImageScalingCache.MAXIMUM_SIZE + tiles.size(), TileImageScalingCache.size());
+        assertEquals(MAXIMUM_SIZE + tiles.size(), TileImageScalingCache.size());
     }
 
     @Test
@@ -67,10 +68,10 @@ class TileImageScalingCacheTest {
         TileImageScalingCache.putScaledImage(IMAGE, first, 1, false);
         TileImageScalingCache.putScaledImage(IMAGE, first, 2, false);
         int otherTiles = tiles.size() - 1;
-        for (int i = 2; i < TileImageScalingCache.MAXIMUM_SIZE; i++) { // fill up with other tiles
+        for (int i = 2; i < MAXIMUM_SIZE; i++) { // fill up with other tiles
             TileImageScalingCache.putScaledImage(IMAGE, tiles.get(1 + i % otherTiles), 1 + i / otherTiles, false);
         }
-        assertEquals(TileImageScalingCache.MAXIMUM_SIZE, TileImageScalingCache.size());
+        assertEquals(MAXIMUM_SIZE, TileImageScalingCache.size());
         assertNotNull(TileImageScalingCache.getCached(first, 1)); // refreshes size 1, size 2 is now eldest
         TileImageScalingCache.putScaledImage(IMAGE, first, 3, false);
         assertNotNull(TileImageScalingCache.getCached(first, 1), "Recently accessed image should survive!");
@@ -79,13 +80,13 @@ class TileImageScalingCacheTest {
 
     private void fillWithScaledImages() {
         int inserted = 0;
-        for (int size = 1; size < TILE_RESOLUTION && inserted <= 2 * TileImageScalingCache.MAXIMUM_SIZE; size++) {
+        for (int size = 1; size < TILE_RESOLUTION && inserted <= 2 * MAXIMUM_SIZE; size++) {
             for (Tile tile : tiles) {
                 TileImageScalingCache.putScaledImage(IMAGE, tile, size, false);
                 inserted++;
-                assertTrue(TileImageScalingCache.size() <= TileImageScalingCache.MAXIMUM_SIZE + tiles.size());
+                assertTrue(TileImageScalingCache.size() <= MAXIMUM_SIZE + tiles.size());
             }
         }
-        assertTrue(inserted > TileImageScalingCache.MAXIMUM_SIZE, "Test should insert more images than the maximum!");
+        assertTrue(inserted > MAXIMUM_SIZE, "Test should insert more images than the maximum!");
     }
 }
