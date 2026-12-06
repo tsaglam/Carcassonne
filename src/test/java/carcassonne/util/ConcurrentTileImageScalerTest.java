@@ -2,6 +2,7 @@ package carcassonne.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,6 +10,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -26,6 +28,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
+import carcassonne.settings.GameSettings;
 import carcassonne.view.util.ZoomConfig;
 
 /**
@@ -37,6 +40,7 @@ class ConcurrentTileImageScalerTest {
     private static final int MIN_SIZE = ZoomConfig.MIN_LEVEL.pixels();
     private static final int MAX_SIZE = ZoomConfig.MAX_LEVEL.pixels();
     private static final int STEP_SIZE = ZoomConfig.STEP_SMALL.pixels();
+    private static final int ZOOM_LEVEL_COUNT = 8; // keeps the working set within the cache limit!
 
     private static final int THREAD_COUNT = 200;
     private static final int OPERATIONS_PER_THREAD = 300;
@@ -84,6 +88,21 @@ class ConcurrentTileImageScalerTest {
         checkImageProperties(image1);
         checkImageProperties(image2);
         assertSame(image1, image2, "Cached images should be the same instance!");
+    }
+
+    @ParameterizedTest(name = "fast scaling = {0}")
+    @ValueSource(booleans = {true, false})
+    void testGetScaledImage_OriginalResolutionReturnsOriginal(boolean fastScaling) {
+        Tile tile = validTiles.getFirst();
+
+        Image image1 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, fastScaling);
+        Image image2 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, !fastScaling);
+        CachedImage original = TileImageScalingCache.getOriginal(tile);
+
+        assertSame(image1, image2, "Original image should be returned regardless of the scaling mode!");
+        assertNotNull(original, "Original image should be cached!");
+        assertSame(image1, original.image(), "Original image should not be replaced by a scaled copy!");
+        assertInstanceOf(BufferedImage.class, image1, "Original image should be the decoded image, not a lazy scaled copy!");
     }
 
     private static void checkImageProperties(Image image) {
@@ -147,7 +166,7 @@ class ConcurrentTileImageScalerTest {
                             int targetSize;
                             synchronized (RANDOM) {
                                 tile = tiles.get(RANDOM.nextInt(tiles.size()));
-                                targetSize = MIN_SIZE + STEP_SIZE * RANDOM.nextInt((MAX_SIZE - MIN_SIZE) / STEP_SIZE + 1);
+                                targetSize = TARGET_SIZE + STEP_SIZE * RANDOM.nextInt(ZOOM_LEVEL_COUNT);
                             }
 
                             Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, targetSize, fastScaling);

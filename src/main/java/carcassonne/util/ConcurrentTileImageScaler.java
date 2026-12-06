@@ -14,8 +14,8 @@ import carcassonne.settings.GameSettings;
 import carcassonne.view.PaintShop;
 
 /**
- * Thread-safe tile image scaling with a lock-free cache-hit fast path. Cache misses acquire a per-key semaphore to
- * prevent duplicate work when many grid positions request the same tile at the same size.
+ * Thread-safe tile image scaling. Cache misses acquire a per-key semaphore to prevent duplicate work when many grid
+ * positions request the same tile at the same size.
  * @author Timur Saglam
  */
 public final class ConcurrentTileImageScaler {
@@ -29,13 +29,16 @@ public final class ConcurrentTileImageScaler {
     }
 
     /**
-     * Returns the scaled image of a tile. Lock-free for cache hits.
+     * Returns the scaled image of a tile.
      * @param tile is the tile whose image is required.
      * @param targetSize is the edge length of the (quadratic) image in pixels.
      * @param fastScaling specifies whether a fast scaling algorithm should be used.
      * @return the scaled {@link Image}.
      */
     public static Image getScaledImage(Tile tile, int targetSize, boolean fastScaling) {
+        if (targetSize == TILE_RESOLUTION) {
+            return getOriginalImage(tile); // never replace the original with a scaled copy
+        }
         CachedImage cached = TileImageScalingCache.getCached(tile, targetSize);
         if (cached != null && (fastScaling || !cached.isPreview())) {
             return cached.image();
@@ -87,7 +90,7 @@ public final class ConcurrentTileImageScaler {
     }
 
     private static Image getOriginalImage(Tile tile) {
-        CachedImage cached = TileImageScalingCache.getCached(tile, TILE_RESOLUTION);
+        CachedImage cached = TileImageScalingCache.getOriginal(tile);
         if (cached != null && !cached.isPreview()) {
             return cached.image();
         }
@@ -95,7 +98,7 @@ public final class ConcurrentTileImageScaler {
         Semaphore lock = loadingMutexes.computeIfAbsent(lockKey, k -> new Semaphore(SINGLE_PERMIT));
         lock.acquireUninterruptibly();
         try {
-            cached = TileImageScalingCache.getCached(tile, TILE_RESOLUTION);
+            cached = TileImageScalingCache.getOriginal(tile);
             if (cached != null && !cached.isPreview()) {
                 return cached.image();
             }
@@ -107,7 +110,7 @@ public final class ConcurrentTileImageScaler {
             } else {
                 image = ImageLoadingUtil.createBufferedImage(imagePath);
             }
-            TileImageScalingCache.putScaledImage(image, tile, TILE_RESOLUTION, false);
+            TileImageScalingCache.putOriginal(image, tile);
             return image;
         } finally {
             lock.release();

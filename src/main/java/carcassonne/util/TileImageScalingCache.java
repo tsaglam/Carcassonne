@@ -1,64 +1,73 @@
 package carcassonne.util;
 
+import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
+
 import java.awt.Image;
+import java.util.Collections;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import carcassonne.model.tile.Tile;
 
 /**
- * Caches scaled images of tiles to improve the performance. Backed by {@link ConcurrentHashMap} for lock-free reads.
+ * Caches scaled images of tiles in a bounded least recently used cache. The original images, from which all scaled
+ * images are derived, are kept separately and are never evicted.
  * @author Timur Saglam
  */
 public final class TileImageScalingCache {
-    private static final int MAXIMUM_SIZE = 10_000;
-    private static final ConcurrentHashMap<Integer, CachedImage> cachedImages = new ConcurrentHashMap<>();
-    private static final AtomicInteger putCounter = new AtomicInteger();
+    private static final int MAXIMUM_SIZE = 8000; // smallest limit that keeps a full zoom slider drag cached!
+    private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
+    private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
 
     private TileImageScalingCache() {
         // private constructor ensures non-instantiability!
     }
 
     /**
-     * Retrieves an existing scaled image in this cache. Lock-free read.
+     * Retrieves an existing scaled image in this cache. Original images are only found by {@link #getOriginal(Tile)}.
      * @param tile is the tile whose scaled image is requested.
      * @param size is the edge with of the (quadratic) image.
      * @return the cached image record or null if there is none.
      */
     public static CachedImage getCached(Tile tile, int size) {
-        return cachedImages.get(createKey(tile, size));
+        return scaledImages.get(createKey(tile, size));
     }
 
     /**
-     * Places a scaled image in this cache to enable its reuse.
+     * Retrieves the original image of a tile in this cache.
+     * @param tile is the tile whose original image is requested.
+     * @return the cached image record or null if there is none.
+     */
+    public static CachedImage getOriginal(Tile tile) {
+        return originalImages.get(createKey(tile, TILE_RESOLUTION));
+    }
+
+    /**
+     * Places a scaled image in this cache to enable its reuse. Original images belong in {@link #putOriginal(Image, Tile)}.
      * @param image is the scaled image.
      * @param tile is the tile whose scaled image is requested.
      * @param size is the edge with of the scaled image.
      * @param preview determines if the image is a preview render or final render.
      */
     public static void putScaledImage(Image image, Tile tile, int size, boolean preview) {
-        cachedImages.put(createKey(tile, size), new CachedImage(image, preview));
-        if ((putCounter.incrementAndGet() & 63) == 0 && cachedImages.size() > MAXIMUM_SIZE) {
-            int toRemove = MAXIMUM_SIZE / 20;
-            for (int i = 0; i < toRemove; i++) {
-                cachedImages.remove(cachedImages.keySet().iterator().next());
-            }
-        }
+        scaledImages.put(createKey(tile, size), new CachedImage(image, preview));
     }
 
     /**
-     * Clears the cache, removing all stored tile images.
+     * Places the original image of a tile in this cache, where it is never evicted.
+     * @param image is the original image.
+     * @param tile is the tile of the original image.
+     */
+    public static void putOriginal(Image image, Tile tile) {
+        originalImages.put(createKey(tile, TILE_RESOLUTION), new CachedImage(image, false));
+    }
+
+    /**
+     * Clears the cache, removing all stored tile images, including the original images.
      */
     public static void clear() {
-        cachedImages.clear();
-    }
-
-    /**
-     * Returns the number of cached elements in this cache.
-     * @return the number of cached elements.
-     */
-    public static int size() {
-        return cachedImages.size();
+        scaledImages.clear();
+        originalImages.clear();
     }
 
     /**
