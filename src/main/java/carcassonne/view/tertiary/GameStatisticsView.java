@@ -69,7 +69,7 @@ public class GameStatisticsView extends JDialog {
 
     private void buildButtonClose() {
         buttonClose = new JButton("Close");
-        buttonClose.addMouseListener((MouseClickListener) event -> {
+        buttonClose.addMouseListener((MouseClickListener) _ -> {
             setVisible(false);
             controller.requestSkip();
         });

@@ -99,7 +99,7 @@ public class RuleBasedAI implements ArtificialIntelligence {
      */
     private List<AbstractCarcassonneMove> filterEarlyFieldMoves(Collection<AbstractCarcassonneMove> moves, TileStack stack, Player player,
             Difficulty difficulty) {
-        double tiles = Math.max(LOWER_BOUND, Math.min(stack.getSize(), UPPER_BOUND));
+        double tiles = Math.clamp(stack.getSize(), LOWER_BOUND, UPPER_BOUND);
         double variableRequiredValue = difficulty.getRequiredFieldValue() * (tiles / (UPPER_BOUND - LOWER_BOUND) - OFFSET);
         double requiredValue = player.getUnretrievableMeeples() + variableRequiredValue;
         return moves.stream().filter(move -> !move.isFieldMove() || move.getFieldValue() > requiredValue).toList();

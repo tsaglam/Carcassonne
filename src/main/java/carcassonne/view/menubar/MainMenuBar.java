@@ -99,7 +99,7 @@ public class MainMenuBar extends JMenuBar {
         itemAbortRound = new JMenuItem(ABORT);
         JMenuItem itemAbout = new JMenuItem(ABOUT);
         itemAbortRound.setEnabled(false);
-        itemAbout.addActionListener(event -> GameMessage.showGameInfo());
+        itemAbout.addActionListener(_ -> GameMessage.showGameInfo());
         itemNewRound.addActionListener(new NewRoundListener(controller, itemNewRound, itemAbortRound));
         itemAbortRound.addActionListener(new AbortRoundListener(controller, itemNewRound, itemAbortRound));
         JMenu menuGame = new JMenu(GAME);
@@ -113,15 +113,15 @@ public class MainMenuBar extends JMenuBar {
     private void buildOptionsMenu() {
         JMenu menuOptions = new JMenu(OPTIONS);
         JMenuItem itemPlayerSettings = new JMenuItem(PLAYER_SETTINGS);
-        itemPlayerSettings.addActionListener(it -> playerView.setVisible(true));
+        itemPlayerSettings.addActionListener(_ -> playerView.setVisible(true));
         menuOptions.add(itemPlayerSettings);
         menuOptions.addSeparator();
         JMenuItem itemGridSize = new JMenuItem(GRID_SIZE);
         GridSizeDialog dialog = new GridSizeDialog(settings);
-        itemGridSize.addActionListener(event -> dialog.showDialog());
+        itemGridSize.addActionListener(_ -> dialog.showDialog());
         menuOptions.add(itemGridSize);
         JMenuItem itemDistribution = new JMenuItem(DISTRIBUTION);
-        itemDistribution.addActionListener(event -> tileDistributionUI.setVisible(true));
+        itemDistribution.addActionListener(_ -> tileDistributionUI.setVisible(true));
         menuOptions.add(itemDistribution);
         add(menuOptions);
     }

@@ -148,9 +148,9 @@ public class TileView extends SecondaryView {
         buttonRotateLeft.setToolTipText("Rotate left");
         buttonRotateRight.setToolTipText("Rotate right");
         // set listeners:
-        buttonSkip.addMouseListener((MouseClickListener) event -> controller.requestSkip());
-        buttonRotateLeft.addMouseListener((MouseClickListener) event -> rotateLeft());
-        buttonRotateRight.addMouseListener((MouseClickListener) event -> rotateRight());
+        buttonSkip.addMouseListener((MouseClickListener) _ -> controller.requestSkip());
+        buttonRotateLeft.addMouseListener((MouseClickListener) _ -> rotateLeft());
+        buttonRotateRight.addMouseListener((MouseClickListener) _ -> rotateRight());
         // set constraints:
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.fill = GridBagConstraints.VERTICAL;
@@ -170,7 +170,7 @@ public class TileView extends SecondaryView {
             tileLabels.add(label);
             constraints.gridy++;
             final int index = i;
-            label.addMouseListener((MouseClickListener) event -> selectTileLabel(index));
+            label.addMouseListener((MouseClickListener) _ -> selectTileLabel(index));
             dialogPanel.add(label, constraints);
         }
         constraints.gridy++;

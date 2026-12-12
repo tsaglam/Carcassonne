@@ -137,7 +137,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private void createAIAestheticButton(MinkowskiDistance distanceMeasure, JPanel panel, ButtonGroup group) {
         JRadioButton button = new JRadioButton(distanceMeasure.getDescription());
         button.setSelected(settings.getDistanceMeasure() == distanceMeasure);
-        button.addMouseListener((MouseClickListener) event -> settings.setDistanceMeasure(distanceMeasure));
+        button.addMouseListener((MouseClickListener) _ -> settings.setDistanceMeasure(distanceMeasure));
         group.add(button);
         panel.add(button);
     }
@@ -168,7 +168,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
 
     private JPanel createCloseButton() {
         JButton closeButton = new JButton(CLOSE);
-        closeButton.addActionListener(it -> dispose());
+        closeButton.addActionListener(_ -> dispose());
         closeButton.setPreferredSize(new Dimension(CLOSE_BUTTON_WIDTH, closeButton.getPreferredSize().height));
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
@@ -191,7 +191,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         panel.setToolTipText(FORTIFYING_TOOL_TIP);
         JCheckBox checkBox = new JCheckBox();
         checkBox.setSelected(settings.isAllowingFortifying());
-        checkBox.addActionListener(event -> settings.setAllowFortifying(checkBox.isSelected()));
+        checkBox.addActionListener(_ -> settings.setAllowFortifying(checkBox.isSelected()));
         panel.add(checkBox);
         return panel;
     }
@@ -201,7 +201,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         panel.setToolTipText(ENCLAVE_TOOL_TIP);
         JCheckBox checkBox = new JCheckBox();
         checkBox.setSelected(settings.isAllowingEnclaves());
-        checkBox.addActionListener(event -> settings.setAllowEnclaves(checkBox.isSelected()));
+        checkBox.addActionListener(_ -> settings.setAllowEnclaves(checkBox.isSelected()));
         panel.add(checkBox);
         return panel;
     }
@@ -211,7 +211,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         panel.setToolTipText(SCORE_SPLITTING_TOOL_TIP);
         JCheckBox checkBox = new JCheckBox();
         checkBox.setSelected(settings.getSplitPatternScore());
-        checkBox.addActionListener(event -> settings.setSplitPatternScore(checkBox.isSelected()));
+        checkBox.addActionListener(_ -> settings.setSplitPatternScore(checkBox.isSelected()));
         panel.add(checkBox);
         return panel;
     }
@@ -220,7 +220,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         String description = numberOfTiles + (numberOfTiles == 1 ? CLASSIC : MULTI_TILE);
         JRadioButton button = new JRadioButton(description);
         button.setSelected(settings.getTilesPerPlayer() == numberOfTiles);
-        button.addMouseListener((MouseClickListener) event -> settings.setTilesPerPlayer(numberOfTiles));
+        button.addMouseListener((MouseClickListener) _ -> settings.setTilesPerPlayer(numberOfTiles));
         group.add(button);
         panel.add(button);
     }
@@ -238,7 +238,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private void createPlacementRuleButton(TerrainType type, JPanel panel) {
         JCheckBox button = new JCheckBox(type.toReadableString());
         button.setSelected(settings.getMeepleRule(type));
-        button.addMouseListener((MouseClickListener) event -> settings.toggleMeepleRule(type));
+        button.addMouseListener((MouseClickListener) _ -> settings.toggleMeepleRule(type));
         panel.add(button);
     }
 
@@ -254,7 +254,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private void createPlayerNumberButton(int numberOfPlayers, JPanel panel, ButtonGroup group) {
         JRadioButton button = new JRadioButton(numberOfPlayers + SPACE + PLAYERS);
         button.setSelected(settings.getNumberOfPlayers() == numberOfPlayers);
-        button.addMouseListener((MouseClickListener) event -> settings.setNumberOfPlayers(numberOfPlayers));
+        button.addMouseListener((MouseClickListener) _ -> settings.setNumberOfPlayers(numberOfPlayers));
         group.add(button);
         panel.add(button);
     }
@@ -288,10 +288,10 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         difficultyDropdown.setSelectedItem(settings.getDifficulty(playerNumber));
         difficultyDropdown.setEnabled(settings.isPlayerComputerControlled(playerNumber));
         difficultyDropdown.setToolTipText(DIFFICULTY_TOOL_TIP);
-        difficultyDropdown.addActionListener(event -> settings.setDifficulty((Difficulty) difficultyDropdown.getSelectedItem(), playerNumber));
+        difficultyDropdown.addActionListener(_ -> settings.setDifficulty((Difficulty) difficultyDropdown.getSelectedItem(), playerNumber));
         JCheckBox checkBox = new JCheckBox(AI_PLAYER);
         checkBox.setSelected(settings.isPlayerComputerControlled(playerNumber));
-        checkBox.addActionListener(event -> {
+        checkBox.addActionListener(_ -> {
             settings.setPlayerComputerControlled(checkBox.isSelected(), playerNumber);
             difficultyDropdown.setEnabled(checkBox.isSelected()); // difficulty only applies to AI players!
         });
