@@ -168,7 +168,7 @@ public class Grid {
     public Collection<? extends AbstractCarcassonneMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
         checkParameters(tile);
         List<GridSpot> candidateSpots = new ArrayList<>(); // only free spots next to a tile can take one!
-        for (int x = 0; x < width; x++) { // TODO (HIGH) [PERFORMANCE] maybe we should track free and occupied spots?
+        for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 if (spots[x][y].isFree() && !getNeighbors(spots[x][y], false, GridDirection.directNeighbors()).isEmpty()) {
                     candidateSpots.add(spots[x][y]);
