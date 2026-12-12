@@ -31,8 +31,8 @@ There are two options for downloading and running Carcassonne:
  1. Download [OpenWebStart](https://openwebstart.com/download/) or any other web start implementation.
  2. Download and run the [web start file](https://github.com/tsaglam/Carcassonne/releases/download/v1.8/Carcassonne-v1.8.jnlp).
 
-**Via the Jar file** (requires Java SE 17 or newer):
- 1. Download and install [Java SE 17](https://www.oracle.com/de/java/technologies/javase-downloads.html) or a newer version.
+**Via the Jar file** (requires Java SE 25 or newer):
+ 1. Download and install [Java SE 25](https://www.oracle.com/de/java/technologies/javase-downloads.html) or a newer version.
  2. Download and run the [latest executable](https://github.com/tsaglam/Carcassonne/releases/download/v1.8.1/Carcassonne-v1.8.1.jar).
 
 ### Feedback & Suggestions
