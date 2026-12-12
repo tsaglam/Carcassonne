@@ -89,6 +89,8 @@ public class StatePlacing extends AbstractGameState {
 
     private void placeTileWithAI(Player player) {
         Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
+        waitForUI(); // the UI catches up while the AI calculates!
+        views.onMainView(it -> it.resetPlacementHighlight(player));
         bestMove.ifPresentOrElse(it -> {
             Tile tile = it.getOriginalTile();
             tile.rotateTo(it.getRequiredTileRotation());
@@ -131,8 +133,6 @@ public class StatePlacing extends AbstractGameState {
             views.onMainView(it -> it.setCurrentPlayer(round.getActivePlayer()));
             changeState(StatePlacing.class);
         } else if (player.isComputerControlled()) {
-            waitForUI();
-            views.onMainView(it -> it.resetPlacementHighlight(player));
             placeTileWithAI(player);
         } else {
             views.onTileView(it -> it.setTiles(player));
