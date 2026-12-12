@@ -22,7 +22,7 @@ import carcassonne.model.tile.TileType;
  */
 class AiDifficultyTest extends CarcassonneTest {
     private static final int MOVE_CALCULATIONS = 50;
-    private static final int TILES_LEFT = 45;
+    private static final int TILES_LEFT = 45; // puts the farmer between the required field values of hard and moderate!
 
     @Test
     @DisplayName("Easy AI sometimes plays its second best move")

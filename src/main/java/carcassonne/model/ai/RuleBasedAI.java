@@ -73,7 +73,8 @@ public class RuleBasedAI implements ArtificialIntelligence {
 
     /**
      * Ranks the moves like the best move choice, by combined value first and then by the rule-based comparator, and picks
-     * one of the top moves at random.
+     * one of the top moves at random. It repeats the choice instead of sorting, because the comparator rounds distances and
+     * is therefore not transitive.
      */
     private AbstractCarcassonneMove chooseAmongTopMoves(List<AbstractCarcassonneMove> moves, TileStack stack, Grid grid, int numberOfTopMoves) {
         List<AbstractCarcassonneMove> remainingMoves = new ArrayList<>(moves);
