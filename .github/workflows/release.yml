@@ -64,12 +64,15 @@ jobs:
         include:
         - os: macos-latest
           type: app-image
+          icon: Carcassonne.icns
           options: --java-options -Dsun.java2d.metal=false
         - os: windows-latest
           type: msi
+          icon: Carcassonne.ico
           options: --win-menu --win-shortcut
         - os: ubuntu-latest
           type: deb
+          icon: Carcassonne.png
           options: --linux-shortcut
 
     runs-on: ${{ matrix.os }}
@@ -106,7 +109,7 @@ jobs:
     - name: Build the installer
       run: |
         jpackage --type ${{ matrix.type }} --name Carcassonne --app-version "$VERSION" \
-          --input input --main-jar "$JAR" --main-class carcassonne.Carcassonne --runtime-image runtime \
+          --input input --main-jar "$JAR" --main-class carcassonne.Carcassonne --runtime-image runtime --icon "src/packaging/${{ matrix.icon }}" \
           --java-options '-splash:$APPDIR/splash.png' --java-options -XX:MaxRAMPercentage=50 \
           ${{ matrix.options }} --dest out
     - name: Package the app with an Applications link
