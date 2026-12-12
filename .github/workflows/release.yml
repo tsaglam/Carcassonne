@@ -13,6 +13,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    outputs:
+      version: ${{ steps.jar.outputs.version }}
+      jar: ${{ steps.jar.outputs.name }}
+
     steps:
     - uses: actions/checkout@v7
     - name: Set up JDK
@@ -50,3 +54,78 @@ jobs:
           exit 1
         fi
         gh release upload "$TAG" "$JAR"
+
+  installers:
+
+    needs: release
+
+    strategy:
+      matrix:
+        include:
+        - os: macos-latest
+          type: app-image
+          options: --java-options -Dsun.java2d.metal=false
+        - os: windows-latest
+          type: msi
+          options: --win-menu --win-shortcut
+        - os: ubuntu-latest
+          type: deb
+          options: --linux-shortcut
+
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      JAR: ${{ needs.release.outputs.jar }}
+      INSTALLER: Carcassonne-v${{ needs.release.outputs.version }}.${{ matrix.type == 'app-image' && 'dmg' || matrix.type }}
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+    - name: Download the jar
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ env.JAR }}
+        path: input
+    - name: Add the splash images
+      run: |
+        cp src/main/resources/splash.png src/main/resources/splash@200pct.png input/
+        cp src/main/resources/splash@200pct.png input/splash@2x.png
+    - name: Build the runtime
+      run: |
+        modules=$(jdeps --print-module-deps --ignore-missing-deps "input/$JAR")
+        jlink --add-modules "$modules" --strip-debug --no-header-files --no-man-pages --output runtime
+    - name: Build the installer
+      run: |
+        jpackage --type ${{ matrix.type }} --name Carcassonne --app-version "$VERSION" \
+          --input input --main-jar "$JAR" --main-class carcassonne.Carcassonne --runtime-image runtime \
+          --java-options '-splash:$APPDIR/splash.png' --java-options -XX:MaxRAMPercentage=50 \
+          ${{ matrix.options }} --dest out
+    - name: Package the app with an Applications link
+      if: matrix.type == 'app-image'
+      run: |
+        ln -s /Applications out/Applications
+        hdiutil create -volname Carcassonne -srcfolder out -fs HFS+ -format UDZO "$INSTALLER"
+    - name: Name the installer after the version
+      if: matrix.type != 'app-image'
+      run: mv out/*.${{ matrix.type }} "$INSTALLER"
+    - name: Upload the installer as workflow artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ env.INSTALLER }}
+        path: ${{ env.INSTALLER }}
+        if-no-files-found: error
+    - name: Attach the installer to the release
+      if: github.event_name == 'release'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.event.release.tag_name }}
+      run: gh release upload "$TAG" "$INSTALLER"
