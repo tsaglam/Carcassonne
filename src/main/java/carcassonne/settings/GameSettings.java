@@ -4,12 +4,14 @@ import java.awt.Color;
 import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 import carcassonne.model.Player;
+import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.TileDistribution;
 import carcassonne.util.MinkowskiDistance;
@@ -53,6 +55,7 @@ public class GameSettings {
     private MinkowskiDistance distanceMeasure;
     private final TileDistribution tileDistribution;
     private final List<Boolean> playerTypes;
+    private final List<Difficulty> difficulties;
 
     // GAME RULES:
     private boolean allowFortifying;
@@ -72,6 +75,7 @@ public class GameSettings {
         colors = new ArrayList<>(Arrays.asList(DEFAULT_COLORS));
         names = new ArrayList<>(Arrays.asList(DEFAULT_NAMES));
         playerTypes = new ArrayList<>(Arrays.asList(false, true, true, true, true));
+        difficulties = new ArrayList<>(Collections.nCopies(MAXIMAL_PLAYERS, Difficulty.MODERATE));
         meepleRules = new HashMap<>();
         TerrainType.basicTerrain().forEach(it -> meepleRules.put(it, true));
         tileDistribution = new TileDistribution();
@@ -83,6 +87,15 @@ public class GameSettings {
         gridHeight = 27;
         allowEnclaves = true;
         changeListeners = new ArrayList<>();
+    }
+
+    /**
+     * Returns the difficulty level of a player with a certain number, which applies if the player is computer-controlled.
+     * @param playerNumber is the number of the player.
+     * @return the difficulty level.
+     */
+    public Difficulty getDifficulty(int playerNumber) {
+        return difficulties.get(playerNumber);
     }
 
     /**
@@ -231,6 +244,15 @@ public class GameSettings {
      */
     public void setAllowFortifying(boolean allowFortifying) {
         this.allowFortifying = allowFortifying;
+    }
+
+    /**
+     * Sets the difficulty level of a player with a certain number, which applies if the player is computer-controlled.
+     * @param difficulty is the difficulty level to set.
+     * @param playerNumber is the number of the player.
+     */
+    public void setDifficulty(Difficulty difficulty, int playerNumber) {
+        difficulties.set(playerNumber, difficulty);
     }
 
     /**
