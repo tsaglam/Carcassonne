@@ -65,15 +65,21 @@ jobs:
         - os: macos-latest
           type: app-image
           icon: Carcassonne.icns
-          options: --java-options -Dsun.java2d.metal=false
+          options: >-
+            --java-options -Dsun.java2d.metal=false
+            --mac-package-identifier io.github.tsaglam.carcassonne --mac-app-category board-games
         - os: windows-latest
           type: msi
           icon: Carcassonne.ico
-          options: --win-menu --win-shortcut
+          options: >-
+            --win-menu --win-menu-group Carcassonne --win-shortcut
+            --win-upgrade-uuid B0578A3D-6CCE-48AE-89EC-B0C538ED02E8 --about-url https://github.com/tsaglam/Carcassonne
         - os: ubuntu-latest
           type: deb
           icon: Carcassonne.png
-          options: --linux-shortcut
+          options: >-
+            --linux-shortcut --linux-menu-group 'Game;BoardGame;' --linux-app-category games
+            --linux-deb-maintainer 4396919+tsaglam@users.noreply.github.com --license-file LICENSE --about-url https://github.com/tsaglam/Carcassonne
 
     runs-on: ${{ matrix.os }}
 
@@ -111,12 +117,22 @@ jobs:
         jpackage --type ${{ matrix.type }} --name Carcassonne --app-version "$VERSION" \
           --input input --main-jar "$JAR" --main-class carcassonne.Carcassonne --runtime-image runtime --icon "src/packaging/${{ matrix.icon }}" \
           --java-options '-splash:$APPDIR/splash.png' --java-options -XX:MaxRAMPercentage=50 \
+          --vendor tsaglam --copyright 'Licensed under the Eclipse Public License 2.0.' \
+          --description 'A digital version of the board game Carcassonne.' \
           ${{ matrix.options }} --dest out
     - name: Package the app with an Applications link
       if: matrix.type == 'app-image'
       run: |
         ln -s /Applications out/Applications
         hdiutil create -volname Carcassonne -srcfolder out -fs HFS+ -format UDZO "$INSTALLER"
+    - name: Accept the pre-2024 library names in the deb dependencies
+      if: matrix.type == 'deb'
+      run: |
+        dpkg-deb -R out/*.deb package
+        rm out/*.deb
+        sed -i -E 's/([a-z0-9.+-]+)t64(,|$)/\1t64 | \1\2/g' package/DEBIAN/control
+        grep '^Depends:' package/DEBIAN/control
+        dpkg-deb -b --root-owner-group package out/package.deb
     - name: Name the installer after the version
       if: matrix.type != 'app-image'
       run: mv out/*.${{ matrix.type }} "$INSTALLER"
