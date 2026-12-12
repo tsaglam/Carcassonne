@@ -12,7 +12,7 @@ import static carcassonne.model.grid.GridDirection.WEST;
 
 import java.awt.Point;
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -39,7 +39,7 @@ public class TileTerrain {
      * @param type is the tile type of the terrain.
      */
     public TileTerrain(TileType type) {
-        terrain = new HashMap<>();
+        terrain = new EnumMap<>(GridDirection.class);
         cachedConnections = new Boolean[GridDirection.values().length][GridDirection.values().length];
         for (int i = 0; i < GridDirection.values().length; i++) {
             terrain.put(GridDirection.values()[i], type.getTerrain()[i]);
