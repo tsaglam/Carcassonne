@@ -167,13 +167,19 @@ public class Grid {
      */
     public Collection<? extends AbstractCarcassonneMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
         checkParameters(tile);
+        List<GridSpot> candidateSpots = new ArrayList<>(); // only free spots next to a tile can take one!
+        for (int x = 0; x < width; x++) { // TODO (HIGH) [PERFORMANCE] maybe we should track free and occupied spots?
+            for (int y = 0; y < height; y++) {
+                if (spots[x][y].isFree() && !getNeighbors(spots[x][y], false, GridDirection.directNeighbors()).isEmpty()) {
+                    candidateSpots.add(spots[x][y]);
+                }
+            }
+        }
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
         for (TileRotation rotation : tile.getPossibleRotations()) {
             tile.rotateTo(rotation);
-            for (int x = 0; x < width; x++) { // TODO (HIGH) [PERFORMANCE] maybe we should track free and occupied spots?
-                for (int y = 0; y < height; y++) {
-                    possibleMoves.addAll(movesForGridSpot(player, spots[x][y], tile, settings));
-                }
+            for (GridSpot spot : candidateSpots) {
+                possibleMoves.addAll(movesForGridSpot(player, spot, tile, settings));
             }
         }
         possibleMoves.sort(Comparator.naturalOrder());
