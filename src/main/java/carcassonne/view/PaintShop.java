@@ -198,8 +198,8 @@ public final class PaintShop {
      * @return a {@link BufferedImage}, either the cast original image or a copy.
      */
     private static BufferedImage bufferedImageOf(Image image) {
-        if (image instanceof BufferedImage) {
-            return (BufferedImage) image;
+        if (image instanceof BufferedImage bufferedImage) {
+            return bufferedImage;
         }
         BufferedImage bufferedImage = ImageLoadingUtil
                 .makeCompatible(new BufferedImage(image.getWidth(null), image.getHeight(null), BufferedImage.TYPE_INT_ARGB));

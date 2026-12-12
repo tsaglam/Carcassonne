@@ -69,7 +69,7 @@ public final class ConcurrentTileImageScaler {
 
     private static Image getScaledImageLocked(Tile tile, int targetSize, boolean fastScaling) {
         int lockKey = TileImageScalingCache.createKey(tile, targetSize);
-        Semaphore lock = scalingMutexes.computeIfAbsent(lockKey, k -> new Semaphore(SINGLE_PERMIT));
+        Semaphore lock = scalingMutexes.computeIfAbsent(lockKey, _ -> new Semaphore(SINGLE_PERMIT));
         lock.acquireUninterruptibly();
         try {
             return getScaledImageUnsafe(tile, targetSize, fastScaling);
@@ -95,7 +95,7 @@ public final class ConcurrentTileImageScaler {
             return cached.image();
         }
         int lockKey = TileImageScalingCache.createKey(tile, TILE_RESOLUTION);
-        Semaphore lock = loadingMutexes.computeIfAbsent(lockKey, k -> new Semaphore(SINGLE_PERMIT));
+        Semaphore lock = loadingMutexes.computeIfAbsent(lockKey, _ -> new Semaphore(SINGLE_PERMIT));
         lock.acquireUninterruptibly();
         try {
             cached = TileImageScalingCache.getOriginal(tile);

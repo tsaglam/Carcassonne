@@ -46,15 +46,12 @@ public class RuleBasedComparator implements Comparator<AbstractCarcassonneMove> 
 
     private int compareMoveType(AbstractCarcassonneMove move) {
         if (move.involvesMeeplePlacement()) {
-            switch (move.getMeepleType()) {
-                case CASTLE:
-                    return 3;
-                case MONASTERY:
-                    return 2;
-                case ROAD:
-                    return 1;
-                default:
-            }
+            return switch (move.getMeepleType()) {
+                case CASTLE -> 3;
+                case MONASTERY -> 2;
+                case ROAD -> 1;
+                default -> 0;
+            };
         }
         return 0; // fields or no meeple placed
     }

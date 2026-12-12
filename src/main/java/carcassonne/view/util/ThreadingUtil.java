@@ -65,6 +65,6 @@ public final class ThreadingUtil {
         runAndCallback(() -> {
             task.run();
             return true; // no return value required, true as default
-        }, it -> callback.run());
+        }, _ -> callback.run());
     }
 }

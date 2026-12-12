@@ -42,11 +42,11 @@ public class ZoomSlider extends JSlider {
         addChangeListener(zoomListener);
         zoomIn = new JMenuItem(ZOOM_IN);
         zoomOut = new JMenuItem(ZOOM_OUT);
-        zoomIn.addActionListener(event -> {
+        zoomIn.addActionListener(_ -> {
             setValueSneakily(getValue() + ZoomConfig.STEP.pixels());
             mainView.zoomIn(ZoomMode.SMOOTH);
         });
-        zoomOut.addActionListener(event -> {
+        zoomOut.addActionListener(_ -> {
             setValueSneakily(getValue() - ZoomConfig.STEP.pixels());
             mainView.zoomOut(ZoomMode.SMOOTH);
         });

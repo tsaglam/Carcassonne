@@ -85,7 +85,7 @@ public class MeepleView extends SecondaryView {
         constraints.fill = GridBagConstraints.BOTH;
         constraints.gridwidth = 3;
         dialogPanel.add(buttonSkip, constraints);
-        buttonSkip.addMouseListener((MouseClickListener) event -> controller.requestSkip());
+        buttonSkip.addMouseListener((MouseClickListener) _ -> controller.requestSkip());
     }
 
     /**

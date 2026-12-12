@@ -78,7 +78,7 @@ public class PresetDropdownHandler {
     }
 
     private void setupListeners() {
-        comboBox.addActionListener(event -> handlePresetSelection());
+        comboBox.addActionListener(_ -> handlePresetSelection());
 
         Object child = comboBox.getUI().getAccessibleChild(comboBox, 0);
         if (child instanceof ComboPopup popup) {

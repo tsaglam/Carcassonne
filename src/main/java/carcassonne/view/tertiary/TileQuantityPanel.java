@@ -71,7 +71,7 @@ public class TileQuantityPanel extends JPanel {
         String text = textField.getText();
         try {
             return Integer.parseInt(text);
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException _) {
             return -1;
         }
     }
@@ -143,7 +143,7 @@ public class TileQuantityPanel extends JPanel {
         label.setToolTipText(CLICK_TO_ROTATE + type.readableRepresentation());
         Font font = label.getFont();
         label.setFont(font.deriveFont(font.getStyle() | Font.BOLD));
-        label.addMouseListener((MouseClickListener) event -> {
+        label.addMouseListener((MouseClickListener) _ -> {
             tile.rotateRight();
             label.setIcon(tile.getScaledIcon(TILE_SIZE));
         });
@@ -157,7 +157,7 @@ public class TileQuantityPanel extends JPanel {
         formatter.setAllowsInvalid(true);
         formatter.setCommitsOnValidEdit(true);
         textField = new JFormattedTextField(formatter);
-        textField.addPropertyChangeListener(event -> ui.updateStackSizePreview());
+        textField.addPropertyChangeListener(_ -> ui.updateStackSizePreview());
         setQuantity(initialQuantity);
         add(textField, BorderLayout.SOUTH);
     }
@@ -178,7 +178,7 @@ public class TileQuantityPanel extends JPanel {
     private void startFadeAnimation(Color startColor) {
         AtomicInteger fadeStep = new AtomicInteger(0);
 
-        highlightTimer = new Timer(FADE_INTERVAL_MS, event -> {
+        highlightTimer = new Timer(FADE_INTERVAL_MS, _ -> {
             int step = fadeStep.incrementAndGet();
 
             if (step >= FADE_STEPS) {

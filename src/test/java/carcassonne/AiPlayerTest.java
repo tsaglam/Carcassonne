@@ -55,7 +55,7 @@ public class AiPlayerTest extends CarcassonneTest {
     }
 
     private static Arguments scenario(String name, int players, int width, int height) {
-        return scenario(name, players, width, height, it -> {
+        return scenario(name, players, width, height, _ -> {
         }); // default settings!
     }
 
