@@ -25,9 +25,14 @@ For more information about the board game, this computer game implementation, or
 The latest release can be found [here](https://github.com/tsaglam/Carcassonne/releases/latest), and all releases can be found [here](https://github.com/tsaglam/Carcassonne/releases).
 
 ### Download & Run
-Carcassonne runs as a Jar file and requires Java SE 25 or newer:
+Download the installer for your system from the [latest release](https://github.com/tsaglam/Carcassonne/releases/latest). The installers bring their own Java runtime, so no Java installation is needed:
+ - **macOS** (Apple Silicon): open the `.dmg` file and drag Carcassonne onto Applications. The app is not signed, so macOS blocks the first launch: open *System Settings → Privacy & Security* and choose *Open Anyway*.
+ - **Windows**: run the `.msi` file. It installs Carcassonne for your user and adds a Start menu entry and a desktop shortcut. If SmartScreen warns about the unsigned installer, choose *More info*, then *Run anyway*.
+ - **Linux** (Debian, Ubuntu): install the `-amd64.deb` or `-arm64.deb` file matching your processor, for example with `sudo apt install ./Carcassonne-*-amd64.deb`.
+
+On any other system, use the Jar file, which requires Java SE 25 or newer:
  1. Download and install [Java SE 25](https://www.oracle.com/de/java/technologies/javase-downloads.html) or a newer version.
- 2. Download and run the [latest executable](https://github.com/tsaglam/Carcassonne/releases/download/v1.8.1/Carcassonne-v1.8.1.jar).
+ 2. Download the `.jar` file from the [latest release](https://github.com/tsaglam/Carcassonne/releases/latest) and run it.
 
 ### Feedback & Suggestions
 If you have any feedback on the game or if you have suggestions for new features, just let me know (or open up a new issue)!
