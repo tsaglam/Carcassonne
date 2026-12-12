@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+        cache: 'maven'
+    - name: Build with Maven
+      run: xvfb-run mvn -B clean package
+    - name: Name the jar after the version
+      id: jar
+      run: |
+        version=$(grep '^version=' target/maven-archiver/pom.properties | cut -d= -f2)
+        name="Carcassonne-v$version.jar"
+        cp "target/carcassonne-$version.jar" "$name"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "name=$name" >> "$GITHUB_OUTPUT"
+    - name: Upload the jar as workflow artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ steps.jar.outputs.name }}
+        path: ${{ steps.jar.outputs.name }}
+        if-no-files-found: error
+    - name: Attach the jar to the release
+      if: github.event_name == 'release'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.event.release.tag_name }}
+        VERSION: ${{ steps.jar.outputs.version }}
+        JAR: ${{ steps.jar.outputs.name }}
+      run: |
+        if [ "$TAG" != "v$VERSION" ]; then
+          echo "Release tag $TAG does not match the pom version $VERSION." >&2
+          exit 1
+        fi
+        gh release upload "$TAG" "$JAR"
