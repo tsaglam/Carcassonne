@@ -22,6 +22,29 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
         complete = buildPattern(startingSpot, startingDirection); // recursive algorithm.
     }
 
+    /**
+     * Forgets this castle on all of its spots, as it is not complete anymore once one of its tiles is removed.
+     */
+    void forgetOnSpots() {
+        for (GridSpot spot : containedSpots) {
+            spot.forgetCompleteCastle(this);
+        }
+    }
+
+    /**
+     * Remembers this complete castle on all of its spots, so it is not built again.
+     */
+    void rememberOnSpots() {
+        for (GridSpot spot : containedSpots) {
+            for (GridDirection position : GridDirection.values()) {
+                // a tile can hold several castles, so only mark the positions of this one!
+                if (spot.getTile().getTerrain(position) == TerrainType.CASTLE && spot.isIndirectlyTaggedBy(position, this)) {
+                    spot.setCompleteCastle(position, this);
+                }
+            }
+        }
+    }
+
     @Override
     public int getPatternScore() {
         int baseScore = super.getPatternScore();
