@@ -5,13 +5,13 @@ on:
     types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   release:
 
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
 
     outputs:
       version: ${{ steps.jar.outputs.version }}
@@ -58,6 +58,9 @@ jobs:
   installers:
 
     needs: release
+
+    permissions:
+      contents: write
 
     strategy:
       fail-fast: false
