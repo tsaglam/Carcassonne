@@ -69,6 +69,7 @@ jobs:
         # dmg built by hdiutil for the Applications link, OpenGL because the app's stall check misses Temurin
         - os: macos-latest
           type: app-image
+          extension: dmg
           icon: Carcassonne.icns
           options: >-
             --java-options -Dsun.java2d.metal=false
@@ -76,12 +77,14 @@ jobs:
         # the upgrade ID must never change, Windows replaces an installed version only when it matches
         - os: windows-latest
           type: msi
+          extension: msi
           icon: Carcassonne.ico
           options: >-
             --win-menu --win-menu-group Carcassonne --win-shortcut --win-per-user-install
             --win-upgrade-uuid B0578A3D-6CCE-48AE-89EC-B0C538ED02E8 --about-url https://github.com/tsaglam/Carcassonne
         - os: ubuntu-latest
           type: deb
+          extension: deb
           suffix: -amd64
           icon: Carcassonne.png
           options: &linux-options >-
@@ -89,6 +92,7 @@ jobs:
             --linux-deb-maintainer 4396919+tsaglam@users.noreply.github.com --license-file LICENSE --about-url https://github.com/tsaglam/Carcassonne
         - os: ubuntu-24.04-arm
           type: deb
+          extension: deb
           suffix: -arm64
           icon: Carcassonne.png
           options: *linux-options
@@ -102,7 +106,7 @@ jobs:
     env:
       VERSION: ${{ needs.release.outputs.version }}
       JAR: ${{ needs.release.outputs.jar }}
-      INSTALLER: Carcassonne-v${{ needs.release.outputs.version }}${{ matrix.suffix }}.${{ matrix.type == 'app-image' && 'dmg' || matrix.type }}
+      INSTALLER: Carcassonne-v${{ needs.release.outputs.version }}${{ matrix.suffix }}.${{ matrix.extension }}
 
     steps:
     - uses: actions/checkout@v7
@@ -136,7 +140,7 @@ jobs:
           --description 'A digital version of the board game Carcassonne.' \
           ${{ matrix.options }} --dest out
     - name: Package the app with an Applications link
-      if: matrix.type == 'app-image'
+      if: matrix.extension == 'dmg'
       run: |
         # jpackage declares microphone access the game never uses
         plutil -remove NSMicrophoneUsageDescription out/Carcassonne.app/Contents/Info.plist
@@ -145,7 +149,7 @@ jobs:
         ln -s /Applications out/Applications
         hdiutil create -volname Carcassonne -srcfolder out -fs HFS+ -format UDZO "$INSTALLER"
     - name: Accept the pre-2024 library names in the deb dependencies
-      if: matrix.type == 'deb'
+      if: matrix.extension == 'deb'
       run: |
         dpkg-deb -R out/*.deb package
         rm out/*.deb
@@ -153,8 +157,8 @@ jobs:
         grep '^Depends:' package/DEBIAN/control
         dpkg-deb -b --root-owner-group package out/package.deb
     - name: Name the installer after the version
-      if: matrix.type != 'app-image'
-      run: mv out/*.${{ matrix.type }} "$INSTALLER"
+      if: matrix.extension != 'dmg'
+      run: mv out/*.${{ matrix.extension }} "$INSTALLER"
     - name: Upload the installer as workflow artifact
       uses: actions/upload-artifact@v7
       with:
