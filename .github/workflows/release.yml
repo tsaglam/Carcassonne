@@ -53,21 +53,25 @@ jobs:
           echo "Release tag $TAG does not match the pom version $VERSION." >&2
           exit 1
         fi
-        gh release upload "$TAG" "$JAR"
+        gh release upload --clobber "$TAG" "$JAR"
 
   installers:
 
     needs: release
 
     strategy:
+      fail-fast: false
       matrix:
         include:
+        # app-image plus hdiutil, because jpackage's own dmg came without the Applications link
+        # OpenGL as the app chooses for stalling runtimes, its vendor list does not cover the bundled Temurin
         - os: macos-latest
           type: app-image
           icon: Carcassonne.icns
           options: >-
             --java-options -Dsun.java2d.metal=false
             --mac-package-identifier io.github.tsaglam.carcassonne --mac-app-category board-games
+        # the upgrade ID must never change, Windows replaces an installed version only when it matches
         - os: windows-latest
           type: msi
           icon: Carcassonne.ico
@@ -78,16 +82,14 @@ jobs:
           type: deb
           suffix: -amd64
           icon: Carcassonne.png
-          options: >-
+          options: &linux-options >-
             --linux-shortcut --linux-menu-group 'Game;BoardGame;' --linux-app-category games
             --linux-deb-maintainer 4396919+tsaglam@users.noreply.github.com --license-file LICENSE --about-url https://github.com/tsaglam/Carcassonne
         - os: ubuntu-24.04-arm
           type: deb
           suffix: -arm64
           icon: Carcassonne.png
-          options: >-
-            --linux-shortcut --linux-menu-group 'Game;BoardGame;' --linux-app-category games
-            --linux-deb-maintainer 4396919+tsaglam@users.noreply.github.com --license-file LICENSE --about-url https://github.com/tsaglam/Carcassonne
+          options: *linux-options
 
     runs-on: ${{ matrix.os }}
 
@@ -114,7 +116,9 @@ jobs:
         path: input
     - name: Add the splash images
       run: |
+        # the launcher starts the main class, not the jar, so the manifest splash is not used
         cp src/main/resources/splash.png src/main/resources/splash@200pct.png input/
+        # macOS looks for the high resolution splash as @2x, Windows and Linux as @200pct
         cp src/main/resources/splash@200pct.png input/splash@2x.png
     - name: Build the runtime
       run: |
@@ -122,6 +126,7 @@ jobs:
         jlink --add-modules "$modules" --strip-debug --no-header-files --no-man-pages --output runtime
     - name: Build the installer
       run: |
+        # single quotes keep $APPDIR for the launcher, the memory limit is only a ceiling with room for large grids
         jpackage --type ${{ matrix.type }} --name Carcassonne --app-version "$VERSION" \
           --input input --main-jar "$JAR" --main-class carcassonne.Carcassonne --runtime-image runtime --icon "src/packaging/${{ matrix.icon }}" \
           --java-options '-splash:$APPDIR/splash.png' --java-options -XX:MaxRAMPercentage=50 \
@@ -131,7 +136,9 @@ jobs:
     - name: Package the app with an Applications link
       if: matrix.type == 'app-image'
       run: |
+        # jpackage declares microphone access the game never uses
         plutil -remove NSMicrophoneUsageDescription out/Carcassonne.app/Contents/Info.plist
+        # the edit breaks the signature, and Apple Silicon starts no unsigned app
         codesign --force --deep --sign - out/Carcassonne.app
         ln -s /Applications out/Applications
         hdiutil create -volname Carcassonne -srcfolder out -fs HFS+ -format UDZO "$INSTALLER"
@@ -157,4 +164,4 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ github.event.release.tag_name }}
-      run: gh release upload "$TAG" "$INSTALLER"
+      run: gh release upload --clobber "$TAG" "$INSTALLER"
