@@ -81,7 +81,7 @@ public class FieldsPattern extends GridPattern {
             CastleAndRoadPattern completeCastle = spot.getCompleteCastle(neighbor);
             if (completeCastle != null) {
                 adjacentCastles.add(completeCastle); // the set counts each castle once!
-            } else if (spot.getTile().getTerrain(neighbor) == CASTLE) { // castle that is not remembered yet
+            } else if (spot.getTile().getTerrain(neighbor) == CASTLE) { // castle not known to be complete!
                 CastleAndRoadPattern castle = new CastleAndRoadPattern(spot, neighbor, CASTLE);
                 if (castle.isComplete()) { // if castle is closed (pattern check)
                     adjacentCastles.add(castle); // remember pattern to count points

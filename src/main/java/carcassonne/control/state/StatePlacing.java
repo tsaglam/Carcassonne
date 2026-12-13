@@ -89,7 +89,7 @@ public class StatePlacing extends AbstractGameState {
 
     private void placeTileWithAI(Player player) {
         Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
-        waitForUI(); // the UI catches up while the AI calculates!
+        waitForUI(); // the UI caught up meanwhile, its queued jobs only read placed tiles!
         views.onMainView(it -> it.resetPlacementHighlight(player));
         bestMove.ifPresentOrElse(it -> {
             Tile tile = it.getOriginalTile();

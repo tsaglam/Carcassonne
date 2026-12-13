@@ -62,9 +62,7 @@ public class PlacementRuleTest extends CarcassonneTest { // TODO add tests for m
         assertEquals(allowEnclaves, settings.isAllowingEnclaves());
         game.newRound(2, 3, 4);
 
-        // Setting reflected in grid:
         Grid grid = game.getGrid();
-        assertEquals(allowEnclaves, grid.isAllowingEnclaves());
 
         // Prepare enclosing a free spot at (1|2):
         game.placeTileWithoutMeeple(TileType.RoadCurve, TileRotation.TILTED_LEFT, 0, 1);

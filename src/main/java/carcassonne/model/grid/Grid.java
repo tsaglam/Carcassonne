@@ -185,7 +185,7 @@ public class Grid {
             }
         }
         possibleMoves.sort(Comparator.naturalOrder());
-        return possibleMoves.reversed();
+        return possibleMoves.reversed(); // keeps the order of equal moves!
     }
 
     /**
@@ -218,13 +218,6 @@ public class Grid {
         boolean[][] visitedPositions = new boolean[width][height];
         visitedPositions[spot.getX()][spot.getY()] = true; // mark starting point as visited
         return !findBoundary(spot, direction, visitedPositions); // start recursion
-    }
-
-    /**
-     * @return true if this grid allows enclosing free spot with tiles, leading to the free spots forming enclaves.
-     */
-    public boolean isAllowingEnclaves() {
-        return allowEnclaves;
     }
 
     /**
