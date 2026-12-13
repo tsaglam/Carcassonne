@@ -34,5 +34,5 @@ Download the file for your system from the [latest release](https://github.com/t
 ### Feedback & Suggestions
 If you have any feedback on the game or if you have suggestions for new features, just let me know (or open up a new issue)!
 
-[^macos]: On first launch, allow it under *System Settings → Privacy & Security → Open Anyway*.
-[^windows]: If SmartScreen warns, choose *More info → Run anyway*.
+[^macos]: The app is not signed, so macOS blocks the first launch. Allow it under *System Settings → Privacy & Security → Open Anyway*.
+[^windows]: It installs Carcassonne for your user only, with a Start menu entry and a desktop shortcut. The installer is not signed, so if SmartScreen warns, choose *More info → Run anyway*.
