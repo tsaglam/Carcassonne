@@ -66,8 +66,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        # app-image plus hdiutil, because jpackage's own dmg came without the Applications link
-        # OpenGL as the app chooses for stalling runtimes, its vendor list does not cover the bundled Temurin
+        # dmg built by hdiutil for the Applications link, OpenGL because the app's stall check misses Temurin
         - os: macos-latest
           type: app-image
           icon: Carcassonne.icns
