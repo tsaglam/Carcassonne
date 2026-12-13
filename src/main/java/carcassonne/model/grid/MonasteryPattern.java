@@ -19,10 +19,10 @@ public class MonasteryPattern extends GridPattern {
      * @param spot is the starting spot of the pattern, containing a monastery tile.
      */
     public MonasteryPattern(GridSpot spot) {
-        super(MONASTERY, 1);
         if (spot.getTile().getTerrain(CENTER) != MONASTERY) {
             throw new IllegalArgumentException("Can't create monastery pattern from non monastery tile");
         }
+        super(MONASTERY, 1);
         buildPattern(spot);
     }
 

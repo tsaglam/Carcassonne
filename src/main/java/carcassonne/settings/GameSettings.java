@@ -356,7 +356,7 @@ public class GameSettings {
      * @param type it the specific meeple type.
      */
     public void toggleMeepleRule(TerrainType type) {
-        meepleRules.computeIfPresent(type, (key, enabled) -> !enabled);
+        meepleRules.computeIfPresent(type, (_, enabled) -> !enabled);
     }
 
     private void notifyListeners() {

@@ -173,7 +173,7 @@ public class TileDistributionView extends JDialog {
     private void addMultiplierButton(JPanel panel, ButtonGroup buttonGroup, int multiplier) {
         JRadioButton button = new JRadioButton(multiplier + "x");
         button.setSelected(settings.getStackSizeMultiplier() == multiplier);
-        button.addMouseListener((MouseClickListener) event -> {
+        button.addMouseListener((MouseClickListener) _ -> {
             stackSizeMultiplier = multiplier;
             updateStackSizePreview();
         });
@@ -203,7 +203,7 @@ public class TileDistributionView extends JDialog {
 
     private JButton createShuffleButton() {
         JButton button = new JButton(SHUFFLE);
-        button.addMouseListener((MouseClickListener) event -> ThreadingUtil.runAndCallback(() -> {
+        button.addMouseListener((MouseClickListener) _ -> ThreadingUtil.runAndCallback(() -> {
             applyUserChangesToDistribution();
             distribution.shuffle();
         }, this::updateFromDistribution));
@@ -212,7 +212,7 @@ public class TileDistributionView extends JDialog {
 
     private JButton createAcceptButton() {
         JButton button = new JButton(ACCEPT);
-        button.addMouseListener((MouseClickListener) event -> {
+        button.addMouseListener((MouseClickListener) _ -> {
             dispose();
             ThreadingUtil.runInBackground(() -> {
                 settings.setStackSizeMultiplier(stackSizeMultiplier);

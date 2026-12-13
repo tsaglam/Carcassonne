@@ -55,8 +55,8 @@ public class GridSizeDialog extends JPanel {
         widthInput.setColumns(TEXT_FIELD_COLUMNS);
         heightInput = new JFormattedTextField(createNumberFormatter());
         heightInput.setColumns(TEXT_FIELD_COLUMNS);
-        widthInput.addPropertyChangeListener(event -> updateNumberOfTiles());
-        heightInput.addPropertyChangeListener(event -> updateNumberOfTiles());
+        widthInput.addPropertyChangeListener(_ -> updateNumberOfTiles());
+        heightInput.addPropertyChangeListener(_ -> updateNumberOfTiles());
         setLayout(new BorderLayout(GAP, GAP));
         add(new JLabel(MESSAGE), BorderLayout.NORTH);
         JPanel subPanel = new JPanel();
@@ -92,7 +92,7 @@ public class GridSizeDialog extends JPanel {
         if (widthInput.isEditValid() && heightInput.isEditValid()) {
             try {
                 updateNumberOfTiles(Integer.parseInt(widthInput.getText()), Integer.parseInt(heightInput.getText()));
-            } catch (NumberFormatException exception) {
+            } catch (NumberFormatException _) {
                 numberOfTiles.setText(INVALID_SIZE);
             }
         } else {
@@ -107,7 +107,7 @@ public class GridSizeDialog extends JPanel {
         try {
             settings.setGridWidth(Integer.parseInt(widthInput.getText()));
             settings.setGridHeight(Integer.parseInt(heightInput.getText()));
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException _) {
             GameMessage.showWarning(widthInput.getText() + CROSS + heightInput.getText() + NOT_CORRECT);
         }
     }

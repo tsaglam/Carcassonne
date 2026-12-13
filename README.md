@@ -3,7 +3,7 @@
 </p>
 
 [![CI status](https://github.com/tsaglam/Carcassonne/actions/workflows/build.yml/badge.svg)](https://github.com/tsaglam/Carcassonne/actions)
-[![Latest Release](https://img.shields.io/github/release/tsaglam/Carcassonne.svg)](https://github.com/jplag/jplag/releases/latest)
+[![Latest Release](https://img.shields.io/github/release/tsaglam/Carcassonne.svg)](https://github.com/tsaglam/Carcassonne/releases/latest)
 [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/tsaglam/Carcassonne)](https://github.com/tsaglam/Carcassonne/pulse)
 [![License](https://img.shields.io/github/license/tsaglam/Carcassonne?color=informational)](https://github.com/tsaglam/Carcassonne/blob/main/LICENSE)
 
@@ -25,15 +25,14 @@ For more information about the board game, this computer game implementation, or
 The latest release can be found [here](https://github.com/tsaglam/Carcassonne/releases/latest), and all releases can be found [here](https://github.com/tsaglam/Carcassonne/releases).
 
 ### Download & Run
-There are two options for downloading and running Carcassonne:
-
-**Via Web Start** (manages the required Java version for you):
- 1. Download [OpenWebStart](https://openwebstart.com/download/) or any other web start implementation.
- 2. Download and run the [web start file](https://github.com/tsaglam/Carcassonne/releases/download/v1.8/Carcassonne-v1.8.jnlp).
-
-**Via the Jar file** (requires Java SE 17 or newer):
- 1. Download and install [Java SE 17](https://www.oracle.com/de/java/technologies/javase-downloads.html) or a newer version.
- 2. Download and run the [latest executable](https://github.com/tsaglam/Carcassonne/releases/download/v1.8.1/Carcassonne-v1.8.1.jar).
+Download the file for your system from the [latest release](https://github.com/tsaglam/Carcassonne/releases/latest). The installers bring their own Java runtime:
+ - **macOS** (Apple Silicon): open the `.dmg` and drag Carcassonne onto Applications.[^macos]
+ - **Windows**: run the `.msi`.[^windows]
+ - **Linux** (Debian, Ubuntu): install the `.deb` for your processor.
+ - **Any system** with [Java 25](https://www.oracle.com/de/java/technologies/javase-downloads.html) or newer: run the `.jar`.
 
 ### Feedback & Suggestions
 If you have any feedback on the game or if you have suggestions for new features, just let me know (or open up a new issue)!
+
+[^macos]: The app is not signed, so macOS blocks the first launch. Allow it under *System Settings → Privacy & Security → Open Anyway*.
+[^windows]: It installs Carcassonne for your user only, with a Start menu entry and a desktop shortcut. The installer is not signed, so if SmartScreen warns, choose *More info → Run anyway*.

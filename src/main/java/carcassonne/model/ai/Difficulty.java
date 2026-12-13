@@ -17,7 +17,7 @@ public enum Difficulty {
      * Creates a difficulty level.
      * @param name is the readable name of the level.
      * @param requiredFieldValue is the field value a farmer needs early in the game, which drops to zero towards the end.
-     * @param numberOfTopMoves is the number of best moves among which the AI picks its move at random.
+     * @param numberOfTopMoves is the number of top moves among which the AI picks its move at random.
      */
     Difficulty(String name, double requiredFieldValue, int numberOfTopMoves) {
         this.name = name;
@@ -34,7 +34,7 @@ public enum Difficulty {
     }
 
     /**
-     * Getter for the number of best moves among which the AI picks its move at random.
+     * Getter for the number of top moves among which the AI picks its move at random.
      * @return the number of top moves.
      */
     int getNumberOfTopMoves() {
