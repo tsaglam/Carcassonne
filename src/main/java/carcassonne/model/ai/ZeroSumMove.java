@@ -71,11 +71,11 @@ public class ZeroSumMove extends AbstractCarcassonneMove {
         return List.of(gridSpot.createPattern(meeplePosition));
     }
 
-    private int score(Collection<GridPattern> patterns) {
+    private double score(Collection<GridPattern> patterns) {
         return patterns.stream().mapToInt(this::zeroSumScore).sum();
     }
 
-    private int fieldScore(Collection<GridPattern> patterns) {
+    private double fieldScore(Collection<GridPattern> patterns) {
         return patterns.stream().filter(it -> it.getType() == FIELDS).mapToInt(this::zeroSumScore).sum();
     }
 
