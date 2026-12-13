@@ -73,6 +73,23 @@ public class GridSpot {
     }
 
     /**
+     * Creates the pattern that contains a position of the placed tile, and removes its tags from the tiles again.
+     * @param position is the position on the tile.
+     * @return the pattern.
+     */
+    public GridPattern createPattern(GridDirection position) {
+        TerrainType terrain = tile.getTerrain(position);
+        GridPattern pattern = switch (terrain) {
+            case MONASTERY -> new MonasteryPattern(this);
+            case FIELDS -> new FieldsPattern(this, position);
+            case CASTLE, ROAD -> new CastleAndRoadPattern(this, position, terrain);
+            case OTHER -> throw new IllegalArgumentException("No pattern on this position!");
+        };
+        pattern.removeTileTags();
+        return pattern;
+    }
+
+    /**
      * Forces to place a tile on the grid spot.
      * @param tile is the tile to place.
      */

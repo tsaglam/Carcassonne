@@ -321,12 +321,13 @@ public class Grid {
             Collection<GridPattern> freeSpotPatterns = patternsBySpot.computeIfAbsent(spot, this::getLocalPatterns); // before placing!
             TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
             spot.place(tile, allowEnclaves);
-            possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns));
+            Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot); // the same for every meeple!
+            possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
             if (player.hasFreeMeeples()) {
                 for (GridDirection position : GridDirection.values()) {
                     if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))
                             && tile.allowsPlacingMeeple(position, player, settings)) {
-                        possibleMoves.add(new ZeroSumMove(tile, position, player, settings, freeSpotPatterns));
+                        possibleMoves.add(new ZeroSumMove(tile, position, player, settings, freeSpotPatterns, placedTilePatterns));
                     }
                 }
             }
