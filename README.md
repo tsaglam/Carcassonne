@@ -32,7 +32,7 @@ Download the installer for your system from the [latest release](https://github.
 
 On any other system, use the Jar file, which requires Java SE 25 or newer:
  1. Download and install [Java SE 25](https://www.oracle.com/de/java/technologies/javase-downloads.html) or a newer version.
- 2. Download the `.jar` file from the [latest release](https://github.com/tsaglam/Carcassonne/releases/latest) and run it.
+ 2. Download the `.jar` file from the same release and run it.
 
 ### Feedback & Suggestions
 If you have any feedback on the game or if you have suggestions for new features, just let me know (or open up a new issue)!
