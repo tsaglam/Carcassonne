@@ -146,8 +146,10 @@ jobs:
         plutil -remove NSMicrophoneUsageDescription out/Carcassonne.app/Contents/Info.plist
         # the edit breaks the signature, and Apple Silicon starts no unsigned app
         codesign --force --deep --sign - out/Carcassonne.app
-        ln -s /Applications out/Applications
-        hdiutil create -volname Carcassonne -srcfolder out -fs HFS+ -format UDZO "$INSTALLER"
+        mkdir volume
+        mv out/Carcassonne.app volume/
+        ln -s /Applications volume/Applications
+        hdiutil create -volname Carcassonne -srcfolder volume -fs HFS+ -format UDZO out/Carcassonne.dmg
     - name: Accept the pre-2024 library names in the deb dependencies
       if: matrix.extension == 'deb'
       run: |
@@ -157,7 +159,6 @@ jobs:
         grep '^Depends:' package/DEBIAN/control
         dpkg-deb -b --root-owner-group package out/package.deb
     - name: Name the installer after the version
-      if: matrix.extension != 'dmg'
       run: mv out/*.${{ matrix.extension }} "$INSTALLER"
     - name: Upload the installer as workflow artifact
       uses: actions/upload-artifact@v7
