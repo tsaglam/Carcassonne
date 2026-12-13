@@ -132,6 +132,19 @@ class GridPatternTest {
         grid.getSpot(0, 0).removeTile();
 
         assertNull(grid.getFoundation().getCompleteCastle(GridDirection.NORTH), "Castle should be forgotten once one of its tiles is removed!");
+        assertNull(grid.getSpot(0, 0).getCompleteCastle(GridDirection.SOUTH), "Castle should also be forgotten on the spot of the removed tile!");
+    }
+
+    @Test
+    @DisplayName("A field remembers two completed castles on one tile separately.")
+    void testTwoCompleteCastlesOnOneTile() {
+        Grid grid = new Grid(1, 5, ALLOW_ENCLAVES);
+        place(grid, TileType.CastleSides, TileRotation.UP, 0, 1); // its south castle closes the castle of the foundation
+        place(grid, TileType.CastleWall, TileRotation.UPSIDE_DOWN, 0, 0); // closes its north castle
+
+        FieldsPattern fields = new FieldsPattern(grid.getSpot(0, 1), GridDirection.EAST);
+
+        assertEquals(6, fields.getPatternScore(), "Fields should score 3 for each of the two castles on the tile!");
     }
 
     private void place(Grid grid, TileType type, TileRotation rotation, int x, int y) {

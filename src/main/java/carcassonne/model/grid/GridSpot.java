@@ -21,7 +21,7 @@ public class GridSpot {
 
     private final Grid grid;
     private final Map<GridDirection, Set<GridPattern>> tagMap; // maps tagged location to the patterns.
-    private final Map<GridDirection, CastleAndRoadPattern> completeCastles; // changes only when one of its tiles is removed!
+    private final Map<GridDirection, CastleAndRoadPattern> completeCastles; // valid until one of the castle's tiles is removed!
     private Tile tile;
     private final int x;
     private final int y;
@@ -202,7 +202,7 @@ public class GridSpot {
      * @param position is the position on the tile.
      * @param castle is the complete castle.
      */
-    void setCompleteCastle(GridDirection position, CastleAndRoadPattern castle) {
+    void rememberCompleteCastle(GridDirection position, CastleAndRoadPattern castle) {
         completeCastles.put(position, castle);
     }
 
@@ -249,7 +249,7 @@ public class GridSpot {
      */
     public void removeTile() { // TODO (HIGH) [AI] this should be only allowed for temporary tiles.
         if (tile != null) {
-            for (CastleAndRoadPattern castle : List.copyOf(completeCastles.values())) {
+            for (CastleAndRoadPattern castle : Set.copyOf(completeCastles.values())) {
                 castle.forgetOnSpots(); // castle is not complete without this tile!
             }
             tile.setPosition(null);

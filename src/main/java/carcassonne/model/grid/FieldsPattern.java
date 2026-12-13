@@ -8,8 +8,10 @@ import static carcassonne.model.terrain.RotationDirection.RIGHT;
 import static carcassonne.model.terrain.TerrainType.CASTLE;
 import static carcassonne.model.terrain.TerrainType.FIELDS;
 
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 import carcassonne.model.tile.Tile;
 
@@ -19,7 +21,7 @@ import carcassonne.model.tile.Tile;
  */
 public class FieldsPattern extends GridPattern {
     private static final int POINTS_PER_CASTLE = 3;
-    private final List<CastleAndRoadPattern> adjacentCastles;
+    private final Set<CastleAndRoadPattern> adjacentCastles;
     private final Grid grid;
 
     /**
@@ -31,7 +33,7 @@ public class FieldsPattern extends GridPattern {
         super(FIELDS, POINTS_PER_CASTLE);
         checkArgs(startingSpot, startingDirection);
         grid = startingSpot.getGrid();
-        adjacentCastles = new LinkedList<>();
+        adjacentCastles = new LinkedHashSet<>();
         checkArgs(startingSpot, startingDirection);
         startingSpot.setTag(startingDirection, this); // initial tag, is needed for adding meeples!
         add(startingSpot); // initial tile
@@ -81,9 +83,7 @@ public class FieldsPattern extends GridPattern {
             }
             CastleAndRoadPattern completeCastle = spot.getCompleteCastle(neighbor);
             if (completeCastle != null) {
-                if (!adjacentCastles.contains(completeCastle)) {
-                    adjacentCastles.add(completeCastle); // count each castle once
-                }
+                adjacentCastles.add(completeCastle); // the set counts each castle once!
             } else if (isUntagged(spot, neighbor)) { // if is unvisited castle
                 CastleAndRoadPattern castle = new CastleAndRoadPattern(spot, neighbor, CASTLE);
                 if (castle.isComplete()) { // if castle is closed (pattern check)

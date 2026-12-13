@@ -32,14 +32,14 @@ public class CastleAndRoadPattern extends GridPattern { // TODO (MEDIUM) [STYLE]
     }
 
     /**
-     * Remembers this complete castle on all of its spots, so it is not built again.
+     * Remembers this complete castle on all of its spots, so it is not built again. Needs the tags of this castle, so it
+     * must be called before they are removed.
      */
     void rememberOnSpots() {
         for (GridSpot spot : containedSpots) {
             for (GridDirection position : GridDirection.values()) {
-                // a tile can hold several castles, so only mark the positions of this one!
-                if (spot.getTile().getTerrain(position) == TerrainType.CASTLE && spot.isIndirectlyTaggedBy(position, this)) {
-                    spot.setCompleteCastle(position, this);
+                if (spot.isIndirectlyTaggedBy(position, this)) { // a tile can hold several castles!
+                    spot.rememberCompleteCastle(position, this);
                 }
             }
         }
