@@ -17,14 +17,19 @@ import carcassonne.settings.GameSettings;
  */
 public class ZeroSumMove extends AbstractCarcassonneMove {
 
+    private final Collection<GridPattern> freeSpotPatterns;
+
     /**
      * Creates the move. Does not check if the move is legal.
      * @param tile is the tile placed in the move. Needs to be assigned to a {@link GridSpot}.
      * @param meeplePosition is the position on which the meeple is placed on the tile.
      * @param actingPlayer is the player that is executing the move.
      * @param settings are the game settings.
+     * @param freeSpotPatterns are the local patterns of the spot before the tile was placed.
      */
-    public ZeroSumMove(TemporaryTile tile, GridDirection meeplePosition, Player actingPlayer, GameSettings settings) {
+    public ZeroSumMove(TemporaryTile tile, GridDirection meeplePosition, Player actingPlayer, GameSettings settings,
+            Collection<GridPattern> freeSpotPatterns) {
+        this.freeSpotPatterns = freeSpotPatterns; // the super constructor already calculates the value with them!
         super(tile, meeplePosition, actingPlayer, settings);
     }
 
@@ -33,23 +38,21 @@ public class ZeroSumMove extends AbstractCarcassonneMove {
      * @param tile is the tile placed in the move. Needs to be assigned to a {@link GridSpot}.
      * @param actingPlayer is the player that is executing the move.
      * @param settings are the game settings.
+     * @param freeSpotPatterns are the local patterns of the spot before the tile was placed.
      */
-    public ZeroSumMove(TemporaryTile tile, Player actingPlayer, GameSettings settings) {
-        this(tile, null, actingPlayer, settings);
+    public ZeroSumMove(TemporaryTile tile, Player actingPlayer, GameSettings settings, Collection<GridPattern> freeSpotPatterns) {
+        this(tile, null, actingPlayer, settings, freeSpotPatterns);
     }
 
     @Override
     protected double calculateValue() {
-        gridSpot.removeTile();
-        Collection<GridPattern> patterns = gridSpot.getGrid().getLocalPatterns(gridSpot);
-        double scoreBefore = patterns.stream().mapToInt(this::zeroSumScore).sum();
-        double fieldScoreBefore = patterns.stream().filter(it -> it.getType() == FIELDS).mapToInt(this::zeroSumScore).sum();
-        gainedMeeples = calculateEmployedMeeples(patterns);
-        gridSpot.place(tile, gridSpot.getGrid().isAllowingEnclaves());
+        double scoreBefore = freeSpotPatterns.stream().mapToInt(this::zeroSumScore).sum();
+        double fieldScoreBefore = freeSpotPatterns.stream().filter(it -> it.getType() == FIELDS).mapToInt(this::zeroSumScore).sum();
+        gainedMeeples = calculateEmployedMeeples(freeSpotPatterns);
         if (involvesMeeplePlacement()) {
             tile.placeMeeple(actingPlayer, meeplePosition, new TemporaryMeeple(actingPlayer), settings);
         }
-        patterns = gridSpot.getGrid().getLocalPatterns(gridSpot);
+        Collection<GridPattern> patterns = gridSpot.getGrid().getLocalPatterns(gridSpot);
         double scoreAfter = patterns.stream().mapToInt(this::zeroSumScore).sum();
         double fieldScoreAfter = patterns.stream().filter(it -> it.getType() == FIELDS).mapToInt(this::zeroSumScore).sum();
         gainedMeeples -= calculateEmployedMeeples(patterns);
