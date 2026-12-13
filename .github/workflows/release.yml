@@ -5,13 +5,17 @@ on:
     types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   release:
 
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    outputs:
+      version: ${{ steps.jar.outputs.version }}
+      jar: ${{ steps.jar.outputs.name }}
 
     steps:
     - uses: actions/checkout@v7
@@ -49,4 +53,122 @@ jobs:
           echo "Release tag $TAG does not match the pom version $VERSION." >&2
           exit 1
         fi
-        gh release upload "$TAG" "$JAR"
+        gh release upload --clobber "$TAG" "$JAR"
+
+  installers:
+
+    needs: release
+
+    permissions:
+      contents: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        # dmg built by hdiutil for the Applications link, OpenGL because the app's stall check misses Temurin
+        - os: macos-latest
+          type: app-image
+          extension: dmg
+          icon: Carcassonne.icns
+          options: >-
+            --java-options -Dsun.java2d.metal=false
+            --mac-package-identifier io.github.tsaglam.carcassonne --mac-app-category board-games
+        # the upgrade ID must never change, Windows replaces an installed version only when it matches
+        - os: windows-latest
+          type: msi
+          extension: msi
+          icon: Carcassonne.ico
+          options: >-
+            --win-menu --win-menu-group Carcassonne --win-shortcut --win-per-user-install
+            --win-upgrade-uuid B0578A3D-6CCE-48AE-89EC-B0C538ED02E8 --about-url https://github.com/tsaglam/Carcassonne
+        - os: ubuntu-latest
+          type: deb
+          extension: deb
+          suffix: -amd64
+          icon: Carcassonne.png
+          options: &linux-options >-
+            --linux-shortcut --linux-menu-group 'Game;BoardGame;' --linux-app-category games
+            --linux-deb-maintainer 4396919+tsaglam@users.noreply.github.com --license-file LICENSE --about-url https://github.com/tsaglam/Carcassonne
+        - os: ubuntu-24.04-arm
+          type: deb
+          extension: deb
+          suffix: -arm64
+          icon: Carcassonne.png
+          options: *linux-options
+
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      JAR: ${{ needs.release.outputs.jar }}
+      INSTALLER: Carcassonne-v${{ needs.release.outputs.version }}${{ matrix.suffix }}.${{ matrix.extension }}
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+    - name: Download the jar
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ env.JAR }}
+        path: input
+    - name: Add the splash images
+      run: |
+        # the launcher starts the main class, not the jar, so the manifest splash is not used
+        cp src/main/resources/splash.png src/main/resources/splash@200pct.png input/
+        # macOS looks for the high resolution splash as @2x, Windows and Linux as @200pct
+        cp src/main/resources/splash@200pct.png input/splash@2x.png
+    - name: Build the runtime
+      run: |
+        modules=$(jdeps --print-module-deps --ignore-missing-deps "input/$JAR")
+        jlink --add-modules "$modules" --strip-debug --no-header-files --no-man-pages --output runtime
+    - name: Build the installer
+      run: |
+        # single quotes keep $APPDIR for the launcher, the memory limit is only a ceiling with room for large grids
+        jpackage --type ${{ matrix.type }} --name Carcassonne --app-version "$VERSION" \
+          --input input --main-jar "$JAR" --main-class carcassonne.Carcassonne --runtime-image runtime --icon "src/packaging/${{ matrix.icon }}" \
+          --java-options '-splash:$APPDIR/splash.png' --java-options -XX:MaxRAMPercentage=50 \
+          --vendor tsaglam --copyright 'Licensed under the Eclipse Public License 2.0.' \
+          --description 'A digital version of the board game Carcassonne.' \
+          ${{ matrix.options }} --dest out
+    - name: Package the app with an Applications link
+      if: matrix.extension == 'dmg'
+      run: |
+        # jpackage declares microphone access the game never uses
+        plutil -remove NSMicrophoneUsageDescription out/Carcassonne.app/Contents/Info.plist
+        # the edit breaks the signature, and Apple Silicon starts no unsigned app
+        codesign --force --deep --sign - out/Carcassonne.app
+        mkdir volume
+        mv out/Carcassonne.app volume/
+        ln -s /Applications volume/Applications
+        hdiutil create -volname Carcassonne -srcfolder volume -fs HFS+ -format UDZO out/Carcassonne.dmg
+    - name: Accept the pre-2024 library names in the deb dependencies
+      if: matrix.extension == 'deb'
+      run: |
+        dpkg-deb -R out/*.deb package
+        rm out/*.deb
+        sed -i -E 's/([a-z0-9.+-]+)t64(,|$)/\1t64 | \1\2/g' package/DEBIAN/control
+        grep '^Depends:' package/DEBIAN/control
+        dpkg-deb -b --root-owner-group package out/package.deb
+    - name: Name the installer after the version
+      run: mv out/*.${{ matrix.extension }} "$INSTALLER"
+    - name: Upload the installer as workflow artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ env.INSTALLER }}
+        path: ${{ env.INSTALLER }}
+        if-no-files-found: error
+    - name: Attach the installer to the release
+      if: github.event_name == 'release'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.event.release.tag_name }}
+      run: gh release upload --clobber "$TAG" "$INSTALLER"
