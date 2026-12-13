@@ -78,13 +78,10 @@ public class FieldsPattern extends GridPattern {
     // directly adjacent to the field position and saves the complete ones.
     private void countAdjacentCastles(GridSpot spot, GridDirection position) {
         for (GridDirection neighbor : getAdjacentPositions(position)) {
-            if (spot.getTile().getTerrain(neighbor) != CASTLE) {
-                continue; // no castle at this position!
-            }
             CastleAndRoadPattern completeCastle = spot.getCompleteCastle(neighbor);
             if (completeCastle != null) {
                 adjacentCastles.add(completeCastle); // the set counts each castle once!
-            } else if (isUntagged(spot, neighbor)) { // if is unvisited castle
+            } else if (spot.getTile().getTerrain(neighbor) == CASTLE) { // castle that is not remembered yet
                 CastleAndRoadPattern castle = new CastleAndRoadPattern(spot, neighbor, CASTLE);
                 if (castle.isComplete()) { // if castle is closed (pattern check)
                     adjacentCastles.add(castle); // remember pattern to count points
@@ -154,14 +151,6 @@ public class FieldsPattern extends GridPattern {
             }
         }
         return fieldPositions;
-    }
-
-    private boolean isUntagged(GridSpot spot, GridDirection position) {
-        boolean tagged = false;
-        for (CastleAndRoadPattern castle : adjacentCastles) {
-            tagged |= spot.isIndirectlyTaggedBy(position, castle);
-        }
-        return !tagged;
     }
 
 }
