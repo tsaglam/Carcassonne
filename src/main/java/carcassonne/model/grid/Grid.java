@@ -316,25 +316,26 @@ public class Grid {
 
     private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings,
             Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot) {
+        if (!spot.isPlaceable(originalTile, allowEnclaves)) {
+            return List.of();
+        }
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
-        if (spot.isPlaceable(originalTile, allowEnclaves)) {
-            Collection<GridPattern> freeSpotPatterns = freeSpotPatternsBySpot.computeIfAbsent(spot, this::getLocalPatterns); // before placing!
-            TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
-            spot.place(tile, allowEnclaves);
-            Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot); // the same for every meeple!
-            possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
-            if (player.hasFreeMeeples()) {
-                for (GridDirection position : GridDirection.values()) {
-                    if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))) {
-                        GridPattern joinedPattern = spot.createPattern(position); // checks the placement and values the move!
-                        if (joinedPattern.allowsPlacingMeeple(player, settings)) {
-                            possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
-                        }
+        Collection<GridPattern> freeSpotPatterns = freeSpotPatternsBySpot.computeIfAbsent(spot, this::getLocalPatterns);
+        TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
+        spot.place(tile, allowEnclaves);
+        Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot);
+        possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
+        if (player.hasFreeMeeples()) {
+            for (GridDirection position : GridDirection.values()) {
+                if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))) {
+                    GridPattern joinedPattern = spot.createPattern(position);
+                    if (joinedPattern.allowsPlacingMeeple(player, settings)) {
+                        possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
                     }
                 }
             }
-            spot.removeTile();
         }
+        spot.removeTile();
         return possibleMoves;
     }
 

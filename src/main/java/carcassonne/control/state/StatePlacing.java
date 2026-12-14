@@ -89,7 +89,7 @@ public class StatePlacing extends AbstractGameState {
 
     private void placeTileWithAI(Player player) {
         Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
-        waitForUI(); // safe, the human's meeple step waited on the UI, so the previews that build patterns already ran!
+        waitForUI();
         views.onMainView(it -> it.resetPlacementHighlight(player));
         bestMove.ifPresentOrElse(it -> {
             Tile tile = it.getOriginalTile();
