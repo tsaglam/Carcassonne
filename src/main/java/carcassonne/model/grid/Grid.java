@@ -185,7 +185,7 @@ public class Grid {
             }
         }
         possibleMoves.sort(Comparator.naturalOrder());
-        return possibleMoves.reversed(); // keeps the order of equal moves!
+        return possibleMoves.reversed();
     }
 
     /**
@@ -325,9 +325,11 @@ public class Grid {
             possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
             if (player.hasFreeMeeples()) {
                 for (GridDirection position : GridDirection.values()) {
-                    if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))
-                            && tile.allowsPlacingMeeple(position, player, settings)) {
-                        possibleMoves.add(new ZeroSumMove(tile, position, player, settings, freeSpotPatterns, placedTilePatterns));
+                    if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))) {
+                        GridPattern joinedPattern = spot.createPattern(position); // checks the placement and values the move!
+                        if (joinedPattern.allowsPlacingMeeple(player, settings)) {
+                            possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
+                        }
                     }
                 }
             }

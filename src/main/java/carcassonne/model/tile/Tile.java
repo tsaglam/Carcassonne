@@ -8,7 +8,6 @@ import javax.swing.ImageIcon;
 import carcassonne.model.Meeple;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
-import carcassonne.model.grid.GridPattern;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.terrain.TerrainType;
@@ -196,10 +195,7 @@ public class Tile {
             if (terrain == TerrainType.MONASTERY) {
                 placeable = true; // you can always place on a monastery
             } else if (terrain != TerrainType.OTHER) {
-                GridPattern pattern = getGridSpot().createPattern(position);
-                if (pattern.isNotOccupied() || pattern.isOccupiedBy(player) && settings.isAllowingFortifying()) {
-                    placeable = true; // can place meeple
-                }
+                placeable = getGridSpot().createPattern(position).allowsPlacingMeeple(player, settings);
             }
         }
         return placeable;

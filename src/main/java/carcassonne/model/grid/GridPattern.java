@@ -9,6 +9,7 @@ import java.util.Map;
 import carcassonne.model.Meeple;
 import carcassonne.model.Player;
 import carcassonne.model.terrain.TerrainType;
+import carcassonne.settings.GameSettings;
 
 /**
  * A pattern of connected terrain on tiles of the grid. A grid pattern contains information about the tiles of the
@@ -138,6 +139,17 @@ public class GridPattern {
      */
     public boolean isOccupiedBy(Player player) {
         return involvedPlayers.containsKey(player);
+    }
+
+    /**
+     * Checks whether a meeple of a specific player can join the pattern, which requires it to be unoccupied or, if
+     * fortifying is allowed, occupied by the player.
+     * @param player is the player in question.
+     * @param settings are the game settings to determine if fortifying is allowed.
+     * @return true if a meeple can be placed.
+     */
+    public boolean allowsPlacingMeeple(Player player, GameSettings settings) {
+        return isNotOccupied() || isOccupiedBy(player) && settings.isAllowingFortifying();
     }
 
     /**
