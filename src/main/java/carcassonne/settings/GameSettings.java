@@ -28,9 +28,9 @@ public class GameSettings {
     public static final int MAXIMAL_TILES_ON_HAND = 5;
     public static final int TILE_RESOLUTION = 500;
     public static final int MAXIMAL_MEEPLES = 7;
-    public static final int MAXIMAL_AI_MOVE_DELAY_IN_MILLISECONDS = 2000;
+    public static final int MAXIMAL_AI_MOVE_DELAY_IN_MILLISECONDS = 1500;
     public static final int AI_MOVE_DELAY_STEP_IN_MILLISECONDS = 100;
-    private static final int DEFAULT_AI_MOVE_DELAY_IN_MILLISECONDS = 500;
+    private static final int DEFAULT_AI_MOVE_DELAY_IN_MILLISECONDS = 400;
 
     // STRING CONSTANTS
     public static final String TILE_FILE_TYPE = ".png";
