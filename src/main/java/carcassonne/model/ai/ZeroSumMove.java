@@ -59,13 +59,13 @@ public class ZeroSumMove extends AbstractCarcassonneMove {
         fieldValue = fieldScore(placedTilePatterns) - fieldScore(freeSpotPatterns);
         gainedMeeples = calculateEmployedMeeples(freeSpotPatterns) - calculateEmployedMeeples(placedTilePatterns);
         if (involvesMeeplePlacement()) { // the meeple only changes the pattern it joins!
-            List<GridPattern> patternWithoutMeeple = List.of(joinedPattern);
+            List<GridPattern> joinedWithoutMeeple = List.of(joinedPattern);
             tile.placeMeeple(actingPlayer, meeplePosition, new TemporaryMeeple(actingPlayer), settings);
-            List<GridPattern> patternWithMeeple = List.of(gridSpot.createPattern(meeplePosition));
+            List<GridPattern> joinedWithMeeple = List.of(gridSpot.createPattern(meeplePosition));
             tile.removeMeeple();
-            value += score(patternWithMeeple) - score(patternWithoutMeeple);
-            fieldValue += fieldScore(patternWithMeeple) - fieldScore(patternWithoutMeeple);
-            gainedMeeples -= calculateEmployedMeeples(patternWithMeeple) - calculateEmployedMeeples(patternWithoutMeeple);
+            value += score(joinedWithMeeple) - score(joinedWithoutMeeple);
+            fieldValue += fieldScore(joinedWithMeeple) - fieldScore(joinedWithoutMeeple);
+            gainedMeeples -= calculateEmployedMeeples(joinedWithMeeple) - calculateEmployedMeeples(joinedWithoutMeeple);
         }
         return value;
     }

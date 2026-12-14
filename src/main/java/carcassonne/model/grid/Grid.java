@@ -83,33 +83,6 @@ public class Grid {
     }
 
     /**
-     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, on the monasteries of
-     * its indirect (diagonal) neighbors, and on all tiles of the castles touching the spot, since the fields adjacent to a
-     * castle score more once it is completed.
-     * @param spot is the spot to be checked.
-     * @return the list of the patterns.
-     */
-    public Collection<GridPattern> getLocalPatterns(GridSpot spot) {
-        Collection<GridPattern> gridPatterns = new ArrayList<>();
-        if (spot.isOccupied()) {
-            gridPatterns.addAll(spot.createPatternList());
-        }
-        for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
-            gridPatterns.addAll(neighbor.createPatternList());
-        }
-        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
-        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
-        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
-        for (GridPattern castle : castles) {
-            for (GridSpot castleSpot : castle.containedSpots) {
-                gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle, other patterns stay so their tags get removed!
-            }
-        }
-        gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
-        return gridPatterns; // get patterns.
-    }
-
-    /**
      * Method checks for potentially modified patterns on the grid.
      * @param spot is the spot of the last placed tile.
      * @return the list of the modified patterns.
@@ -168,7 +141,7 @@ public class Grid {
      */
     public Collection<? extends AbstractCarcassonneMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
         checkParameters(tile);
-        List<GridSpot> candidateSpots = new ArrayList<>(); // only free spots next to a tile can take one!
+        List<GridSpot> candidateSpots = new ArrayList<>(); // free spots next to a tile, found once for all rotations!
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 if (spots[x][y].isFree() && !getNeighbors(spots[x][y], false, GridDirection.directNeighbors()).isEmpty()) {
@@ -176,12 +149,12 @@ public class Grid {
                 }
             }
         }
-        Map<GridSpot, Collection<GridPattern>> patternsBySpot = new HashMap<>(); // the same for every rotation and meeple!
+        Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot = new HashMap<>(); // the same for every rotation and meeple!
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
         for (TileRotation rotation : tile.getPossibleRotations()) {
             tile.rotateTo(rotation);
             for (GridSpot spot : candidateSpots) {
-                possibleMoves.addAll(movesForGridSpot(player, spot, tile, settings, patternsBySpot));
+                possibleMoves.addAll(movesForGridSpot(player, spot, tile, settings, freeSpotPatternsBySpot));
             }
         }
         possibleMoves.sort(Comparator.naturalOrder());
@@ -305,6 +278,33 @@ public class Grid {
     }
 
     /**
+     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, on the monasteries of
+     * its indirect (diagonal) neighbors, and on all tiles of the castles touching the spot, since the fields adjacent to a
+     * castle score more once it is completed.
+     * @param spot is the spot to be checked.
+     * @return the list of the patterns.
+     */
+    private Collection<GridPattern> getLocalPatterns(GridSpot spot) {
+        Collection<GridPattern> gridPatterns = new ArrayList<>();
+        if (spot.isOccupied()) {
+            gridPatterns.addAll(spot.createPatternList());
+        }
+        for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
+            gridPatterns.addAll(neighbor.createPatternList());
+        }
+        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
+        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
+        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
+        for (GridPattern castle : castles) {
+            for (GridSpot castleSpot : castle.containedSpots) {
+                gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle, other patterns stay so their tags get removed!
+            }
+        }
+        gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
+        return gridPatterns; // get patterns.
+    }
+
+    /**
      * Checks whether specific coordinates are on the grid.
      * @param x is the x coordinate
      * @param y is the y coordinate
@@ -315,10 +315,10 @@ public class Grid {
     }
 
     private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings,
-            Map<GridSpot, Collection<GridPattern>> patternsBySpot) {
+            Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot) {
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
         if (spot.isPlaceable(originalTile, allowEnclaves)) {
-            Collection<GridPattern> freeSpotPatterns = patternsBySpot.computeIfAbsent(spot, this::getLocalPatterns); // before placing!
+            Collection<GridPattern> freeSpotPatterns = freeSpotPatternsBySpot.computeIfAbsent(spot, this::getLocalPatterns); // before placing!
             TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
             spot.place(tile, allowEnclaves);
             Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot); // the same for every meeple!

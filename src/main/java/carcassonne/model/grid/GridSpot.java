@@ -73,7 +73,7 @@ public class GridSpot {
     }
 
     /**
-     * Creates the pattern that contains a position of the placed tile, and removes its tags from the tiles again.
+     * Creates the pattern that contains a position of the placed tile, and removes all tags from its tiles again.
      * @param position is the position on the tile.
      * @return the pattern.
      */

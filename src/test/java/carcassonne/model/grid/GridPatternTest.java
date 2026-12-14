@@ -136,7 +136,7 @@ class GridPatternTest {
     }
 
     @Test
-    @DisplayName("A field remembers two completed castles on one tile separately.")
+    @DisplayName("A field next to two completed castles on one tile scores each castle once.")
     void testTwoCompleteCastlesOnOneTile() {
         Grid grid = new Grid(1, 5, ALLOW_ENCLAVES);
         place(grid, TileType.CastleSides, TileRotation.UP, 0, 1); // its south castle closes the castle of the foundation
