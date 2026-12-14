@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 import carcassonne.model.Player;
-import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.TemporaryTile;
 import carcassonne.model.ai.ZeroSumMove;
 import carcassonne.model.terrain.TerrainType;
@@ -139,7 +138,7 @@ public class Grid {
      * @param settings are the game settings.
      * @return the collection of all moves.
      */
-    public Collection<? extends AbstractCarcassonneMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
+    public Collection<ZeroSumMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
         checkParameters(tile);
         List<GridSpot> candidateSpots = new ArrayList<>(); // free spots next to a tile, found once for all rotations!
         for (int x = 0; x < width; x++) {
