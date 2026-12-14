@@ -100,6 +100,9 @@ public class TileTerrain {
 
     /**
      * Computes whether two parts of a tile are connected through same terrain.
+     * @param from is the part to check from.
+     * @param towards is the part to check to.
+     * @return true if connected, false if not.
      */
     private boolean computeConnection(GridDirection from, GridDirection towards) {
         if (isDirectConnected(from, towards) || from != CENTER && towards != CENTER && isIndirectConnected(from, towards)) {
