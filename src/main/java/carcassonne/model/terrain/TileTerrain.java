@@ -12,7 +12,7 @@ import static carcassonne.model.grid.GridDirection.WEST;
 
 import java.awt.Point;
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -32,13 +32,15 @@ import carcassonne.model.tile.TileType;
 public class TileTerrain {
     private Set<GridDirection> meepleSpots;
     private final Map<GridDirection, TerrainType> terrain;
+    private final Boolean[][] cachedConnections; // the AI checks connections very often, null until first checked!
 
     /**
      * Creates a terrain instance with nine terrain types.
      * @param type is the tile type of the terrain.
      */
     public TileTerrain(TileType type) {
-        terrain = new HashMap<>();
+        terrain = new EnumMap<>(GridDirection.class);
+        cachedConnections = new Boolean[GridDirection.values().length][GridDirection.values().length];
         for (int i = 0; i < GridDirection.values().length; i++) {
             terrain.put(GridDirection.values()[i], type.getTerrain()[i]);
         }
@@ -72,13 +74,12 @@ public class TileTerrain {
      * @return true if connected, false if not.
      */
     public final boolean isConnected(GridDirection from, GridDirection towards) {
-        if (isDirectConnected(from, towards) || from != CENTER && towards != CENTER && isIndirectConnected(from, towards)) {
-            return true; // is not from or to middle but indirectly connected (counter)clockwise
+        Boolean connected = cachedConnections[from.ordinal()][towards.ordinal()];
+        if (connected == null) {
+            connected = computeConnection(from, towards);
+            cachedConnections[from.ordinal()][towards.ordinal()] = connected;
         }
-        if (terrain.get(from) == TerrainType.FIELDS && terrain.get(towards) == TerrainType.FIELDS) {
-            return isImplicitlyConnected(from, towards); // is connected through implicit terrain information
-        }
-        return false;
+        return connected;
     }
 
     /**
@@ -95,6 +96,22 @@ public class TileTerrain {
     public void rotateRight() {
         rotate(GridDirection.directNeighbors());
         rotate(GridDirection.indirectNeighbors());
+    }
+
+    /**
+     * Computes whether two parts of a tile are connected through same terrain.
+     * @param from is the part to check from.
+     * @param towards is the part to check to.
+     * @return true if connected, false if not.
+     */
+    private boolean computeConnection(GridDirection from, GridDirection towards) {
+        if (isDirectConnected(from, towards) || from != CENTER && towards != CENTER && isIndirectConnected(from, towards)) {
+            return true; // is not from or to middle but indirectly connected (counter)clockwise
+        }
+        if (terrain.get(from) == TerrainType.FIELDS && terrain.get(towards) == TerrainType.FIELDS) {
+            return isImplicitlyConnected(from, towards); // is connected through implicit terrain information
+        }
+        return false;
     }
 
     /**
@@ -244,6 +261,9 @@ public class TileTerrain {
         TerrainType temporary = terrain.get(directions.getLast()); // get last one
         for (GridDirection direction : directions) { // rotate terrain through temporary:
             temporary = terrain.put(direction, temporary);
+        }
+        for (Boolean[] row : cachedConnections) {
+            Arrays.fill(row, null); // connections changed with the terrain!
         }
         createMeepleSpots();
     }

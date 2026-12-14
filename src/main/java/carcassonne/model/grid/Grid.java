@@ -2,10 +2,11 @@ package carcassonne.model.grid;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
@@ -82,33 +83,6 @@ public class Grid {
     }
 
     /**
-     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, on the monasteries of
-     * its indirect (diagonal) neighbors, and on all tiles of the castles touching the spot, since the fields adjacent to a
-     * castle score more once it is completed.
-     * @param spot is the spot to be checked.
-     * @return the list of the patterns.
-     */
-    public Collection<GridPattern> getLocalPatterns(GridSpot spot) {
-        Collection<GridPattern> gridPatterns = new ArrayList<>();
-        if (spot.isOccupied()) {
-            gridPatterns.addAll(spot.createPatternList());
-        }
-        for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
-            gridPatterns.addAll(neighbor.createPatternList());
-        }
-        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
-        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
-        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
-        for (GridPattern castle : castles) {
-            for (GridSpot castleSpot : castle.containedSpots) {
-                gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle, other patterns stay so their tags get removed!
-            }
-        }
-        gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
-        return gridPatterns; // get patterns.
-    }
-
-    /**
      * Method checks for potentially modified patterns on the grid.
      * @param spot is the spot of the last placed tile.
      * @return the list of the modified patterns.
@@ -167,18 +141,24 @@ public class Grid {
      */
     public Collection<? extends AbstractCarcassonneMove> getPossibleMoves(Tile tile, Player player, GameSettings settings) {
         checkParameters(tile);
-        List<ZeroSumMove> possibleMoves = new ArrayList<>();
-        for (TileRotation rotation : tile.getPossibleRotations()) {
-            tile.rotateTo(rotation);
-            for (int x = 0; x < width; x++) { // TODO (HIGH) [PERFORMANCE] maybe we should track free and occupied spots?
-                for (int y = 0; y < height; y++) {
-                    possibleMoves.addAll(movesForGridSpot(player, spots[x][y], tile, settings));
+        List<GridSpot> candidateSpots = new ArrayList<>(); // free spots next to a tile, found once for all rotations!
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (spots[x][y].isFree() && !getNeighbors(spots[x][y], false, GridDirection.directNeighbors()).isEmpty()) {
+                    candidateSpots.add(spots[x][y]);
                 }
             }
         }
+        Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot = new HashMap<>(); // the same for every rotation and meeple!
+        List<ZeroSumMove> possibleMoves = new ArrayList<>();
+        for (TileRotation rotation : tile.getPossibleRotations()) {
+            tile.rotateTo(rotation);
+            for (GridSpot spot : candidateSpots) {
+                possibleMoves.addAll(movesForGridSpot(player, spot, tile, settings, freeSpotPatternsBySpot));
+            }
+        }
         possibleMoves.sort(Comparator.naturalOrder());
-        Collections.reverse(possibleMoves);
-        return possibleMoves;
+        return possibleMoves.reversed();
     }
 
     /**
@@ -211,13 +191,6 @@ public class Grid {
         boolean[][] visitedPositions = new boolean[width][height];
         visitedPositions[spot.getX()][spot.getY()] = true; // mark starting point as visited
         return !findBoundary(spot, direction, visitedPositions); // start recursion
-    }
-
-    /**
-     * @return true if this grid allows enclosing free spot with tiles, leading to the free spots forming enclaves.
-     */
-    public boolean isAllowingEnclaves() {
-        return allowEnclaves;
     }
 
     /**
@@ -305,6 +278,33 @@ public class Grid {
     }
 
     /**
+     * Method checks for patterns on a specific grid spot if it is occupied, on its direct neighbors, on the monasteries of
+     * its indirect (diagonal) neighbors, and on all tiles of the castles touching the spot, since the fields adjacent to a
+     * castle score more once it is completed.
+     * @param spot is the spot to be checked.
+     * @return the list of the patterns.
+     */
+    private Collection<GridPattern> getLocalPatterns(GridSpot spot) {
+        Collection<GridPattern> gridPatterns = new ArrayList<>();
+        if (spot.isOccupied()) {
+            gridPatterns.addAll(spot.createPatternList());
+        }
+        for (GridSpot neighbor : getNeighbors(spot, false, GridDirection.directNeighbors())) {
+            gridPatterns.addAll(neighbor.createPatternList());
+        }
+        // a monastery also scores diagonal tiles, which the direct neighbors miss while both spots between are free!
+        getNeighbors(spot, false, GridDirection.indirectNeighbors()).forEach(it -> GridSpot.addPatternIfMonastery(it, gridPatterns));
+        List<GridPattern> castles = gridPatterns.stream().filter(it -> it.getType() == TerrainType.CASTLE && it.isTouching(spot)).toList();
+        for (GridPattern castle : castles) {
+            for (GridSpot castleSpot : castle.containedSpots) {
+                gridPatterns.addAll(castleSpot.createPatternList()); // fields next to the castle, other patterns stay so their tags get removed!
+            }
+        }
+        gridPatterns.forEach(GridPattern::removeTileTags); // VERY IMPORTANT!
+        return gridPatterns; // get patterns.
+    }
+
+    /**
      * Checks whether specific coordinates are on the grid.
      * @param x is the x coordinate
      * @param y is the y coordinate
@@ -314,22 +314,28 @@ public class Grid {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
-    private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings) {
+    private List<ZeroSumMove> movesForGridSpot(Player player, GridSpot spot, Tile originalTile, GameSettings settings,
+            Map<GridSpot, Collection<GridPattern>> freeSpotPatternsBySpot) {
+        if (!spot.isPlaceable(originalTile, allowEnclaves)) {
+            return List.of();
+        }
         List<ZeroSumMove> possibleMoves = new ArrayList<>();
-        if (spot.isPlaceable(originalTile, allowEnclaves)) {
-            TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
-            spot.place(tile, allowEnclaves);
-            possibleMoves.add(new ZeroSumMove(tile, player, settings));
-            if (player.hasFreeMeeples()) {
-                for (GridDirection position : GridDirection.values()) {
-                    if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))
-                            && tile.allowsPlacingMeeple(position, player, settings)) {
-                        possibleMoves.add(new ZeroSumMove(tile, position, player, settings));
+        Collection<GridPattern> freeSpotPatterns = freeSpotPatternsBySpot.computeIfAbsent(spot, this::getLocalPatterns);
+        TemporaryTile tile = new TemporaryTile(originalTile, originalTile.getRotation());
+        spot.place(tile, allowEnclaves);
+        Collection<GridPattern> placedTilePatterns = getLocalPatterns(spot);
+        possibleMoves.add(new ZeroSumMove(tile, player, settings, freeSpotPatterns, placedTilePatterns));
+        if (player.hasFreeMeeples()) {
+            for (GridDirection position : GridDirection.values()) {
+                if (tile.hasMeepleSpot(position) && settings.getMeepleRule(tile.getTerrain(position))) {
+                    GridPattern joinedPattern = spot.createPattern(position);
+                    if (joinedPattern.allowsPlacingMeeple(player, settings)) {
+                        possibleMoves.add(new ZeroSumMove(tile, position, joinedPattern, player, settings, freeSpotPatterns, placedTilePatterns));
                     }
                 }
             }
-            spot.removeTile();
         }
+        spot.removeTile();
         return possibleMoves;
     }
 

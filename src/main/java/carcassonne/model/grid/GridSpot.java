@@ -21,6 +21,7 @@ public class GridSpot {
 
     private final Grid grid;
     private final Map<GridDirection, Set<GridPattern>> tagMap; // maps tagged location to the patterns.
+    private final Map<GridDirection, CastleAndRoadPattern> completeCastles; // valid until one of the castle's tiles is removed!
     private Tile tile;
     private final int x;
     private final int y;
@@ -36,6 +37,7 @@ public class GridSpot {
         this.x = x;
         this.y = y;
         tagMap = new EnumMap<>(GridDirection.class);
+        completeCastles = new EnumMap<>(GridDirection.class);
         for (GridDirection direction : GridDirection.values()) {
             tagMap.put(direction, new HashSet<>());
         }
@@ -68,6 +70,23 @@ public class GridSpot {
         addPatternIfMonastery(this, results); // the tile itself
         grid.getNeighbors(this, false, GridDirection.neighbors()).forEach(it -> addPatternIfMonastery(it, results));
         return results; // return all patterns.
+    }
+
+    /**
+     * Creates the pattern that contains a position of the placed tile, and removes all tags from its tiles again.
+     * @param position is the position on the tile.
+     * @return the pattern.
+     */
+    public GridPattern createPattern(GridDirection position) {
+        TerrainType terrain = tile.getTerrain(position);
+        GridPattern pattern = switch (terrain) {
+            case MONASTERY -> new MonasteryPattern(this);
+            case FIELDS -> new FieldsPattern(this, position);
+            case CASTLE, ROAD -> new CastleAndRoadPattern(this, position, terrain);
+            case OTHER -> throw new IllegalArgumentException("No pattern on this position!");
+        };
+        pattern.removeTileTags();
+        return pattern;
     }
 
     /**
@@ -187,6 +206,32 @@ public class GridSpot {
     }
 
     /**
+     * Getter for the complete castle at a position of the placed tile.
+     * @param position is the position on the tile.
+     * @return the complete castle, or null if no complete castle is known at that position.
+     */
+    CastleAndRoadPattern getCompleteCastle(GridDirection position) {
+        return completeCastles.get(position);
+    }
+
+    /**
+     * Remembers a complete castle at a position of the placed tile.
+     * @param position is the position on the tile.
+     * @param castle is the complete castle.
+     */
+    void rememberCompleteCastle(GridDirection position, CastleAndRoadPattern castle) {
+        completeCastles.put(position, castle);
+    }
+
+    /**
+     * Forgets a complete castle at all positions of the placed tile.
+     * @param castle is the castle to forget.
+     */
+    void forgetCompleteCastle(CastleAndRoadPattern castle) {
+        completeCastles.values().removeIf(it -> it == castle);
+    }
+
+    /**
      * Removes all the tags from the tile.
      */
     public void removeTags() {
@@ -221,6 +266,9 @@ public class GridSpot {
      */
     public void removeTile() { // TODO (HIGH) [AI] this should be only allowed for temporary tiles.
         if (tile != null) {
+            for (CastleAndRoadPattern castle : Set.copyOf(completeCastles.values())) {
+                castle.forgetOnSpots(); // castle is not complete without this tile!
+            }
             tile.setPosition(null);
             tile = null;
         }

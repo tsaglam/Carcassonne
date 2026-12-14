@@ -2,11 +2,15 @@ package carcassonne.model.grid;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import carcassonne.model.ai.TemporaryTile;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
@@ -98,6 +102,49 @@ class GridPatternTest {
         assertFalse(castle.isComplete(), "Castle should be open to the grid border!");
         assertEquals(2, castle.getSize(), "Castle should contain the cathedral tile and the foundation!");
         assertEquals(3, castle.getPatternScore(), "Castle should score (2 tiles * 2 + 2 for the emblem) / 2 because it is unfinished!");
+    }
+
+    @Test
+    @DisplayName("A field remembers a completed castle on its spots, and later fields reuse it.")
+    void testCompleteCastleIsRemembered() {
+        Grid grid = new Grid(1, 3, ALLOW_ENCLAVES);
+        place(grid, TileType.CastleWall, TileRotation.UPSIDE_DOWN, 0, 0); // closes the castle of the foundation
+        GridSpot foundation = grid.getFoundation();
+
+        FieldsPattern firstFields = new FieldsPattern(foundation, GridDirection.NORTH_WEST);
+        CastleAndRoadPattern castle = foundation.getCompleteCastle(GridDirection.NORTH);
+        FieldsPattern secondFields = new FieldsPattern(grid.getSpot(0, 0), GridDirection.NORTH);
+
+        assertNotNull(castle, "Completed castle should be remembered on the foundation!");
+        assertSame(castle, grid.getSpot(0, 0).getCompleteCastle(GridDirection.SOUTH), "Both tiles should remember the same castle!");
+        assertEquals(firstFields.getPatternScore(), secondFields.getPatternScore(), "Fields should score the remembered castle like a new one!");
+    }
+
+    @Test
+    @DisplayName("Removing a tile forgets the complete castle it belongs to on all of its spots.")
+    void testRemovedTileForgetsCompleteCastle() {
+        Grid grid = new Grid(1, 3, ALLOW_ENCLAVES);
+        Tile temporaryTile = new TemporaryTile(new Tile(TileType.CastleWall), TileRotation.UPSIDE_DOWN);
+        assertTrue(grid.place(0, 0, temporaryTile), "Temporary tile should close the castle of the foundation!");
+        new FieldsPattern(grid.getFoundation(), GridDirection.NORTH_WEST);
+        assertNotNull(grid.getFoundation().getCompleteCastle(GridDirection.NORTH), "Completed castle should be remembered on the foundation!");
+
+        grid.getSpot(0, 0).removeTile();
+
+        assertNull(grid.getFoundation().getCompleteCastle(GridDirection.NORTH), "Castle should be forgotten once one of its tiles is removed!");
+        assertNull(grid.getSpot(0, 0).getCompleteCastle(GridDirection.SOUTH), "Castle should also be forgotten on the spot of the removed tile!");
+    }
+
+    @Test
+    @DisplayName("A field next to two completed castles on one tile scores each castle once.")
+    void testTwoCompleteCastlesOnOneTile() {
+        Grid grid = new Grid(1, 5, ALLOW_ENCLAVES);
+        place(grid, TileType.CastleSides, TileRotation.UP, 0, 1); // its south castle closes the castle of the foundation
+        place(grid, TileType.CastleWall, TileRotation.UPSIDE_DOWN, 0, 0); // closes its north castle
+
+        FieldsPattern fields = new FieldsPattern(grid.getSpot(0, 1), GridDirection.EAST);
+
+        assertEquals(6, fields.getPatternScore(), "Fields should score 3 for each of the two castles on the tile!");
     }
 
     private void place(Grid grid, TileType type, TileRotation rotation, int x, int y) {

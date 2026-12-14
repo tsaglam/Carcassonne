@@ -12,6 +12,7 @@ import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.GridDirection;
+import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileRotation;
 import carcassonne.model.tile.TileType;
@@ -68,6 +69,16 @@ public class MoveGenerationTest extends CarcassonneTest {
     }
 
     @Test
+    @DisplayName("A meeple on an open road counts as employed")
+    void testGainedMeepleOfMeepleOnOpenRoad() {
+        game.newRound(2, 3, 3);
+        Player player = game.getRound().getPlayer(0);
+
+        AbstractCarcassonneMove move = findMove(TileType.Road, TileRotation.TILTED_RIGHT, 2, 1, TerrainType.ROAD, player); // extends the road east!
+        assertEquals(-1, move.getGainedMeeples(), "Meeple on the open road should be employed!");
+    }
+
+    @Test
     @DisplayName("Completing a castle counts the points of an adjacent field")
     void testValueOfCastleCompletionForAdjacentField() {
         game.newRound(2, 3, 7);
@@ -100,9 +111,13 @@ public class MoveGenerationTest extends CarcassonneTest {
     }
 
     private AbstractCarcassonneMove findMoveWithoutMeeple(TileType type, TileRotation rotation, int x, int y, Player player) {
+        return findMove(type, rotation, x, y, null, player);
+    }
+
+    private AbstractCarcassonneMove findMove(TileType type, TileRotation rotation, int x, int y, TerrainType meepleType, Player player) {
         Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
         return moves.stream()
-                .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && !it.involvesMeeplePlacement())
+                .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && it.getMeepleType() == meepleType)
                 .findFirst().orElseThrow(
                         () -> new AssertionError("Move with " + type + " in rotation " + rotation + " on (" + x + "|" + y + ") should be possible!"));
     }
