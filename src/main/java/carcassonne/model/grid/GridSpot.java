@@ -298,7 +298,7 @@ public class GridSpot {
      * Method determines if tile recently was tagged by grid pattern checks on a specific position or not.
      * @return true if it was tagged.
      */
-    private Boolean isTagged(GridDirection direction) {
+    private boolean isTagged(GridDirection direction) {
         return !tagMap.get(direction).isEmpty();
     }
 }
