@@ -20,7 +20,6 @@ abstract class CarcassonneTest {
         game = new TestGame(true);
         settings = game.getSettings();
         settings.setPlayerComputerControlled(false, 1);
-        settings.setAIMoveDelay(0);
     }
 
     protected void assertState(Class<? extends AbstractGameState> expectedState) {
