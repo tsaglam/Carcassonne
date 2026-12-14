@@ -10,7 +10,6 @@ import carcassonne.util.MinkowskiDistance;
  * @author Timur Saglam
  */
 public class RuleBasedComparator implements Comparator<AbstractCarcassonneMove> {
-    private static final int ROUNDING_FACTOR = 100;
     private final GridSpot center;
 
     private final MinkowskiDistance distanceMeasure;
@@ -28,7 +27,7 @@ public class RuleBasedComparator implements Comparator<AbstractCarcassonneMove> 
     public int compare(AbstractCarcassonneMove firstMove, AbstractCarcassonneMove secondMove) {
         if (firstMove.getGainedMeeples() != secondMove.getGainedMeeples()) {
             // Rule 1: Prefer move with a maximal meeple gain
-            return firstMove.getGainedMeeples() - secondMove.getGainedMeeples();
+            return Integer.compare(firstMove.getGainedMeeples(), secondMove.getGainedMeeples());
         }
         if (firstMove.involvesMeeplePlacement() != secondMove.involvesMeeplePlacement()) {
             // Rule 2: Prefer move without meeple placement
@@ -40,7 +39,7 @@ public class RuleBasedComparator implements Comparator<AbstractCarcassonneMove> 
             return moveTypeDifference;
         }
         // Rule 4: Finally, choose the closest move to the center of the grid
-        return (int) (ROUNDING_FACTOR * (distanceToCenter(secondMove) - distanceToCenter(firstMove)));
+        return Double.compare(distanceToCenter(secondMove), distanceToCenter(firstMove));
 
     }
 
