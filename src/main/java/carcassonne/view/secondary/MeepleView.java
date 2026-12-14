@@ -3,7 +3,6 @@ package carcassonne.view.secondary;
 import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.ImageIcon;
@@ -64,7 +63,7 @@ public class MeepleView extends SecondaryView {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.fill = GridBagConstraints.BOTH;
         constraints.gridwidth = 1;
-        meepleButtons = new HashMap<>();
+        meepleButtons = new EnumMap<>(GridDirection.class);
         int index = 0;
         for (GridDirection direction : GridDirection.byRow()) {
             JButton button = new PlacementButton(controller, direction);

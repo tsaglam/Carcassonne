@@ -107,9 +107,9 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      */
     protected void startNewRound(int playerCount) {
         Grid newGrid = new Grid(settings.getGridWidth(), settings.getGridHeight(), settings.isAllowingEnclaves());
-        TileStack tileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier());
-        Round newRound = new Round(playerCount, tileStack, newGrid, settings);
-        stateMachine.updateStates(newRound, tileStack, newGrid);
+        TileStack newTileStack = new TileStack(settings.getTileDistribution(), settings.getStackSizeMultiplier());
+        Round newRound = new Round(playerCount, newTileStack, newGrid, settings);
+        stateMachine.updateStates(newRound, newTileStack, newGrid);
         updateScores();
         updateStackSize();
         if (settings.isGridSizeChanged()) {
@@ -121,8 +121,8 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
         highlightSurroundings(spot);
         for (int i = 0; i < round.getPlayerCount(); i++) {
             Player player = round.getPlayer(i);
-            while (player.hasSpaceInHand() && !tileStack.isEmpty()) {
-                player.addTile(tileStack.drawTile());
+            while (player.hasSpaceInHand() && !newTileStack.isEmpty()) {
+                player.addTile(newTileStack.drawTile());
             }
         }
         views.onMainView(it -> it.setCurrentPlayer(round.getActivePlayer()));

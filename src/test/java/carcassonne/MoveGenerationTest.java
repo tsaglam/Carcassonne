@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
+import carcassonne.model.ai.ZeroSumMove;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
@@ -34,7 +35,7 @@ public class MoveGenerationTest extends CarcassonneTest {
         // The castle center fits north of the foundation castle:
         assertTrue(grid.getSpot(1, 0).isPlaceable(tile, settings.isAllowingEnclaves()));
 
-        Collection<? extends AbstractCarcassonneMove> moves = grid.getPossibleMoves(tile, player, settings);
+        Collection<ZeroSumMove> moves = grid.getPossibleMoves(tile, player, settings);
         boolean containsMove = moves.stream().anyMatch(it -> it.getX() == 1 && it.getY() == 0);
         assertTrue(containsMove, "No move generated for " + tile.getType() + " although it can be placed on (1|0)");
     }
@@ -51,7 +52,7 @@ public class MoveGenerationTest extends CarcassonneTest {
         tiltedTile.rotateTo(TileRotation.TILTED_LEFT);
         assertTrue(grid.getSpot(0, 1).isPlaceable(tiltedTile, settings.isAllowingEnclaves()));
 
-        Collection<? extends AbstractCarcassonneMove> moves = grid.getPossibleMoves(new Tile(TileType.RoadCurve), player, settings);
+        Collection<ZeroSumMove> moves = grid.getPossibleMoves(new Tile(TileType.RoadCurve), player, settings);
         boolean containsMove = moves.stream()
                 .anyMatch(it -> it.getX() == 0 && it.getY() == 1 && it.getRequiredTileRotation() == TileRotation.TILTED_LEFT);
         assertTrue(containsMove, "Legal move with rotation " + TileRotation.TILTED_LEFT + " on (0|1) is missing");
@@ -115,7 +116,7 @@ public class MoveGenerationTest extends CarcassonneTest {
     }
 
     private AbstractCarcassonneMove findMove(TileType type, TileRotation rotation, int x, int y, TerrainType meepleType, Player player) {
-        Collection<? extends AbstractCarcassonneMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
+        Collection<ZeroSumMove> moves = game.getGrid().getPossibleMoves(new Tile(type), player, settings);
         return moves.stream()
                 .filter(it -> it.getX() == x && it.getY() == y && it.getRequiredTileRotation() == rotation && it.getMeepleType() == meepleType)
                 .findFirst().orElseThrow(

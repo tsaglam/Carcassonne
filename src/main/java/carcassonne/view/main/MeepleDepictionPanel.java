@@ -3,7 +3,7 @@ package carcassonne.view.main;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import javax.swing.JPanel;
@@ -34,7 +34,7 @@ public class MeepleDepictionPanel extends JPanel {
      */
     public MeepleDepictionPanel(int scalingFactor, ControllerFacade controller) {
         this.controller = controller;
-        labels = new HashMap<>(GridDirection.values().length);
+        labels = new EnumMap<>(GridDirection.class);
         setOpaque(false);
         setLayout(new GridBagLayout());
         size = new Dimension(scalingFactor, scalingFactor);

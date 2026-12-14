@@ -12,7 +12,7 @@ import carcassonne.settings.GameSettings;
  * @author Timur Saglam
  */
 public final class TileUtil {
-    private final static Map<TileType, Integer> rotations = new ConcurrentHashMap<>();
+    private static final Map<TileType, Integer> rotations = new ConcurrentHashMap<>();
 
     private TileUtil() {
         throw new IllegalStateException(); // private constructor for non-instantiability

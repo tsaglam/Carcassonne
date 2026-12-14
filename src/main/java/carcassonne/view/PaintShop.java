@@ -6,7 +6,7 @@ import java.awt.Image;
 import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -211,7 +211,7 @@ public final class PaintShop {
 
     // prepares the base images and templates
     private static Map<TerrainType, BufferedImage> buildImageMap(boolean isTemplate) {
-        Map<TerrainType, BufferedImage> map = new HashMap<>();
+        Map<TerrainType, BufferedImage> map = new EnumMap<>(TerrainType.class);
         for (TerrainType terrainType : TerrainType.values()) {
             BufferedImage meepleImage = ImageLoadingUtil.createBufferedImage(GameSettings.getMeeplePath(terrainType, isTemplate));
             map.put(terrainType, ensureIntArgb(meepleImage));

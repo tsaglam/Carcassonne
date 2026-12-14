@@ -3,7 +3,7 @@ package carcassonne.view.tertiary;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -109,7 +109,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
 
     private JPanel createMeeplePreview() {
         JPanel previewPanel = new JPanel();
-        labelMap = new HashMap<>();
+        labelMap = new EnumMap<>(TerrainType.class);
         for (TerrainType terrain : TerrainType.basicTerrain()) {
             JLabel label = new JLabel();
             labelMap.put(terrain, label);

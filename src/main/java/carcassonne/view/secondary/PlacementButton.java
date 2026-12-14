@@ -17,7 +17,7 @@ public class PlacementButton extends JButton {
     private static final String WINDOWS_10 = "Windows 10";
     private static final String OS_NAME = "os.name";
     private static final String MAC = "Mac";
-    private boolean enabled; // own enabled variable for fixing the isEnabled() method.
+    private boolean isButtonEnabled; // own enabled variable for the isHackyEnabled() method.
 
     /**
      * Simple constructor calling the <codeJButton>JButton()</code> constructor.
@@ -41,7 +41,7 @@ public class PlacementButton extends JButton {
         // own implementation to fix the functionality which is destroyed by the hack. If the
         // original isEnabled method is overwritten, it breaks some functionality (e.g.updating
         // the background):
-        return enabled;
+        return isButtonEnabled;
     }
 
     @Override
@@ -54,7 +54,7 @@ public class PlacementButton extends JButton {
             if (!value && model.isRollover()) {
                 model.setRollover(false);
             }
-            enabled = value; // set own enabled variable.
+            isButtonEnabled = value; // set own enabled variable.
             repaint();
         }
     }
