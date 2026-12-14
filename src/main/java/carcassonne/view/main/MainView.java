@@ -47,7 +47,7 @@ public class MainView extends JFrame implements NotifiableView {
     private int gridWidth;
     private MeepleLayer meepleLayer;
     private TileLayer tileLayer;
-    private MainMenuBar mainMenuBar;
+    private MainMenuBar menu;
     private LayeredScrollPane scrollPane;
     private int zoomLevel;
 
@@ -117,7 +117,7 @@ public class MainView extends JFrame implements NotifiableView {
      * Resets the state of the menu to allows restarting.
      */
     public void resetMenuState() {
-        mainMenuBar.enableStart(); // TODO (MEDIUM) [UI] Find better solution.
+        menu.enableStart(); // TODO (MEDIUM) [UI] Find better solution.
     }
 
     /**
@@ -141,7 +141,7 @@ public class MainView extends JFrame implements NotifiableView {
      * @return the scoreboard.
      */
     public Scoreboard getScoreboard() {
-        return mainMenuBar.getScoreboard(); // TODO (MEDIUM) [UI] Find better solution.
+        return menu.getScoreboard(); // TODO (MEDIUM) [UI] Find better solution.
     }
 
     /**
@@ -160,7 +160,7 @@ public class MainView extends JFrame implements NotifiableView {
         if (zoomLevel < ZoomConfig.MAX_LEVEL.pixels()) {
             zoomLevel += mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
             updateToChangedZoomLevel(mode);
-            mainMenuBar.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
+            menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
         }
     }
 
@@ -172,7 +172,7 @@ public class MainView extends JFrame implements NotifiableView {
         if (zoomLevel > ZoomConfig.MIN_LEVEL.pixels()) {
             zoomLevel -= mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
             updateToChangedZoomLevel(mode);
-            mainMenuBar.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
+            menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
         }
     }
 
@@ -308,8 +308,8 @@ public class MainView extends JFrame implements NotifiableView {
     private void buildFrame() {
         tileLayer = new TileLayer(controller, gridHeight, gridWidth, zoomLevel);
         meepleLayer = new MeepleLayer(controller, gridWidth, gridHeight, zoomLevel);
-        mainMenuBar = new MainMenuBar(controller, this);
-        setJMenuBar(mainMenuBar);
+        menu = new MainMenuBar(controller, this);
+        setJMenuBar(menu);
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         scrollPane = LookAndFeelUtil.createModifiedScrollPane();
