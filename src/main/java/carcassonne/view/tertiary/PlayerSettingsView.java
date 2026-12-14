@@ -4,9 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Hashtable;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -50,8 +48,8 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int CLOSE_BUTTON_WIDTH = 125;
     private static final int AI_MOVE_DELAY_SLIDER_WIDTH = 280;
     private static final int AI_MOVE_DELAY_VALUE_WIDTH = 40;
-    private static final int AI_MOVE_DELAY_LABEL_STEP_IN_MILLISECONDS = 500;
-    private static final int MILLISECONDS_PER_SECOND = 1000;
+    private static final int MILLISECONDS_PER_TENTH = 100;
+    private static final int TENTHS_PER_SECOND = 10;
 
     // TEXT:
     private static final String AESTHETIC = "AI Aesthetic:";
@@ -60,6 +58,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String AI_MOVE_DELAY_TOOL_TIP = "Minimum time each AI move takes, so that the moves of several AI players stay easy to follow.";
     private static final String NO_AI_MOVE_DELAY = "None";
     private static final String SECONDS = " s";
+    private static final String DECIMAL_POINT = ".";
     private static final String HAND_TOOL_TIP = "Number of tiles on the player's hand";
     private static final String HAND = "Hand of Tiles:";
     private static final String MEEPLE_RULES = "Meeple Placement on:";
@@ -164,14 +163,6 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         return panel;
     }
 
-    private static Hashtable<Integer, JLabel> createAIMoveDelayLabels(int stepInMilliseconds) {
-        Hashtable<Integer, JLabel> labels = new Hashtable<>(); // the slider API requires a dictionary!
-        for (int delay = 0; delay <= GameSettings.MAXIMAL_AI_MOVE_DELAY_IN_MILLISECONDS; delay += AI_MOVE_DELAY_LABEL_STEP_IN_MILLISECONDS) {
-            labels.put(delay / stepInMilliseconds, new JLabel(toSeconds(delay)));
-        }
-        return labels;
-    }
-
     private JPanel createAIMoveDelayPanel() {
         JPanel panel = createBasicPanel(AI_MOVE_DELAY);
         panel.setToolTipText(AI_MOVE_DELAY_TOOL_TIP);
@@ -181,10 +172,6 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         slider.setOpaque(false);
         slider.setSnapToTicks(true);
         slider.setMinorTickSpacing(1);
-        slider.setMajorTickSpacing(AI_MOVE_DELAY_LABEL_STEP_IN_MILLISECONDS / stepInMilliseconds);
-        slider.setLabelTable(createAIMoveDelayLabels(stepInMilliseconds));
-        slider.setPaintTicks(true);
-        slider.setPaintLabels(true);
         slider.setPreferredSize(new Dimension(AI_MOVE_DELAY_SLIDER_WIDTH, slider.getPreferredSize().height));
         JLabel valueLabel = new FixedSizeLabel(describeAIMoveDelay(settings.getAIMoveDelay()), AI_MOVE_DELAY_VALUE_WIDTH);
         slider.addChangeListener(_ -> {
@@ -353,17 +340,13 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         if (delayInMilliseconds == 0) {
             return NO_AI_MOVE_DELAY;
         }
-        return toSeconds(delayInMilliseconds) + SECONDS;
+        int tenths = delayInMilliseconds / MILLISECONDS_PER_TENTH;
+        return tenths / TENTHS_PER_SECOND + DECIMAL_POINT + tenths % TENTHS_PER_SECOND + SECONDS;
     }
 
     private JLabel embolden(JLabel label) {
         Font font = label.getFont();
         label.setFont(font.deriveFont(font.getStyle() | Font.BOLD));
         return label;
-    }
-
-    private static String toSeconds(int milliseconds) {
-        BigDecimal seconds = BigDecimal.valueOf(milliseconds).divide(BigDecimal.valueOf(MILLISECONDS_PER_SECOND));
-        return seconds.stripTrailingZeros().toPlainString(); // locale independent and without trailing zeros!
     }
 }
