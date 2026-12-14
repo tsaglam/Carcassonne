@@ -1,7 +1,7 @@
 package carcassonne.model.tile;
 
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Stack;
 
@@ -19,8 +19,8 @@ public class TileDistribution {
      * @see TileType
      */
     public TileDistribution() {
-        distribution = new HashMap<>();
-        restorationPoint = new HashMap<>();
+        distribution = new EnumMap<>(TileType.class);
+        restorationPoint = new EnumMap<>(TileType.class);
     }
 
     /**

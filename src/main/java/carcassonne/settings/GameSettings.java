@@ -5,7 +5,7 @@ import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -76,7 +76,7 @@ public class GameSettings {
         names = new ArrayList<>(Arrays.asList(DEFAULT_NAMES));
         playerTypes = new ArrayList<>(Arrays.asList(false, true, true, true, true));
         difficulties = new ArrayList<>(Collections.nCopies(MAXIMAL_PLAYERS, Difficulty.MODERATE));
-        meepleRules = new HashMap<>();
+        meepleRules = new EnumMap<>(TerrainType.class);
         TerrainType.basicTerrain().forEach(it -> meepleRules.put(it, true));
         tileDistribution = new TileDistribution();
         setDistanceMeasure(MinkowskiDistance.ROUNDED_SQUARE);
