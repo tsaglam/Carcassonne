@@ -28,6 +28,9 @@ public class GameSettings {
     public static final int MAXIMAL_TILES_ON_HAND = 5;
     public static final int TILE_RESOLUTION = 500;
     public static final int MAXIMAL_MEEPLES = 7;
+    public static final int MAXIMAL_AI_MOVE_DELAY_IN_MILLISECONDS = 2000;
+    public static final int AI_MOVE_DELAY_STEP_IN_MILLISECONDS = 100;
+    private static final int DEFAULT_AI_MOVE_DELAY_IN_MILLISECONDS = 500;
 
     // STRING CONSTANTS
     public static final String TILE_FILE_TYPE = ".png";
@@ -56,6 +59,7 @@ public class GameSettings {
     private final TileDistribution tileDistribution;
     private final List<Boolean> playerTypes;
     private final List<Difficulty> difficulties;
+    private int aiMoveDelay;
 
     // GAME RULES:
     private boolean allowFortifying;
@@ -86,7 +90,16 @@ public class GameSettings {
         gridWidth = 45;
         gridHeight = 27;
         allowEnclaves = true;
+        aiMoveDelay = DEFAULT_AI_MOVE_DELAY_IN_MILLISECONDS;
         changeListeners = new ArrayList<>();
+    }
+
+    /**
+     * Getter for the minimal duration of a move of a computer-controlled player.
+     * @return the minimal move duration in milliseconds.
+     */
+    public int getAIMoveDelay() {
+        return aiMoveDelay;
     }
 
     /**
@@ -228,6 +241,14 @@ public class GameSettings {
      */
     public void registerNotifiable(NotifiableView notifiable) {
         changeListeners.add(notifiable);
+    }
+
+    /**
+     * Sets the minimal duration of a move of a computer-controlled player.
+     * @param delayInMilliseconds is the new minimal move duration in milliseconds.
+     */
+    public void setAIMoveDelay(int delayInMilliseconds) {
+        aiMoveDelay = delayInMilliseconds;
     }
 
     /**
