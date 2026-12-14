@@ -30,6 +30,7 @@ public class AiPlayerTest extends CarcassonneTest {
         game = new TestGame(true);
         settings = game.getSettings();
         settings.setPlayerComputerControlled(true, 0);
+        settings.setAIMoveDelay(0);
     }
 
     @ParameterizedTest

@@ -88,14 +88,28 @@ public class StatePlacing extends AbstractGameState {
     }
 
     private void placeTileWithAI(Player player) {
+        long startTime = System.currentTimeMillis();
         Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
         waitForUI();
+        waitForRemainingMoveDelay(startTime);
         views.onMainView(it -> it.resetPlacementHighlight(player));
         bestMove.ifPresentOrElse(it -> {
             Tile tile = it.getOriginalTile();
             tile.rotateTo(it.getRequiredTileRotation());
             placeTile(tile, it.getX(), it.getY(), round.hasHumanPlayers());
         }, this::skipPlacingTile);
+    }
+
+    private void waitForRemainingMoveDelay(long startTime) {
+        long remainingDelay = settings.getAIMoveDelay() - (System.currentTimeMillis() - startTime);
+        if (remainingDelay > 0) {
+            try {
+                Thread.sleep(remainingDelay);
+            } catch (InterruptedException exception) {
+                exception.printStackTrace();
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     private Optional<Tile> getTileToDrop() {
