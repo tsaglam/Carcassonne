@@ -36,7 +36,7 @@ public abstract class AbstractCarcassonneMove implements Comparable<AbstractCarc
      * @param actingPlayer is the player that is executing the move.
      * @param settings are the game settings.
      */
-    public AbstractCarcassonneMove(TemporaryTile tile, GridDirection meeplePosition, Player actingPlayer, GameSettings settings) {
+    protected AbstractCarcassonneMove(TemporaryTile tile, GridDirection meeplePosition, Player actingPlayer, GameSettings settings) {
         this.tile = tile;
         this.meeplePosition = meeplePosition;
         this.actingPlayer = actingPlayer;

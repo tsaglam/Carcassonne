@@ -109,7 +109,7 @@ public class Scoreboard implements NotifiableView {
     public void notifyChange() {
         for (int i = 0; i < scoreLabels.length; i++) {
             scoreLabels[i].setForeground(settings.getPlayerColor(i).textColor()); // replace only color and player name:
-            scoreLabels[i].setText(scoreLabels[i].getText().replaceFirst("\\[.*?:", "[" + settings.getPlayerName(i) + ":"));
+            scoreLabels[i].setText(scoreLabels[i].getText().replaceFirst("\\[[^:]*+:", "[" + settings.getPlayerName(i) + ":"));
             scoreLabels[i].setToolTipText(TOOL_TIP + settings.getPlayerName(i));
         }
     }

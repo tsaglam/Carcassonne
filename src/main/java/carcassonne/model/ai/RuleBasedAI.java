@@ -129,7 +129,7 @@ public class RuleBasedAI implements ArtificialIntelligence {
         for (int i = 0; i < Math.abs(meepleDifference); i++) {
             value += (GameSettings.MAXIMAL_MEEPLES - freeMeeples) * MEEPLE_VALUE_FACTOR;
         }
-        return value * Math.signum(meepleDifference);
+        return value * Math.signum((double) meepleDifference);
     }
 
     /**
