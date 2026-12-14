@@ -34,9 +34,9 @@ public class RuleBasedComparator implements Comparator<AbstractCarcassonneMove> 
             return preferFalse(firstMove.involvesMeeplePlacement(), secondMove.involvesMeeplePlacement());
         }
         // Rule 3: Choose in the order of castle > monastery > road > fields
-        int moveTypeDifference = compareMoveType(firstMove) - compareMoveType(secondMove);
-        if (moveTypeDifference != 0) {
-            return moveTypeDifference;
+        int moveTypeOrder = Integer.compare(compareMoveType(firstMove), compareMoveType(secondMove));
+        if (moveTypeOrder != 0) {
+            return moveTypeOrder;
         }
         // Rule 4: Finally, choose the closest move to the center of the grid
         return Double.compare(distanceToCenter(secondMove), distanceToCenter(firstMove));

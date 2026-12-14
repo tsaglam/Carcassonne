@@ -56,7 +56,7 @@ public enum MinkowskiDistance {
     }
 
     /**
-     * Calculates the root of a certain degree of a number.
+     * Calculates the root of a certain degree of a number, rounded to the nearest whole number.
      */
     private static double root(double number, double degree) {
         return (double) Math.round(Math.pow(number, 1 / degree));
