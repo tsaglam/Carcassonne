@@ -4,15 +4,16 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
+import carcassonne.control.GameUserInterface;
+import carcassonne.control.MessageType;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
+import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
-import carcassonne.view.ViewFacade;
-import carcassonne.view.util.GameMessage;
 
 /**
  * The specific state when a Tile can be placed.
@@ -20,17 +21,18 @@ import carcassonne.view.util.GameMessage;
  */
 public class StatePlacing extends AbstractGameState {
 
-    private static final String INTERRUPTED_ERROR = "UI update interrupted:";
+    private static final String INTERRUPTED_ERROR = "Waiting for the user interface was interrupted:";
 
     /**
      * Constructor of the state.
      * @param stateMachine is the state machine managing this state.
      * @param settings are the game settings.
-     * @param views contains the user interfaces.
+     * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    public StatePlacing(StateMachine stateMachine, GameSettings settings, ViewFacade views, ArtificialIntelligence playerAI) {
-        super(stateMachine, settings, views, playerAI);
+    public StatePlacing(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
+            ArtificialIntelligence playerAI) {
+        super(stateMachine, settings, userInterface, playerAI);
     }
 
     @Override
@@ -40,7 +42,7 @@ public class StatePlacing extends AbstractGameState {
 
     @Override
     public void newRound(int playerCount) {
-        views.reroute(() -> GameMessage.showWarning("Abort the current game before starting a new one."));
+        userInterface.showMessage(MessageType.WARNING, "Abort the current game before starting a new one.");
     }
 
     @Override
@@ -51,8 +53,22 @@ public class StatePlacing extends AbstractGameState {
     @Override
     public void placeTile(int x, int y) {
         if (!round.getActivePlayer().isComputerControlled()) {
-            Tile tile = views.getSelectedTile();
+            Tile tile = getTileSelection().getSelected();
             placeTile(tile, x, y, false);
+        }
+    }
+
+    @Override
+    public void selectTile(int index) {
+        if (!round.getActivePlayer().isComputerControlled() && getTileSelection().select(index)) {
+            userInterface.updateTileSelection(getTileSelection().getSelectedIndex());
+        }
+    }
+
+    @Override
+    public void rotateTile(RotationDirection direction) {
+        if (!round.getActivePlayer().isComputerControlled() && getTileSelection().rotate(direction)) {
+            userInterface.updateTileSelection(getTileSelection().getSelectedIndex());
         }
     }
 
@@ -71,16 +87,16 @@ public class StatePlacing extends AbstractGameState {
             }
         });
         round.nextTurn();
-        views.onMainView(it -> it.setCurrentPlayer(round.getActivePlayer()));
+        userInterface.setActivePlayer(round.getActivePlayer());
         changeState(StatePlacing.class);
     }
 
     private void placeTile(Tile tile, int x, int y, boolean highlightPlacement) {
         if (grid.place(x, y, tile)) {
             round.getActivePlayer().dropTile(tile);
-            views.onMainView(it -> it.setTile(tile, x, y));
+            userInterface.showTile(tile, x, y);
             if (highlightPlacement) {
-                views.onMainView(view -> view.setPlacementHighlight(x, y));
+                userInterface.highlightPlacement(x, y);
             }
             GridSpot spot = grid.getSpot(x, y);
             highlightSurroundings(spot);
@@ -93,7 +109,7 @@ public class StatePlacing extends AbstractGameState {
         Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
         waitForUI();
         waitForRemainingMoveDelay(startTime);
-        views.onMainView(it -> it.resetPlacementHighlight(player));
+        userInterface.resetPlacementHighlights(player);
         bestMove.ifPresentOrElse(it -> {
             Tile tile = it.getOriginalTile();
             tile.rotateTo(it.getRequiredTileRotation());
@@ -120,16 +136,16 @@ public class StatePlacing extends AbstractGameState {
             }
             return Optional.of(playerAI.chooseTileToDrop(handOfTiles));
         }
-        return Optional.of(views.getSelectedTile());
+        return Optional.of(getTileSelection().getSelected());
     }
 
     private void waitForUI() {
         try {
-            views.waitUntilIdle();
+            userInterface.awaitPresentation();
         } catch (InterruptedException exception) {
             exception.printStackTrace();
             Thread.currentThread().interrupt();
-            views.reroute(() -> GameMessage.showError(INTERRUPTED_ERROR + System.lineSeparator() + exception.getMessage()));
+            userInterface.showMessage(MessageType.ERROR, INTERRUPTED_ERROR + System.lineSeparator() + exception.getMessage());
         }
     }
 
@@ -144,18 +160,19 @@ public class StatePlacing extends AbstractGameState {
             changeState(StateGameOver.class);
         } else if (player.hasEmptyHand()) {
             round.nextTurn(); // players without tiles are skipped
-            views.onMainView(it -> it.setCurrentPlayer(round.getActivePlayer()));
+            userInterface.setActivePlayer(round.getActivePlayer());
             changeState(StatePlacing.class);
         } else if (player.isComputerControlled()) {
             placeTileWithAI(player);
         } else {
-            views.onTileView(it -> it.setTiles(player));
+            getTileSelection().reset(player.getHandOfTiles());
+            userInterface.showTileSelection(player, getTileSelection().getTiles(), getTileSelection().getSelectedIndex());
         }
     }
 
     @Override
     protected void exit() {
-        views.onTileView(it -> it.setVisible(false));
+        userInterface.hideTileSelection();
     }
 
 }

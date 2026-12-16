@@ -21,6 +21,7 @@ import carcassonne.settings.GameSettings;
 import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
+import carcassonne.view.util.SwingColors;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
@@ -65,7 +66,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             pack(); // adapt UI size to content
             setLocationRelativeTo(null); // place UI in the center of the screen
         }
-        colorChooser.setColor(settings.getPlayerColor(playerNumber));
+        colorChooser.setColor(SwingColors.of(settings.getPlayerColor(playerNumber)));
         nameTextField.setText(settings.getPlayerName(playerNumber));
         setVisible(true);
     }
@@ -85,7 +86,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         } else {
             ThreadingUtil.runAndCallback(() -> {
                 settings.setPlayerName(nameTextField.getText(), playerNumber);
-                settings.setPlayerColor(colorChooser.getColor(), playerNumber);
+                settings.setPlayerColor(SwingColors.toPlayerColor(colorChooser.getColor()), playerNumber);
             }, () -> setVisible(false));
         }
     }

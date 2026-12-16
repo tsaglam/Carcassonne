@@ -13,16 +13,20 @@ import javax.swing.border.Border;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.model.Player;
+import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
-import carcassonne.util.ImageLoadingUtil;
+import carcassonne.view.PaintShop;
+import carcassonne.view.image.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.SwingColors;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
- * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left.
+ * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left. The
+ * selection and rotation are owned by the game logic: this view only requests changes and displays what it is told.
  * @author Timur Saglam
  */
 public class TileView extends SecondaryView {
@@ -31,7 +35,6 @@ public class TileView extends SecondaryView {
     private static final int VERTICAL_SPACE = 10;
     private static final double SELECTION_FACTOR = 0.9;
     private static final int SELECTION_BORDER_WIDTH = 3;
-    private static final String NO_TILE_TO_SELECT = "has no Tile to select!";
     private static final String TOOL_TIP = "Tile of type ";
     private final int selectionSize;
     private final int defaultSize;
@@ -53,66 +56,61 @@ public class TileView extends SecondaryView {
     }
 
     /**
-     * Returns the tile correlating to the selected tile label.
-     * @return the tile.
-     */
-    public Tile getSelectedTile() {
-        if (selectionIndex < tiles.size()) {
-            return tiles.get(selectionIndex);
-        }
-        throw new IllegalStateException(getClass().getSimpleName() + NO_TILE_TO_SELECT);
-    }
-
-    /**
-     * If the UI is active, rotates the tile to the left.
+     * If the UI is active, requests to rotate the selected tile to the left.
      */
     public void rotateLeft() {
-        if (isVisible() && selectionIndex < tiles.size()) {
-            tiles.get(selectionIndex).rotateLeft();
-            updateTileLabel(selectionIndex);
-        }
+        requestRotation(RotationDirection.LEFT);
     }
 
     /**
-     * If the UI is active, rotates the tile to the right.
+     * If the UI is active, requests to rotate the selected tile to the right.
      */
     public void rotateRight() {
-        if (isVisible() && selectionIndex < tiles.size()) {
-            tiles.get(selectionIndex).rotateRight();
-            updateTileLabel(selectionIndex);
-        }
+        requestRotation(RotationDirection.RIGHT);
     }
 
     /**
-     * Selects the next tile label above the current selected one.
+     * Requests to select the next tile above the current selected one.
      */
     public void selectAbove() {
-        if (selectionIndex > 0) {
-            selectTileLabel(selectionIndex - 1);
-        }
+        requestSelection(selectionIndex - 1);
     }
 
     /**
-     * Selects the next tile label below the current selected one.
+     * Requests to select the next tile below the current selected one.
      */
     public void selectBelow() {
-        if (selectionIndex + 1 < tiles.size()) {
-            selectTileLabel(selectionIndex + 1);
-        }
-
+        requestSelection(selectionIndex + 1);
     }
 
     /**
-     * Sets the tiles of the view to the tiles of the current player, updates the view and then makes it visible. Should be
-     * called to show the view.
+     * Sets the tiles to choose from, updates the view and then makes it visible. Should be called to show the view.
      * @param currentPlayer is the active player.
+     * @param tilesToChoose are the tiles the player can choose from, in display order.
+     * @param selectedIndex is the index of the selected tile.
      */
-    public void setTiles(Player currentPlayer) {
+    public void setTiles(Player currentPlayer, List<Tile> tilesToChoose, int selectedIndex) {
         tiles.clear();
-        if (!currentPlayer.getHandOfTiles().isEmpty()) {
-            tiles.addAll(currentPlayer.getHandOfTiles());
+        if (!tilesToChoose.isEmpty()) {
+            tiles.addAll(tilesToChoose);
+            selectionIndex = selectedIndex;
             setCurrentPlayer(currentPlayer);
             ThreadingUtil.runAndCallback(this::updatePreviewLabels, this::showUI);
+        }
+    }
+
+    /**
+     * Displays a changed selection or a changed rotation of the selected tile.
+     * @param selectedIndex is the index of the selected tile.
+     */
+    public void updateSelection(int selectedIndex) {
+        if (selectedIndex < tiles.size()) {
+            int oldSelection = selectionIndex;
+            selectionIndex = selectedIndex;
+            updateTileLabel(selectedIndex);
+            if (oldSelection != selectedIndex) {
+                updateTileLabel(oldSelection);
+            }
         }
     }
 
@@ -124,16 +122,15 @@ public class TileView extends SecondaryView {
         }
     }
 
-    /**
-     * Selects a specific tile label, increasing its size and adding a border. Resets the previous selection.
-     * @param index is the index of the label. If the index is not valid nothing will happen.
-     */
-    private void selectTileLabel(int index) {
-        if (index < tiles.size()) {
-            int oldSelection = selectionIndex;
-            selectionIndex = index;
-            updateTileLabel(index);
-            updateTileLabel(oldSelection);
+    private void requestRotation(RotationDirection direction) {
+        if (isVisible() && selectionIndex < tiles.size()) {
+            controller.requestTileRotation(direction);
+        }
+    }
+
+    private void requestSelection(int index) {
+        if (isVisible() && index >= 0 && index < tiles.size() && index != selectionIndex) {
+            controller.requestTileSelection(index);
         }
     }
 
@@ -162,7 +159,7 @@ public class TileView extends SecondaryView {
         // change constraints and add label:
         constraints.gridy = 1;
         constraints.gridwidth = 3;
-        ImageIcon defaultImage = new Tile(TileType.Null).getScaledIcon(50);
+        ImageIcon defaultImage = PaintShop.getTileIcon(new Tile(TileType.Null), 50);
         tileLabels = new ArrayList<>();
         tiles = new ArrayList<>();
         for (int i = 0; i < GameSettings.MAXIMAL_TILES_ON_HAND; i++) {
@@ -170,7 +167,7 @@ public class TileView extends SecondaryView {
             tileLabels.add(label);
             constraints.gridy++;
             final int index = i;
-            label.addMouseListener((MouseClickListener) _ -> selectTileLabel(index));
+            label.addMouseListener((MouseClickListener) _ -> requestSelection(index));
             dialogPanel.add(label, constraints);
         }
         constraints.gridy++;
@@ -181,15 +178,14 @@ public class TileView extends SecondaryView {
     private void updateTileLabel(int index) {
         boolean singleTile = tiles.size() == 1;
         boolean selected = index == selectionIndex; // is the label selected or not?
-        ImageIcon icon = tiles.get(index).getScaledIcon(selected || singleTile ? selectionSize : defaultSize);
+        ImageIcon icon = PaintShop.getTileIcon(tiles.get(index), selected || singleTile ? selectionSize : defaultSize);
         tileLabels.get(index).setToolTipText(TOOL_TIP + tiles.get(index).getType().readableRepresentation());
         tileLabels.get(index).setIcon(icon);
         tileLabels.get(index).setBorder(selected && !singleTile ? createSelectionBorder() : null);
     }
 
-    // Resets the selection index and adapts the tile labels to the given amount of tiles.
+    // Adapts the tile labels to the given amount of tiles.
     private void updatePreviewLabels() {
-        selectionIndex = 0;
         for (int i = tiles.size(); i < GameSettings.MAXIMAL_TILES_ON_HAND; i++) {
             tileLabels.get(i).setVisible(false);
         }
@@ -202,6 +198,6 @@ public class TileView extends SecondaryView {
 
     // Creates the selection border. The color is always up to date.
     private Border createSelectionBorder() {
-        return BorderFactory.createLineBorder(currentPlayer.getColor().textColor(), SELECTION_BORDER_WIDTH);
+        return BorderFactory.createLineBorder(SwingColors.of(currentPlayer.getColor()), SELECTION_BORDER_WIDTH);
     }
 }

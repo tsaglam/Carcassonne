@@ -1,13 +1,14 @@
 package carcassonne.control.state;
 
+import carcassonne.control.GameUserInterface;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
 import carcassonne.model.ai.RuleBasedAI;
 import carcassonne.model.grid.Grid;
+import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
 import carcassonne.testutils.GridPrinter;
-import carcassonne.view.ViewFacade;
 
 /**
  * A {@link StateMachine} implementation that exposes internal game-state objects such as the current {@link Round},
@@ -30,15 +31,15 @@ public class StateExposingStateMachine extends StateMachine {
     private Runnable stateChangeListener;
 
     /**
-     * Constructor using the specified view facade and game settings. A {@link RuleBasedAI} is automatically created based
-     * on the provided settings.
-     * @param views the view facade used for UI interactions. Can be a test facade.
+     * Constructor using the specified user interface and game settings. A {@link RuleBasedAI} is automatically created
+     * based on the provided settings.
+     * @param userInterface the user interface that presents the game. Can be a test double.
      * @param settings are the settings for the game.
      * @param printGridOnTransitions controls whether the ASCII grid representation should be printed between state
      * transitions.
      */
-    public StateExposingStateMachine(ViewFacade views, GameSettings settings, boolean printGridOnTransitions) {
-        super(views, new RuleBasedAI(settings), settings);
+    public StateExposingStateMachine(GameUserInterface userInterface, GameSettings settings, boolean printGridOnTransitions) {
+        super(userInterface, new RuleBasedAI(settings), settings);
         this.printGridOnTransitions = printGridOnTransitions;
         currentState = StateIdle.class;
     }
@@ -86,6 +87,15 @@ public class StateExposingStateMachine extends StateMachine {
      */
     public void setStateChangeListener(Runnable listener) {
         stateChangeListener = listener;
+    }
+
+    /**
+     * Makes a specific tile the only tile a human player can choose next, ignoring the tile stack and the hand of the
+     * player. The choices of AI players cannot be specified this way.
+     * @param tile is the tile to play next.
+     */
+    public void selectNextTile(Tile tile) {
+        getTileSelection().selectOnly(tile);
     }
 
     /**
