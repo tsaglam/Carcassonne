@@ -15,6 +15,7 @@ import carcassonne.model.Player;
 import carcassonne.view.GlobalKeyBindingManager;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.main.MainView;
+import carcassonne.view.util.SwingColors;
 
 /**
  * Super class for all other smaller view beneath the main view.
@@ -53,7 +54,7 @@ public abstract class SecondaryView extends JDialog implements NotifiableView {
     @Override
     public void notifyChange() {
         if (currentPlayer != null) { // only if UI is in use.
-            dialogPanel.setBackground(currentPlayer.getColor().lightColor());
+            dialogPanel.setBackground(SwingColors.light(currentPlayer.getColor()));
         }
     }
 
@@ -73,8 +74,8 @@ public abstract class SecondaryView extends JDialog implements NotifiableView {
      */
     protected void setCurrentPlayer(Player currentPlayer) {
         this.currentPlayer = currentPlayer;
-        dialogPanel.setBackground(currentPlayer.getColor().lightColor());
-        setBackground(currentPlayer.getColor().lightColor());
+        dialogPanel.setBackground(SwingColors.light(currentPlayer.getColor()));
+        setBackground(SwingColors.light(currentPlayer.getColor()));
     }
 
     /**

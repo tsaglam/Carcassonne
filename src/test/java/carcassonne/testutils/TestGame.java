@@ -28,15 +28,13 @@ public class TestGame {
 
     private final StateExposingStateMachine stateMachine;
     private final GameSettings settings;
-    private final TestViewFacade views;
 
     /**
-     * Creates a new test game with default settings and a mock view facade.
+     * Creates a new test game with default settings and a user interface that ignores all calls.
      */
     public TestGame(boolean printGridOnStateTransitions) {
-        views = new TestViewFacade(false);
         settings = new GameSettings();
-        stateMachine = new StateExposingStateMachine(views, settings, printGridOnStateTransitions);
+        stateMachine = new StateExposingStateMachine(TestUserInterface.create(false), settings, printGridOnStateTransitions);
     }
 
     /**
@@ -78,7 +76,7 @@ public class TestGame {
     public void skipTilePlacement() {
         assertEquals(StatePlacing.class, state().getClass());
         Tile tile = getRound().getActivePlayer().getHandOfTiles().iterator().next();
-        views.setNextTile(tile);
+        stateMachine.selectNextTile(tile);
         state().skip();
     }
 
@@ -145,7 +143,7 @@ public class TestGame {
      * @param y is the y coordinate.
      */
     private void placeTile(Tile tile, int x, int y) {
-        views.setNextTile(tile);
+        stateMachine.selectNextTile(tile);
         boolean placeable = getGrid().getSpot(x, y).isPlaceable(tile, settings.isAllowingEnclaves());
         assertTrue(placeable, "Cannot place tile " + tile.getType() + " at position (" + x + ", " + y + ")." + GridPrinter.printTile(tile));
         state().placeTile(x, y);

@@ -1,13 +1,10 @@
 package carcassonne.control.state;
 
+import carcassonne.control.GameUserInterface;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridPattern;
 import carcassonne.settings.GameSettings;
-import carcassonne.view.ViewFacade;
-import carcassonne.view.main.MainView;
-import carcassonne.view.menubar.Scoreboard;
-import carcassonne.view.util.GameMessage;
 
 /**
  * The specific state where the statistics are shown can be placed.
@@ -15,17 +12,16 @@ import carcassonne.view.util.GameMessage;
  */
 public class StateGameOver extends AbstractGameState {
 
-    private static final String GAME_OVER_MESSAGE = "The game is over. Winning player(s): ";
-
     /**
      * Constructor of the state.
      * @param stateMachine is the state machine managing this state.
      * @param settings are the game settings.
-     * @param views contains the user interfaces.
+     * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    public StateGameOver(StateMachine stateMachine, GameSettings settings, ViewFacade views, ArtificialIntelligence playerAI) {
-        super(stateMachine, settings, views, playerAI);
+    public StateGameOver(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
+            ArtificialIntelligence playerAI) {
+        super(stateMachine, settings, userInterface, playerAI);
     }
 
     @Override
@@ -52,7 +48,7 @@ public class StateGameOver extends AbstractGameState {
 
     @Override
     public void skip() {
-        views.onScoreboard(Scoreboard::disable);
+        userInterface.disableScoreboard();
         exit();
         changeState(StateIdle.class);
     }
@@ -66,13 +62,11 @@ public class StateGameOver extends AbstractGameState {
         }
         updateScores();
         updateStackSize();
-        views.onMainView(MainView::resetMenuState);
-        views.reroute(() -> GameMessage.showMessage(GAME_OVER_MESSAGE + round.winningPlayers()));
-        views.showGameStatistics(round);
+        userInterface.showGameOver(round);
     }
 
     @Override
     protected void exit() {
-        views.closeGameStatistics();
+        userInterface.closeGameOver();
     }
 }
