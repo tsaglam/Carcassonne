@@ -1,4 +1,4 @@
-package carcassonne.util;
+package carcassonne.view.image;
 
 import java.awt.Image;
 import java.util.Objects;

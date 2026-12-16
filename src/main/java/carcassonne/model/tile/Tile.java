@@ -3,8 +3,6 @@ package carcassonne.model.tile;
 import java.util.Collection;
 import java.util.EnumSet;
 
-import javax.swing.ImageIcon;
-
 import carcassonne.model.Meeple;
 import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
@@ -13,7 +11,6 @@ import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.terrain.TileTerrain;
 import carcassonne.settings.GameSettings;
-import carcassonne.util.ConcurrentTileImageScaler;
 
 /**
  * The tile of a grid.
@@ -61,25 +58,6 @@ public class Tile {
      */
     public GridSpot getGridSpot() {
         return gridSpot;
-    }
-
-    /**
-     * Getter for the scaled tile image. The image depends on the orientation of the tile.
-     * @param edgeLength specifies the edge length of the image in pixels.
-     * @return the image depicting the tile.
-     */
-    public ImageIcon getScaledIcon(int edgeLength) {
-        return getScaledIcon(edgeLength, false);
-    }
-
-    /**
-     * Getter for the scaled tile image with HiDPI support. The image depends on the orientation of the tile.
-     * @param edgeLength specifies the edge length of the image in pixels.
-     * @param fastScaling specifies whether a fast scaling algorithm should be used.
-     * @return the image depicting the tile.
-     */
-    public ImageIcon getScaledIcon(int edgeLength, boolean fastScaling) {
-        return new ImageIcon(ConcurrentTileImageScaler.getScaledMultiResolutionImage(this, edgeLength, fastScaling));
     }
 
     /**

@@ -139,13 +139,13 @@ public class TileQuantityPanel extends JPanel {
 
     private void createTileLabel(TileType type) {
         Tile tile = new Tile(type);
-        JLabel label = new JLabel(tile.getScaledIcon(TILE_SIZE));
+        JLabel label = new JLabel(PaintShop.getTileIcon(tile, TILE_SIZE));
         label.setToolTipText(CLICK_TO_ROTATE + type.readableRepresentation());
         Font font = label.getFont();
         label.setFont(font.deriveFont(font.getStyle() | Font.BOLD));
         label.addMouseListener((MouseClickListener) _ -> {
             tile.rotateRight();
-            label.setIcon(tile.getScaledIcon(TILE_SIZE));
+            label.setIcon(PaintShop.getTileIcon(tile, TILE_SIZE));
         });
         add(label, BorderLayout.NORTH);
     }

@@ -12,6 +12,7 @@ import carcassonne.model.Player;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.main.MainView;
+import carcassonne.view.util.SwingColors;
 
 /**
  * Is the scoreboard class of the game. Manages a score label for each player.
@@ -37,7 +38,7 @@ public class Scoreboard implements NotifiableView {
         settingsListeners = new ArrayList<>();
         for (int i = 0; i < scoreLabels.length; i++) {
             scoreLabels[i] = new JLabel();
-            scoreLabels[i].setForeground(settings.getPlayerColor(i).textColor());
+            scoreLabels[i].setForeground(SwingColors.of(settings.getPlayerColor(i)));
             MenuViewListener listener = new MenuViewListener(i, settings, mainView);
             settingsListeners.add(listener);
             scoreLabels[i].addMouseListener(listener);
@@ -108,7 +109,7 @@ public class Scoreboard implements NotifiableView {
     @Override
     public void notifyChange() {
         for (int i = 0; i < scoreLabels.length; i++) {
-            scoreLabels[i].setForeground(settings.getPlayerColor(i).textColor()); // replace only color and player name:
+            scoreLabels[i].setForeground(SwingColors.of(settings.getPlayerColor(i))); // replace only color and player name:
             scoreLabels[i].setText(scoreLabels[i].getText().replaceFirst("\\[[^:]*+:", "[" + settings.getPlayerName(i) + ":"));
             scoreLabels[i].setToolTipText(TOOL_TIP + settings.getPlayerName(i));
         }

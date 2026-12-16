@@ -1,4 +1,4 @@
-package carcassonne.util;
+package carcassonne.view.image;
 
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
 
@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import carcassonne.model.tile.Tile;
+import carcassonne.util.LRUHashMap;
 
 /**
  * Caches scaled images of tiles in a bounded least recently used cache. The original images, from which all scaled

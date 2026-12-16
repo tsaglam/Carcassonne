@@ -28,6 +28,7 @@ import carcassonne.view.NotifiableView;
 import carcassonne.view.menubar.Scoreboard;
 import carcassonne.view.util.FixedSizeLabel;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.SwingColors;
 
 /**
  * All-in-one settings UI for the player settings. This includes the player name, the player type and the number of
@@ -87,14 +88,14 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         playerLabels = new ArrayList<>();
         buildPanels();
         buildWindow();
-        settings.registerNotifiable(this);
+        settings.addListener(NotifiableView.onEventDispatchThread(this));
     }
 
     @Override
     public void notifyChange() {
         for (int player = 0; player < GameSettings.MAXIMAL_PLAYERS; player++) {
             JLabel label = new FixedSizeLabel(SPACE + settings.getPlayerName(player), PLAYER_LABEL_WIDTH);
-            label.setForeground(settings.getPlayerColor(player));
+            label.setForeground(SwingColors.of(settings.getPlayerColor(player)));
             if (playerLabels.size() == GameSettings.MAXIMAL_PLAYERS) {
                 playerPanels.get(player).remove(playerLabels.remove(player));
             }

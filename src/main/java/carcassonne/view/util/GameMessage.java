@@ -5,7 +5,8 @@ import javax.swing.JOptionPane;
 
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
-import carcassonne.util.ImageLoadingUtil;
+import carcassonne.view.PaintShop;
+import carcassonne.view.image.ImageLoadingUtil;
 
 /**
  * Message class for showing the user small messages.
@@ -52,7 +53,7 @@ public final class GameMessage {
      * @return the game {@link Icon}.
      */
     public static Icon getGameIcon() {
-        return new Tile(TileType.Null).getScaledIcon(GAME_ICON_SIZE);
+        return PaintShop.getTileIcon(new Tile(TileType.Null), GAME_ICON_SIZE);
     }
 
     public static void showGameInfo() {

@@ -77,7 +77,7 @@ public class TileDepiction {
     public final void setTile(Tile tile) {
         this.tile = tile;
         if (recentlyPlaced == null) {
-            label.setIcon(tile.getScaledIcon(tileSize));
+            label.setIcon(PaintShop.getTileIcon(tile, tileSize));
         } else {
             label.setIcon(PaintShop.getColoredTile(tile, recentlyPlaced, tileSize, false));
         }
@@ -91,7 +91,7 @@ public class TileDepiction {
     public void setTileSize(int tileSize, boolean preview) {
         this.tileSize = tileSize;
         if (recentlyPlaced == null) {
-            label.setIcon(tile.getScaledIcon(tileSize, preview));
+            label.setIcon(PaintShop.getTileIcon(tile, tileSize, preview));
         } else {
             label.setIcon(PaintShop.getColoredTile(tile, recentlyPlaced, tileSize, preview));
         }
