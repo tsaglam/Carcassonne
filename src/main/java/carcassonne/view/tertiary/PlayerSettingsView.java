@@ -6,6 +6,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -48,8 +49,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int CLOSE_BUTTON_WIDTH = 125;
     private static final int AI_MOVE_DELAY_SLIDER_WIDTH = 280;
     private static final int AI_MOVE_DELAY_VALUE_WIDTH = 40;
-    private static final int MILLISECONDS_PER_TENTH = 100;
-    private static final int TENTHS_PER_SECOND = 10;
+    private static final double MILLISECONDS_PER_SECOND = 1000.0;
 
     // TEXT:
     private static final String AESTHETIC = "AI Aesthetic:";
@@ -57,8 +57,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String AI_MOVE_DELAY = "AI Move Delay:";
     private static final String AI_MOVE_DELAY_TOOL_TIP = "Minimum time each AI move takes, so that the moves of several AI players stay easy to follow.";
     private static final String NO_AI_MOVE_DELAY = "None";
-    private static final String SECONDS = " s";
-    private static final String DECIMAL_POINT = ".";
+    private static final String AI_MOVE_DELAY_FORMAT = "%.1f s";
     private static final String HAND_TOOL_TIP = "Number of tiles on the player's hand";
     private static final String HAND = "Hand of Tiles:";
     private static final String MEEPLE_RULES = "Meeple Placement on:";
@@ -340,8 +339,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         if (delayInMilliseconds == 0) {
             return NO_AI_MOVE_DELAY;
         }
-        int tenths = delayInMilliseconds / MILLISECONDS_PER_TENTH;
-        return tenths / TENTHS_PER_SECOND + DECIMAL_POINT + tenths % TENTHS_PER_SECOND + SECONDS;
+        return String.format(Locale.ROOT, AI_MOVE_DELAY_FORMAT, delayInMilliseconds / MILLISECONDS_PER_SECOND);
     }
 
     private JLabel embolden(JLabel label) {
