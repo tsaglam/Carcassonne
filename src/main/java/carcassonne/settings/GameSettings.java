@@ -95,8 +95,8 @@ public class GameSettings {
     }
 
     /**
-     * Getter for the minimal duration of a move of a computer-controlled player.
-     * @return the minimal move duration in milliseconds.
+     * Getter for the AI move delay, the minimal duration of a move of a computer-controlled player.
+     * @return the AI move delay in milliseconds.
      */
     public int getAIMoveDelay() {
         return aiMoveDelay;
@@ -244,8 +244,8 @@ public class GameSettings {
     }
 
     /**
-     * Sets the minimal duration of a move of a computer-controlled player.
-     * @param delayInMilliseconds is the new minimal move duration in milliseconds.
+     * Sets the AI move delay, the minimal duration of a move of a computer-controlled player.
+     * @param delayInMilliseconds is the new AI move delay in milliseconds.
      */
     public void setAIMoveDelay(int delayInMilliseconds) {
         aiMoveDelay = delayInMilliseconds;
