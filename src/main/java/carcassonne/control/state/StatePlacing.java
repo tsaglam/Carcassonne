@@ -106,7 +106,7 @@ public class StatePlacing extends AbstractGameState {
         if (remainingDelay > 0) {
             try {
                 Thread.sleep(remainingDelay);
-            } catch (InterruptedException exception) {
+            } catch (InterruptedException _) {
                 Thread.currentThread().interrupt();
             }
         }
