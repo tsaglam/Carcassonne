@@ -66,7 +66,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String MEEPLE_RULES_TOOL_TIP = "Allow or forbid placing meeples on certain terrain";
     private static final String FORTIFYING = " Allow Fortifying Own Patterns:";
     private static final String FORTIFYING_TOOL_TIP = "Allow or forbid directly placing meeples on own patterns";
-    private static final String ENCLAVE = "Allow Enclaves of Free Spots";
+    private static final String ENCLAVE = "Allow Enclaves of Free Spots:";
     private static final String ENCLAVE_TOOL_TIP = "Allow or forbid enclosing free spots in the grid, leading to these spots forming enclaves.";
     private static final String SCORE_SPLITTING = " Split Score on Shared Patterns:";
     private static final String SCORE_SPLITTING_TOOL_TIP = "Split score among dominant players of pattern instead of warding the full score.";
@@ -75,7 +75,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String CUSTOMIZE = "Customize";
     private static final String AI_PLAYER = "AI player";
     private static final String DIFFICULTY_TOOL_TIP = "Hard places farmers earlier, easy sometimes picks a weaker move at random.";
-    private static final String PLAYERS = "Players:";
+    private static final String PLAYERS = "Players";
     private static final String CLOSE = "Close";
     private static final String TITLE = "Player Settings";
     private static final String COLON = ":";
@@ -293,7 +293,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     }
 
     private JPanel createPlayerNumberPanel() {
-        JPanel panel = createBasicPanel(PLAYERS);
+        JPanel panel = createBasicPanel(PLAYERS + COLON);
         ButtonGroup group = new ButtonGroup();
         for (int numberOfPlayers = 2; numberOfPlayers <= GameSettings.MAXIMAL_PLAYERS; numberOfPlayers++) {
             createPlayerNumberButton(numberOfPlayers, panel, group);
