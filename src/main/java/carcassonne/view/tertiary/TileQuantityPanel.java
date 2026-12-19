@@ -9,7 +9,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.BorderFactory;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.Timer;
 import javax.swing.text.NumberFormatter;
@@ -18,17 +17,19 @@ import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
 import carcassonne.view.PaintShop;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.RoundedPanel;
 
 /**
  * Panel that depicts the quantity of a tile type. Shows an image of the tile and a text field for the quantity.
  * @author Timur Saglam
  */
-public class TileQuantityPanel extends JPanel {
+public class TileQuantityPanel extends RoundedPanel {
     private static final long serialVersionUID = 6368792603603753333L;
     private static final int TILE_SIZE = 100;
-    private static final int BORDER_SIZE = 2;
+    private static final int PADDING = 5;
+    private static final int TILE_FIELD_GAP = 3;
     private static final String CLICK_TO_ROTATE = "Click to rotate the tile of type ";
-    private static final Color NORMAL_BACKGROUND = Color.GRAY;
+    private static final Color NORMAL_BACKGROUND = Color.LIGHT_GRAY;
     private static final Color HIGHLIGHT_INCREASE = new Color(34, 139, 34);
     private static final Color HIGHLIGHT_DECREASE = new Color(178, 34, 34);
     private static final int HIGHLIGHT_DURATION_MS = 1500;
@@ -48,8 +49,8 @@ public class TileQuantityPanel extends JPanel {
      */
     public TileQuantityPanel(TileType type, int initialQuantity, TileDistributionView parentUI) {
         this.type = type;
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, BORDER_SIZE));
+        setLayout(new BorderLayout(0, TILE_FIELD_GAP));
+        setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         setBackground(NORMAL_BACKGROUND);
         createTileLabel(type);
         createTextField(initialQuantity, parentUI);
