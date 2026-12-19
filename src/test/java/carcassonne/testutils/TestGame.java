@@ -36,6 +36,7 @@ public class TestGame {
     public TestGame(boolean printGridOnStateTransitions) {
         views = new TestViewFacade(false);
         settings = new GameSettings();
+        settings.setAIMoveDelay(0); // keeps AI turns in tests instant!
         stateMachine = new StateExposingStateMachine(views, settings, printGridOnStateTransitions);
     }
 

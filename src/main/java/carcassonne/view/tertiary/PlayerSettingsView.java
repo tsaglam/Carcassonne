@@ -6,6 +6,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -19,6 +20,7 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JSlider;
 
 import carcassonne.model.ai.Difficulty;
 import carcassonne.model.terrain.TerrainType;
@@ -45,10 +47,17 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final int PLAYER_LABEL_POSITION = 1;
     private static final int BUTTON_HORIZONTAL_STRUT = 81; // leaves room for the difficulty dropdown and keeps the dialog width on macOS!
     private static final int CLOSE_BUTTON_WIDTH = 125;
+    private static final int AI_MOVE_DELAY_SLIDER_WIDTH = 280;
+    private static final int AI_MOVE_DELAY_VALUE_WIDTH = 40;
+    private static final double MILLISECONDS_PER_SECOND = 1000.0;
 
     // TEXT:
     private static final String AESTHETIC = "AI Aesthetic:";
     private static final String AESTHETIC_TOOL_TIP = "Affects how AI players place tiles. The effect is most pronounced with only AI players and a bigger tile stack.";
+    private static final String AI_MOVE_DELAY = "AI Move Delay:";
+    private static final String AI_MOVE_DELAY_TOOL_TIP = "Minimum time each AI move takes, so that the moves of several AI players stay easy to follow.";
+    private static final String NO_AI_MOVE_DELAY = "None";
+    private static final String AI_MOVE_DELAY_FORMAT = "%.1f s";
     private static final String HAND_TOOL_TIP = "Number of tiles on the player's hand";
     private static final String HAND = "Hand of Tiles:";
     private static final String MEEPLE_RULES = "Meeple Placement on:";
@@ -119,6 +128,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         addWithBox(mainPanel, createHandOfTilePanel());
         addWithBox(mainPanel, createPlayerPanel());
         addWithBox(mainPanel, createAIAestheticPanel());
+        addWithBox(mainPanel, createAIMoveDelayPanel());
         addWithBox(mainPanel, createPlacementRulePanel());
         addWithBox(mainPanel, createScoreSplittingPanel());
         addWithBox(mainPanel, createDualPanel());
@@ -149,6 +159,27 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         for (MinkowskiDistance distanceMeasure : MinkowskiDistance.values()) {
             createAIAestheticButton(distanceMeasure, panel, group);
         }
+        return panel;
+    }
+
+    private JPanel createAIMoveDelayPanel() {
+        JPanel panel = createBasicPanel(AI_MOVE_DELAY);
+        panel.setToolTipText(AI_MOVE_DELAY_TOOL_TIP);
+        int stepInMilliseconds = GameSettings.AI_MOVE_DELAY_STEP_IN_MILLISECONDS;
+        JSlider slider = new JSlider(0, GameSettings.MAXIMAL_AI_MOVE_DELAY_IN_MILLISECONDS / stepInMilliseconds,
+                settings.getAIMoveDelay() / stepInMilliseconds);
+        slider.setOpaque(false);
+        slider.setSnapToTicks(true);
+        slider.setMinorTickSpacing(1);
+        slider.setPreferredSize(new Dimension(AI_MOVE_DELAY_SLIDER_WIDTH, slider.getPreferredSize().height));
+        JLabel valueLabel = new FixedSizeLabel(describeAIMoveDelay(settings.getAIMoveDelay()), AI_MOVE_DELAY_VALUE_WIDTH);
+        slider.addChangeListener(_ -> {
+            int delayInMilliseconds = slider.getValue() * stepInMilliseconds;
+            settings.setAIMoveDelay(delayInMilliseconds);
+            valueLabel.setText(describeAIMoveDelay(delayInMilliseconds));
+        });
+        panel.add(slider);
+        panel.add(valueLabel);
         return panel;
     }
 
@@ -302,6 +333,13 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
         configurationButton.addActionListener(scoreboard.getSettingsListener(playerNumber));
         panel.add(configurationButton);
         return panel;
+    }
+
+    private static String describeAIMoveDelay(int delayInMilliseconds) {
+        if (delayInMilliseconds == 0) {
+            return NO_AI_MOVE_DELAY;
+        }
+        return String.format(Locale.ROOT, AI_MOVE_DELAY_FORMAT, delayInMilliseconds / MILLISECONDS_PER_SECOND);
     }
 
     private JLabel embolden(JLabel label) {
