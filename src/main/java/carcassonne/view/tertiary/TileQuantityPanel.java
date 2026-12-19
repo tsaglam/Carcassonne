@@ -26,7 +26,7 @@ import carcassonne.view.util.RoundedPanel;
 public class TileQuantityPanel extends RoundedPanel {
     private static final long serialVersionUID = 6368792603603753333L;
     private static final int TILE_SIZE = 100;
-    private static final int PADDING = 5;
+    private static final int PADDING = 3;
     private static final int TILE_FIELD_GAP = 3;
     private static final String CLICK_TO_ROTATE = "Click to rotate the tile of type ";
     private static final Color NORMAL_BACKGROUND = Color.LIGHT_GRAY;
