@@ -92,7 +92,7 @@ public class StatePlacing extends AbstractGameState {
         long startTime = System.nanoTime();
         Optional<AbstractCarcassonneMove> bestMove = playerAI.calculateBestMoveFor(player.getHandOfTiles(), player, grid, tileStack);
         waitForUI();
-        waitForRemainingMoveDelay(startTime); // the meeple placement belongs to the same move!
+        waitForRemainingMoveDelay(startTime);
         views.onMainView(it -> it.resetPlacementHighlight(player));
         bestMove.ifPresentOrElse(it -> {
             Tile tile = it.getOriginalTile();
