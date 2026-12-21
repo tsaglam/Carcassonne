@@ -29,7 +29,7 @@ public class TileQuantityPanel extends RoundedPanel {
     private static final int PADDING = 3;
     private static final int TILE_FIELD_GAP = 3;
     private static final String CLICK_TO_ROTATE = "Click to rotate the tile of type ";
-    private static final Color NORMAL_BACKGROUND = Color.LIGHT_GRAY;
+    private static final Color NORMAL_BACKGROUND = RoundedPanel.CARD_BACKGROUND;
     private static final Color HIGHLIGHT_INCREASE = new Color(34, 139, 34);
     private static final Color HIGHLIGHT_DECREASE = new Color(178, 34, 34);
     private static final int HIGHLIGHT_DURATION_MS = 1500;

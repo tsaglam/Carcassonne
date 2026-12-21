@@ -24,7 +24,6 @@ import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.util.MouseClickListener;
-import carcassonne.view.util.RoundedPanel;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
@@ -90,10 +89,10 @@ public class TileDistributionView extends JDialog {
 
     private JPanel createMainPanel() {
         JPanel panel = new JPanel();
-        panel.setBackground(Color.GRAY);
+        panel.setBackground(Color.LIGHT_GRAY);
         panel.setLayout(new GridBagLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
-        setBackground(Color.GRAY);
+        setBackground(Color.LIGHT_GRAY);
         return panel;
     }
 
@@ -152,9 +151,9 @@ public class TileDistributionView extends JDialog {
     }
 
     private JPanel buildMultiplierPanel() {
-        JPanel panel = new RoundedPanel();
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
-        panel.setBackground(Color.LIGHT_GRAY);
         panel.add(new JLabel(MULTIPLIER_LABEL));
 
         ButtonGroup buttonGroup = new ButtonGroup();
@@ -186,7 +185,6 @@ public class TileDistributionView extends JDialog {
 
     private JLabel createPresetLabel() {
         JLabel label = new JLabel(PRESETS_LABEL);
-        label.setForeground(Color.WHITE);
         label.setFont(label.getFont().deriveFont(java.awt.Font.BOLD));
         label.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
         return label;

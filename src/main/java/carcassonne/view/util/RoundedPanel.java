@@ -1,5 +1,6 @@
 package carcassonne.view.util;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -15,10 +16,17 @@ public class RoundedPanel extends JPanel {
     private static final int CORNER_DIAMETER = 14;
 
     /**
-     * Creates a rounded panel, which is not opaque so that its corners show the background behind it.
+     * The default background color of a rounded panel.
+     */
+    public static final Color CARD_BACKGROUND = new Color(238, 238, 238);
+
+    /**
+     * Creates a rounded panel with the default background, which is not opaque so that its corners show the background
+     * behind it.
      */
     public RoundedPanel() {
         setOpaque(false);
+        setBackground(CARD_BACKGROUND);
     }
 
     @Override

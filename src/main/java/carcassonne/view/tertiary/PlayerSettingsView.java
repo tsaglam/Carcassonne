@@ -122,7 +122,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
 
     private void buildPanels() {
         JPanel mainPanel = new JPanel();
-        mainPanel.setBackground(Color.GRAY);
+        mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         BoxLayout layout = new BoxLayout(mainPanel, BoxLayout.Y_AXIS);
         mainPanel.setLayout(layout);
@@ -188,7 +188,6 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private JPanel createBasicPanel() {
         JPanel panel = new RoundedPanel();
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
-        panel.setBackground(Color.LIGHT_GRAY);
         panel.setBorder(BorderFactory.createEmptyBorder(PANEL_INSET, PANEL_INSET, PANEL_INSET, PANEL_INSET));
         return panel;
     }
