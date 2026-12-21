@@ -2,9 +2,12 @@ package carcassonne.view.tertiary;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
@@ -21,9 +24,12 @@ import javax.swing.UIManager;
 import javax.swing.colorchooser.AbstractColorChooserPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
+import carcassonne.settings.PlayerColor;
 import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
@@ -38,6 +44,9 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     private static final int MEEPLE_PREVIEW_SIZE = 30;
     private static final int PADDING = 8;
     private static final int TITLE_GAP = 6;
+    private static final int PREVIEW_GAP = 16;
+    private static final int PREVIEW_CARD_MARGIN = 10;
+    private static final float PREVIEW_NAME_SIZE = 15f;
     private static final List<String> CHOOSER_PANEL_NAME_KEYS = List.of("ColorChooser.swatchesNameText", "ColorChooser.hsvNameText",
             "ColorChooser.rgbNameText");
     private static final long serialVersionUID = 1293883978626527260L; // generated serial UID
@@ -50,6 +59,8 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     private final GameSettings settings;
     private final int playerNumber;
     private JTextField nameTextField;
+    private JPanel previewCard;
+    private JLabel previewName;
 
     /**
      * Creates a new player settings UI for a specific player.
@@ -90,6 +101,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             ThreadingUtil.runAndCallback(() -> PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE),
                     it -> labelMap.get(terrain).setIcon(it)); // Update the preview labels.
         }
+        updatePreviewColors();
     }
 
     @Override
@@ -123,7 +135,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     }
 
     private JPanel createMeeplePreview() {
-        JPanel previewPanel = new JPanel();
+        JPanel previewPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, PREVIEW_GAP, 0));
         previewPanel.setOpaque(false);
         labelMap = new EnumMap<>(TerrainType.class);
         for (TerrainType terrain : TerrainType.basicTerrain()) {
@@ -131,7 +143,37 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             labelMap.put(terrain, label);
             previewPanel.add(label);
         }
+        previewCard = new RoundedPanel(); // shows the light player color
+        previewCard.setPreferredSize(new Dimension(MEEPLE_PREVIEW_SIZE + PREVIEW_CARD_MARGIN, MEEPLE_PREVIEW_SIZE + PREVIEW_CARD_MARGIN));
+        previewPanel.add(previewCard);
+        previewName = new JLabel(); // shows the name in the text player color
+        previewName.setFont(previewName.getFont().deriveFont(Font.BOLD, PREVIEW_NAME_SIZE));
+        previewPanel.add(previewName);
+        nameTextField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                updatePreviewColors();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                updatePreviewColors();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                updatePreviewColors();
+            }
+        });
         return previewPanel;
+    }
+
+    private void updatePreviewColors() {
+        PlayerColor color = new PlayerColor(colorChooser.getColor());
+        previewCard.setBackground(color.lightColor());
+        previewCard.repaint();
+        previewName.setForeground(color.textColor());
+        previewName.setText(nameTextField.getText());
     }
 
     private void createCloseButton() {
@@ -155,11 +197,12 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
 
     private static AbstractColorChooserPanel[] selectChooserPanels(JColorChooser chooser) {
         List<String> names = CHOOSER_PANEL_NAME_KEYS.stream().map(UIManager::getString).toList();
-        AbstractColorChooserPanel[] panels = Arrays.stream(chooser.getChooserPanels()).filter(it -> names.contains(it.getDisplayName()))
-                .toArray(AbstractColorChooserPanel[]::new);
-        if (panels.length == 0) {
-            return chooser.getChooserPanels(); // keep all panels if the look and feel names them differently!
+        List<AbstractColorChooserPanel> panels = new ArrayList<>(
+                Arrays.stream(chooser.getChooserPanels()).filter(it -> names.contains(it.getDisplayName())).toList());
+        if (panels.isEmpty()) {
+            panels.addAll(Arrays.asList(chooser.getChooserPanels())); // keep all panels if the look and feel names them differently!
         }
-        return panels;
+        panels.addFirst(new PresetColorPanel());
+        return panels.toArray(AbstractColorChooserPanel[]::new);
     }
 }

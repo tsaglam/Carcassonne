@@ -43,8 +43,8 @@ public class GameSettings {
 
     // COLOR CONSTANTS:
     public static final Color UI_COLOR = new Color(190, 190, 190);
-    private static final PlayerColor[] DEFAULT_COLORS = {new PlayerColor(12, 84, 160), new PlayerColor(151, 37, 39), new PlayerColor(53, 108, 56),
-            new PlayerColor(165, 85, 6), new PlayerColor(112, 48, 108)};
+    private static final PlayerColor[] DEFAULT_COLORS = {PlayerColor.BLUE, PlayerColor.RED, PlayerColor.GREEN, PlayerColor.ORANGE,
+            PlayerColor.PURPLE};
 
     // COSMETIC:
     private final List<PlayerColor> colors;

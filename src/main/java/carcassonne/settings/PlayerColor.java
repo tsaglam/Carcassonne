@@ -15,6 +15,17 @@ public class PlayerColor extends Color {
     private static final float DESATURATION_FACTOR = 0.6f;
     private static final float TEXT_DARKEN_FACTOR = 0.8f;
 
+    /** The default color of the first player. */
+    public static final PlayerColor BLUE = new PlayerColor(12, 84, 160);
+    /** The default color of the second player. */
+    public static final PlayerColor RED = new PlayerColor(151, 37, 39);
+    /** The default color of the third player. */
+    public static final PlayerColor GREEN = new PlayerColor(53, 108, 56);
+    /** The default color of the fourth player. */
+    public static final PlayerColor ORANGE = new PlayerColor(165, 85, 6);
+    /** The default color of the fifth player. */
+    public static final PlayerColor PURPLE = new PlayerColor(112, 48, 108);
+
     /**
      * Creates a new player color with RGB values between 0 and 255.
      * @see Color#Color(int, int, int)
