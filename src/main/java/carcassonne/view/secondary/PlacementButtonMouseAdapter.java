@@ -32,7 +32,7 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
     }
 
     /**
-     * Method for processing mouse clicks on the <code>MeepleButton</code> of the class. notifies the
+     * Method for processing mouse clicks on the <code>PlacementButton</code> of the class. notifies the
      * <code>MainController</code> of the class when the mouse is released over the button.
      * @param event is the <code>MouseEvent</code> of the release.
      */
