@@ -1,9 +1,13 @@
 package carcassonne.view.tertiary;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -13,6 +17,8 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.UIManager;
+import javax.swing.colorchooser.AbstractColorChooserPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -21,6 +27,7 @@ import carcassonne.settings.GameSettings;
 import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
+import carcassonne.view.util.RoundedPanel;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
@@ -29,6 +36,10 @@ import carcassonne.view.util.ThreadingUtil;
  */
 public class PlayerEstheticsView extends JDialog implements ChangeListener, ActionListener {
     private static final int MEEPLE_PREVIEW_SIZE = 30;
+    private static final int PADDING = 8;
+    private static final int TITLE_GAP = 6;
+    private static final List<String> CHOOSER_PANEL_NAME_KEYS = List.of("ColorChooser.swatchesNameText", "ColorChooser.hsvNameText",
+            "ColorChooser.rgbNameText");
     private static final long serialVersionUID = 1293883978626527260L; // generated serial UID
     private static final String CHANGE_COLOR = "Choose Meeple Color:";
     private static final String EMPTY_NAME = "The player name cannot be empty!";
@@ -50,7 +61,10 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         super(mainView);
         this.playerNumber = playerNumber;
         this.settings = settings;
-        setLayout(new BorderLayout());
+        JPanel mainPanel = new JPanel(new BorderLayout(0, PADDING));
+        mainPanel.setBackground(Color.LIGHT_GRAY);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        setContentPane(mainPanel);
         createNamePanel();
         createCloseButton();
         setModalityType(ModalityType.APPLICATION_MODAL);
@@ -92,23 +106,25 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
 
     private void createNamePanel() {
         nameTextField = new JTextField();
-        JPanel namePanel = new JPanel();
-        namePanel.setLayout(new BorderLayout());
-        namePanel.add(nameTextField);
-        namePanel.setBorder(BorderFactory.createTitledBorder(CHANGE_NAME));
+        JPanel namePanel = createCard(CHANGE_NAME);
+        namePanel.add(nameTextField, BorderLayout.CENTER);
         add(namePanel, BorderLayout.NORTH);
     }
 
     private void createColorChooser() {
         colorChooser = new JColorChooser();
-        colorChooser.setBorder(BorderFactory.createTitledBorder(CHANGE_COLOR));
+        colorChooser.setChooserPanels(selectChooserPanels(colorChooser));
+        colorChooser.setOpaque(false);
         colorChooser.getSelectionModel().addChangeListener(this);
         colorChooser.setPreviewPanel(createMeeplePreview());
-        add(colorChooser, BorderLayout.CENTER);
+        JPanel colorPanel = createCard(CHANGE_COLOR);
+        colorPanel.add(colorChooser, BorderLayout.CENTER);
+        add(colorPanel, BorderLayout.CENTER);
     }
 
     private JPanel createMeeplePreview() {
         JPanel previewPanel = new JPanel();
+        previewPanel.setOpaque(false);
         labelMap = new EnumMap<>(TerrainType.class);
         for (TerrainType terrain : TerrainType.basicTerrain()) {
             JLabel label = new JLabel();
@@ -121,6 +137,29 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     private void createCloseButton() {
         JButton closeButton = new JButton(ACCEPT_CHANGES);
         closeButton.addActionListener(this);
-        add(closeButton, BorderLayout.SOUTH);
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(closeButton);
+        add(buttonPanel, BorderLayout.SOUTH);
+    }
+
+    private JPanel createCard(String title) {
+        JPanel card = new RoundedPanel();
+        card.setLayout(new BorderLayout(0, TITLE_GAP));
+        card.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        JLabel label = new JLabel(title);
+        label.setFont(label.getFont().deriveFont(Font.BOLD));
+        card.add(label, BorderLayout.NORTH);
+        return card;
+    }
+
+    private static AbstractColorChooserPanel[] selectChooserPanels(JColorChooser chooser) {
+        List<String> names = CHOOSER_PANEL_NAME_KEYS.stream().map(UIManager::getString).toList();
+        AbstractColorChooserPanel[] panels = Arrays.stream(chooser.getChooserPanels()).filter(it -> names.contains(it.getDisplayName()))
+                .toArray(AbstractColorChooserPanel[]::new);
+        if (panels.length == 0) {
+            return chooser.getChooserPanels(); // keep all panels if the look and feel names them differently!
+        }
+        return panels;
     }
 }
