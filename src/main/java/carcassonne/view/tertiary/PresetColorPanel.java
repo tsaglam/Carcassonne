@@ -4,7 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.GridLayout;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -16,6 +16,7 @@ import javax.swing.colorchooser.AbstractColorChooserPanel;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.PlayerColor;
+import carcassonne.settings.PlayerColorPreset;
 import carcassonne.view.PaintShop;
 import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.RoundedPanel;
@@ -26,7 +27,7 @@ import carcassonne.view.util.RoundedPanel;
  * @author Timur Saglam
  */
 public class PresetColorPanel extends AbstractColorChooserPanel {
-    private static final long serialVersionUID = -4120931688402219183L; // generated serial UID
+    private static final long serialVersionUID = -4120931688402219183L;
     private static final String DISPLAY_NAME = "Presets";
     private static final int ROWS = 2;
     private static final int COLUMNS = 6;
@@ -40,34 +41,20 @@ public class PresetColorPanel extends AbstractColorChooserPanel {
     private static final int SWATCH_BOTTOM_PADDING = 4;
     private static final Color SELECTED_BACKGROUND = new Color(0, 0, 0, 28);
     private static final Color UNSELECTED_BACKGROUND = new Color(0, 0, 0, 0);
-    private static final Map<String, PlayerColor> PRESETS = new LinkedHashMap<>();
-    static {
-        PRESETS.put("Blue", PlayerColor.BLUE);
-        PRESETS.put("Red", PlayerColor.RED);
-        PRESETS.put("Green", PlayerColor.GREEN);
-        PRESETS.put("Orange", PlayerColor.ORANGE);
-        PRESETS.put("Purple", PlayerColor.PURPLE);
-        PRESETS.put("Sky", new PlayerColor(52, 124, 169));
-        PRESETS.put("Teal", new PlayerColor(21, 113, 113));
-        PRESETS.put("Olive", new PlayerColor(130, 117, 37));
-        PRESETS.put("Brown", new PlayerColor(106, 66, 37));
-        PRESETS.put("Navy", new PlayerColor(33, 53, 102));
-        PRESETS.put("Rose", new PlayerColor(152, 66, 96));
-        PRESETS.put("Graphite", new PlayerColor(62, 67, 72));
-    }
-    private final Map<PlayerColor, JPanel> swatches = new LinkedHashMap<>();
+    private final Map<PlayerColorPreset, JPanel> swatches = new EnumMap<>(PlayerColorPreset.class);
 
     @Override
     public void updateChooser() {
         Color selected = getColorFromModel();
-        swatches.forEach((color, swatch) -> {
-            if (color.getRGB() == selected.getRGB()) {
+        for (Map.Entry<PlayerColorPreset, JPanel> entry : swatches.entrySet()) {
+            JPanel swatch = entry.getValue();
+            if (entry.getKey().getColor().getRGB() == selected.getRGB()) {
                 swatch.setBackground(SELECTED_BACKGROUND);
             } else {
                 swatch.setBackground(UNSELECTED_BACKGROUND);
             }
             swatch.repaint();
-        });
+        }
     }
 
     @Override
@@ -90,17 +77,20 @@ public class PresetColorPanel extends AbstractColorChooserPanel {
         setLayout(new GridLayout(ROWS, COLUMNS, GRID_GAP, GRID_GAP));
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
-        PRESETS.forEach((name, color) -> add(createSwatch(name, color)));
+        for (PlayerColorPreset preset : PlayerColorPreset.values()) {
+            add(createSwatch(preset));
+        }
     }
 
-    private JPanel createSwatch(String name, PlayerColor color) {
+    private JPanel createSwatch(PlayerColorPreset preset) {
+        PlayerColor color = preset.getColor();
         JPanel card = new RoundedPanel();
         card.setLayout(new BorderLayout());
         card.setBackground(color.lightColor());
         card.setBorder(
                 BorderFactory.createEmptyBorder(CARD_VERTICAL_PADDING, CARD_HORIZONTAL_PADDING, CARD_VERTICAL_PADDING, CARD_HORIZONTAL_PADDING));
         card.add(new JLabel(PaintShop.getColoredMeeple(TerrainType.CASTLE, color, ICON_SIZE)), BorderLayout.CENTER);
-        JLabel label = new JLabel(name, SwingConstants.CENTER);
+        JLabel label = new JLabel(preset.getDisplayName(), SwingConstants.CENTER);
         label.setForeground(color.textColor());
         JPanel swatch = new RoundedPanel(); // darker background marks the selection
         swatch.setLayout(new BorderLayout(0, LABEL_GAP));
@@ -110,7 +100,7 @@ public class PresetColorPanel extends AbstractColorChooserPanel {
         swatch.add(card, BorderLayout.CENTER);
         swatch.add(label, BorderLayout.SOUTH);
         swatch.addMouseListener((MouseClickListener) _ -> getColorSelectionModel().setSelectedColor(color));
-        swatches.put(color, swatch);
+        swatches.put(preset, swatch);
         return swatch;
     }
 }

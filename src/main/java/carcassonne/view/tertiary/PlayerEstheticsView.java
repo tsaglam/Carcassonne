@@ -101,7 +101,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             ThreadingUtil.runAndCallback(() -> PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE),
                     it -> labelMap.get(terrain).setIcon(it)); // Update the preview labels.
         }
-        updatePreviewColors();
+        updatePreview();
     }
 
     @Override
@@ -152,23 +152,23 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         nameTextField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent event) {
-                updatePreviewColors();
+                updatePreview();
             }
 
             @Override
             public void removeUpdate(DocumentEvent event) {
-                updatePreviewColors();
+                updatePreview();
             }
 
             @Override
             public void changedUpdate(DocumentEvent event) {
-                updatePreviewColors();
+                updatePreview();
             }
         });
         return previewPanel;
     }
 
-    private void updatePreviewColors() {
+    private void updatePreview() {
         PlayerColor color = new PlayerColor(colorChooser.getColor());
         previewCard.setBackground(color.lightColor());
         previewCard.repaint();
