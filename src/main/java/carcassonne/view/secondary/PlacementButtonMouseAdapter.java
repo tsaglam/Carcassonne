@@ -33,12 +33,12 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
 
     /**
      * Method for processing mouse clicks on the <code>MeepleButton</code> of the class. notifies the
-     * <code>MainController</code> of the class.
-     * @param event is the <code>MouseEvent</code> of the click.
+     * <code>MainController</code> of the class when the mouse is released over the button.
+     * @param event is the <code>MouseEvent</code> of the release.
      */
     @Override
-    public void mouseClicked(MouseEvent event) {
-        if (button.isHackyEnabled() && SwingUtilities.isLeftMouseButton(event)) {
+    public void mouseReleased(MouseEvent event) {
+        if (button.isHackyEnabled() && SwingUtilities.isLeftMouseButton(event) && button.contains(event.getPoint())) {
             controller.requestMeeplePlacement(direction);
         }
     }

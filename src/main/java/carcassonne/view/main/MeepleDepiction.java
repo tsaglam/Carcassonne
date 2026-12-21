@@ -41,8 +41,8 @@ public class MeepleDepiction {
         preview = false;
         mouseAdapter = new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent event) {
-                if (SwingUtilities.isLeftMouseButton(event)) {
+            public void mouseReleased(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && label.contains(event.getPoint())) {
                     controller.requestMeeplePlacement(direction);
                 }
             }

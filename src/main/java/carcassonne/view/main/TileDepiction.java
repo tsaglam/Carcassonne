@@ -46,12 +46,14 @@ public class TileDepiction {
         label.addMouseListener(new MouseAdapter() {
             /**
              * Method for processing mouse clicks on the <code>TileImage</code> of the class. notifies the
-             * <code>MainController</code> of the class.
-             * @param event is the <code>MouseEvent</code> of the click.
+             * <code>MainController</code> of the class when the mouse is released over the label.
+             * @param event is the <code>MouseEvent</code> of the release.
              */
             @Override
-            public void mouseClicked(MouseEvent event) {
-                controller.requestTilePlacement(x, y);
+            public void mouseReleased(MouseEvent event) {
+                if (label.contains(event.getPoint())) {
+                    controller.requestTilePlacement(x, y);
+                }
             }
 
             @Override
