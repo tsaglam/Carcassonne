@@ -18,7 +18,7 @@ public class RoundedPanel extends JPanel {
     /**
      * The default background color of a rounded panel.
      */
-    public static final Color CARD_BACKGROUND = new Color(238, 238, 238);
+    public static final Color DEFAULT_BACKGROUND = new Color(238, 238, 238);
 
     /**
      * Creates a rounded panel with the default background, which is not opaque so that its corners show the background
@@ -26,7 +26,7 @@ public class RoundedPanel extends JPanel {
      */
     public RoundedPanel() {
         setOpaque(false);
-        setBackground(CARD_BACKGROUND);
+        setBackground(DEFAULT_BACKGROUND);
     }
 
     @Override

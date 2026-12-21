@@ -44,7 +44,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
 
     // UI LAYOUT:
     private static final int PADDING = 8;
-    private static final int PANEL_INSET = 2;
+    private static final int CARD_PADDING = 2;
     private static final int PLAYER_LABEL_WIDTH = 75;
     private static final int PLAYER_LABEL_POSITION = 1;
     private static final int BUTTON_HORIZONTAL_STRUT = 81; // leaves room for the difficulty dropdown and keeps the dialog width on macOS!
@@ -188,7 +188,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private JPanel createBasicPanel() {
         JPanel panel = new RoundedPanel();
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
-        panel.setBorder(BorderFactory.createEmptyBorder(PANEL_INSET, PANEL_INSET, PANEL_INSET, PANEL_INSET));
+        panel.setBorder(BorderFactory.createEmptyBorder(CARD_PADDING, CARD_PADDING, CARD_PADDING, CARD_PADDING));
         return panel;
     }
 

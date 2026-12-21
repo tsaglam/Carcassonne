@@ -43,7 +43,7 @@ public class PlayerColor extends Color {
     }
 
     /**
-     * Returns the darker, no-alpha version of the player color, which stays readable as text on light backgrounds.
+     * Returns the darker, no-alpha version of the player color for text.
      * @return the text {@link Color}.
      */
     public Color textColor() {

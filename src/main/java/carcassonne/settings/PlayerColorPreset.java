@@ -1,7 +1,7 @@
 package carcassonne.settings;
 
 /**
- * Defines preset player colors, the first five of which are the default colors of the players.
+ * Defines preset player colors.
  * @author Timur Saglam
  */
 public enum PlayerColorPreset {
@@ -18,11 +18,18 @@ public enum PlayerColorPreset {
     ROSE("Rose", 152, 66, 96),
     GRAPHITE("Graphite", 62, 67, 72);
 
-    private final String displayName;
+    private final String name;
     private final PlayerColor color;
 
-    PlayerColorPreset(String displayName, int red, int green, int blue) {
-        this.displayName = displayName;
+    /**
+     * Creates a player color preset.
+     * @param name is the display name of the preset.
+     * @param red is the red component between 0 and 255.
+     * @param green is the green component between 0 and 255.
+     * @param blue is the blue component between 0 and 255.
+     */
+    PlayerColorPreset(String name, int red, int green, int blue) {
+        this.name = name;
         color = new PlayerColor(red, green, blue);
     }
 
@@ -30,8 +37,8 @@ public enum PlayerColorPreset {
      * Getter for the display name of the preset.
      * @return the display name.
      */
-    public String getDisplayName() {
-        return displayName;
+    public String getName() {
+        return name;
     }
 
     /**

@@ -26,7 +26,7 @@ import carcassonne.view.util.RoundedPanel;
  * color.
  * @author Timur Saglam
  */
-public class PresetColorPanel extends AbstractColorChooserPanel {
+public class PlayerColorPresetPanel extends AbstractColorChooserPanel {
     private static final long serialVersionUID = -4120931688402219183L;
     private static final String DISPLAY_NAME = "Presets";
     private static final int ROWS = 2;
@@ -37,23 +37,22 @@ public class PresetColorPanel extends AbstractColorChooserPanel {
     private static final int LABEL_GAP = 3;
     private static final int CARD_VERTICAL_PADDING = 6;
     private static final int CARD_HORIZONTAL_PADDING = 10;
-    private static final int SWATCH_PADDING = 5;
-    private static final int SWATCH_BOTTOM_PADDING = 4;
+    private static final int OPTION_PADDING = 5;
+    private static final int OPTION_BOTTOM_PADDING = 4;
     private static final Color SELECTED_BACKGROUND = new Color(0, 0, 0, 28);
     private static final Color UNSELECTED_BACKGROUND = new Color(0, 0, 0, 0);
-    private final Map<PlayerColorPreset, JPanel> swatches = new EnumMap<>(PlayerColorPreset.class);
+    private final Map<PlayerColorPreset, JPanel> options = new EnumMap<>(PlayerColorPreset.class);
 
     @Override
     public void updateChooser() {
         Color selected = getColorFromModel();
-        for (Map.Entry<PlayerColorPreset, JPanel> entry : swatches.entrySet()) {
-            JPanel swatch = entry.getValue();
+        for (Map.Entry<PlayerColorPreset, JPanel> entry : options.entrySet()) {
+            JPanel option = entry.getValue();
             if (entry.getKey().getColor().getRGB() == selected.getRGB()) {
-                swatch.setBackground(SELECTED_BACKGROUND);
+                option.setBackground(SELECTED_BACKGROUND);
             } else {
-                swatch.setBackground(UNSELECTED_BACKGROUND);
+                option.setBackground(UNSELECTED_BACKGROUND);
             }
-            swatch.repaint();
         }
     }
 
@@ -78,11 +77,11 @@ public class PresetColorPanel extends AbstractColorChooserPanel {
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         for (PlayerColorPreset preset : PlayerColorPreset.values()) {
-            add(createSwatch(preset));
+            add(createOption(preset));
         }
     }
 
-    private JPanel createSwatch(PlayerColorPreset preset) {
+    private JPanel createOption(PlayerColorPreset preset) {
         PlayerColor color = preset.getColor();
         JPanel card = new RoundedPanel();
         card.setLayout(new BorderLayout());
@@ -90,17 +89,16 @@ public class PresetColorPanel extends AbstractColorChooserPanel {
         card.setBorder(
                 BorderFactory.createEmptyBorder(CARD_VERTICAL_PADDING, CARD_HORIZONTAL_PADDING, CARD_VERTICAL_PADDING, CARD_HORIZONTAL_PADDING));
         card.add(new JLabel(PaintShop.getColoredMeeple(TerrainType.CASTLE, color, ICON_SIZE)), BorderLayout.CENTER);
-        JLabel label = new JLabel(preset.getDisplayName(), SwingConstants.CENTER);
+        JLabel label = new JLabel(preset.getName(), SwingConstants.CENTER);
         label.setForeground(color.textColor());
-        JPanel swatch = new RoundedPanel(); // darker background marks the selection
-        swatch.setLayout(new BorderLayout(0, LABEL_GAP));
-        swatch.setBackground(UNSELECTED_BACKGROUND);
-        swatch.setBorder(BorderFactory.createEmptyBorder(SWATCH_PADDING, SWATCH_PADDING, SWATCH_BOTTOM_PADDING, SWATCH_PADDING));
-        swatch.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        swatch.add(card, BorderLayout.CENTER);
-        swatch.add(label, BorderLayout.SOUTH);
-        swatch.addMouseListener((MouseClickListener) _ -> getColorSelectionModel().setSelectedColor(color));
-        swatches.put(preset, swatch);
-        return swatch;
+        JPanel option = new RoundedPanel(); // darker background marks the selection
+        option.setLayout(new BorderLayout(0, LABEL_GAP));
+        option.setBorder(BorderFactory.createEmptyBorder(OPTION_PADDING, OPTION_PADDING, OPTION_BOTTOM_PADDING, OPTION_PADDING));
+        option.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        option.add(card, BorderLayout.CENTER);
+        option.add(label, BorderLayout.SOUTH);
+        option.addMouseListener((MouseClickListener) _ -> getColorSelectionModel().setSelectedColor(color));
+        options.put(preset, option);
+        return option;
     }
 }
