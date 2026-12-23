@@ -14,7 +14,7 @@ import carcassonne.control.ControllerFacade;
 import carcassonne.model.Player;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
-import carcassonne.settings.GameSettings;
+import carcassonne.view.util.SwingColors;
 
 /**
  * A UI component that contains multiple tile panels.
@@ -34,7 +34,7 @@ public class TileLayer extends JPanel {
      * @param zoomLevel is the zoom level, and therefore the tile size.
      */
     public TileLayer(ControllerFacade controller, int gridHeight, int gridWidth, int zoomLevel) {
-        setBackground(GameSettings.UI_COLOR);
+        setBackground(SwingColors.UI_COLOR);
         setLayout(new GridBagLayout());
         GridBagConstraints constraints = new GridBagConstraints();
         tileLabels = new ArrayList<>();

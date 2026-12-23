@@ -14,9 +14,10 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
-import carcassonne.util.ImageLoadingUtil;
+import carcassonne.view.image.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.SwingColors;
 
 /**
  * A view for the placement of Meeples on the Tile that was placed previously.
@@ -105,7 +106,7 @@ public class MeepleView extends SecondaryView {
                 button.setBackground(defaultButtonColor);
             } else {
                 button.setEnabled(false);
-                button.setBackground(currentPlayer.getColor().lightColor());
+                button.setBackground(SwingColors.light(currentPlayer.getColor()));
             }
         }
     }
