@@ -22,8 +22,7 @@ import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.RoundedPanel;
 
 /**
- * Color chooser tab with preset player colors, each shown as a meeple on its light color and its name in its text
- * color.
+ * Color chooser tab with the preset player colors.
  * @author Timur Saglam
  */
 public class PlayerColorPresetPanel extends AbstractColorChooserPanel {

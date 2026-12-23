@@ -21,11 +21,10 @@ public class RoundedPanel extends JPanel {
     public static final Color DEFAULT_BACKGROUND = new Color(238, 238, 238);
 
     /**
-     * Creates a rounded panel with the default background, which is not opaque so that its corners show the background
-     * behind it.
+     * Creates a rounded panel with the default background.
      */
     public RoundedPanel() {
-        setOpaque(false);
+        setOpaque(false); // keeps the corners transparent!
         setBackground(DEFAULT_BACKGROUND);
     }
 
