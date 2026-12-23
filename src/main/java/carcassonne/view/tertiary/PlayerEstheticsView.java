@@ -9,7 +9,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Arrays;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -20,7 +19,6 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.UIManager;
 import javax.swing.colorchooser.AbstractColorChooserPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -47,9 +45,6 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     private static final int PREVIEW_GAP = 16;
     private static final int PREVIEW_CARD_EXTRA_SIZE = 10;
     private static final float PREVIEW_NAME_SIZE = 15f;
-    // the default chooser panels are package-private, so only their names identify them!
-    private static final List<String> CHOOSER_PANEL_NAME_KEYS = List.of("ColorChooser.swatchesNameText", "ColorChooser.hsvNameText",
-            "ColorChooser.rgbNameText");
     private static final long serialVersionUID = 1293883978626527260L; // generated serial UID
     private static final String CHANGE_COLOR = "Choose Meeple Color:";
     private static final String EMPTY_NAME = "The player name cannot be empty!";
@@ -126,7 +121,9 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
 
     private void createColorChooser() {
         colorChooser = new JColorChooser();
-        colorChooser.setChooserPanels(selectChooserPanels(colorChooser));
+        Stream<AbstractColorChooserPanel> panels = Stream.concat(Stream.of(new PlayerColorPresetPanel()),
+                Arrays.stream(colorChooser.getChooserPanels()));
+        colorChooser.setChooserPanels(panels.toArray(AbstractColorChooserPanel[]::new));
         colorChooser.setOpaque(false);
         colorChooser.getSelectionModel().addChangeListener(this);
         colorChooser.setPreviewPanel(createMeeplePreview());
@@ -193,11 +190,5 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         label.setFont(label.getFont().deriveFont(Font.BOLD));
         card.add(label, BorderLayout.NORTH);
         return card;
-    }
-
-    private static AbstractColorChooserPanel[] selectChooserPanels(JColorChooser chooser) {
-        List<String> names = CHOOSER_PANEL_NAME_KEYS.stream().map(UIManager::getString).toList();
-        Stream<AbstractColorChooserPanel> defaultPanels = Arrays.stream(chooser.getChooserPanels()).filter(it -> names.contains(it.getDisplayName()));
-        return Stream.concat(Stream.of(new PlayerColorPresetPanel()), defaultPanels).toArray(AbstractColorChooserPanel[]::new);
     }
 }
