@@ -9,7 +9,7 @@ import carcassonne.control.ControllerFacade;
 import carcassonne.model.grid.GridDirection;
 
 /**
- * The class is a specific mouse adapter for a <code>MeepleButton</code>. It connects the buttons with the
+ * The class is a specific mouse adapter for a <code>PlacementButton</code>. It connects the buttons with the
  * <code>MainController</code>. The class is a subclass of <code>java.awt.event.MouseAdapter</code>.
  * @author Timur Saglam
  */
@@ -32,13 +32,14 @@ public class PlacementButtonMouseAdapter extends MouseAdapter {
     }
 
     /**
-     * Method for processing mouse clicks on the <code>MeepleButton</code> of the class. notifies the
-     * <code>MainController</code> of the class.
-     * @param event is the <code>MouseEvent</code> of the click.
+     * Method for processing mouse clicks on the <code>PlacementButton</code> of the class. notifies the
+     * <code>MainController</code> of the class when the mouse is released over the button. Reacts on release instead of
+     * click, because Swing drops the click when the mouse moves between press and release.
+     * @param event is the <code>MouseEvent</code> of the release.
      */
     @Override
-    public void mouseClicked(MouseEvent event) {
-        if (button.isHackyEnabled() && SwingUtilities.isLeftMouseButton(event)) {
+    public void mouseReleased(MouseEvent event) {
+        if (button.isHackyEnabled() && SwingUtilities.isLeftMouseButton(event) && button.contains(event.getPoint())) {
             controller.requestMeeplePlacement(direction);
         }
     }

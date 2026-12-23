@@ -5,6 +5,7 @@ import java.awt.event.MouseEvent;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.model.Player;
@@ -45,13 +46,16 @@ public class TileDepiction {
         reset();
         label.addMouseListener(new MouseAdapter() {
             /**
-             * Method for processing mouse clicks on the <code>TileImage</code> of the class. notifies the
-             * <code>MainController</code> of the class.
-             * @param event is the <code>MouseEvent</code> of the click.
+             * Method for processing mouse clicks on the label of the class. notifies the <code>MainController</code> of the class
+             * when the mouse is released over the label. Reacts on release instead of click, because Swing drops the click when the
+             * mouse moves between press and release.
+             * @param event is the <code>MouseEvent</code> of the release.
              */
             @Override
-            public void mouseClicked(MouseEvent event) {
-                controller.requestTilePlacement(x, y);
+            public void mouseReleased(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && label.contains(event.getPoint())) {
+                    controller.requestTilePlacement(x, y);
+                }
             }
 
             @Override
