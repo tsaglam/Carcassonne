@@ -22,8 +22,6 @@ import javax.swing.JTextField;
 import javax.swing.colorchooser.AbstractColorChooserPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
@@ -88,6 +86,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         }
         colorChooser.setColor(settings.getPlayerColor(playerNumber));
         nameTextField.setText(settings.getPlayerName(playerNumber));
+        previewName.setText(settings.getPlayerName(playerNumber));
         setVisible(true);
     }
 
@@ -97,7 +96,9 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             ThreadingUtil.runAndCallback(() -> PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE),
                     it -> labelMap.get(terrain).setIcon(it)); // Update the preview labels.
         }
-        updatePreview();
+        PlayerColor color = new PlayerColor(colorChooser.getColor());
+        previewCard.setBackground(color.lightColor());
+        previewName.setForeground(color.textColor());
     }
 
     @Override
@@ -144,33 +145,10 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         previewCard = new RoundedPanel(); // shows the light player color
         previewCard.setPreferredSize(new Dimension(MEEPLE_PREVIEW_SIZE + PREVIEW_CARD_EXTRA_SIZE, MEEPLE_PREVIEW_SIZE + PREVIEW_CARD_EXTRA_SIZE));
         previewPanel.add(previewCard);
-        previewName = new JLabel(); // shows the name in the text player color
+        previewName = new JLabel(); // shows the text player color
         previewName.setFont(previewName.getFont().deriveFont(Font.BOLD, PREVIEW_NAME_SIZE));
         previewPanel.add(previewName);
-        nameTextField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent event) {
-                updatePreview();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent event) {
-                updatePreview();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent event) {
-                updatePreview();
-            }
-        });
         return previewPanel;
-    }
-
-    private void updatePreview() {
-        PlayerColor color = new PlayerColor(colorChooser.getColor());
-        previewCard.setBackground(color.lightColor());
-        previewName.setForeground(color.textColor());
-        previewName.setText(nameTextField.getText());
     }
 
     private void createCloseButton() {
