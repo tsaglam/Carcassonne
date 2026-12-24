@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
@@ -39,8 +40,7 @@ public class TileDistributionView extends JDialog {
     private static final String ACCEPT = "Accept";
     private static final String TITLE = "Tile Distribution";
     private static final int GRID_WIDTH = 11;
-    private static final int GRID_HEIGHT = 3;
-    private static final int PADDING = 5;
+    private static final int PADDING = 3;
     private static final int MAX_MULTIPLIER = 6;
 
     private final TileDistribution distribution;
@@ -89,9 +89,10 @@ public class TileDistributionView extends JDialog {
 
     private JPanel createMainPanel() {
         JPanel panel = new JPanel();
-        panel.setBackground(Color.GRAY);
+        panel.setBackground(Color.LIGHT_GRAY);
         panel.setLayout(new GridBagLayout());
-        setBackground(Color.GRAY);
+        panel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        setBackground(Color.LIGHT_GRAY);
         return panel;
     }
 
@@ -102,6 +103,7 @@ public class TileDistributionView extends JDialog {
         constraints.gridy = 0;
         constraints.weightx = 1;
         constraints.weighty = 1;
+        constraints.insets = new Insets(PADDING, PADDING, PADDING, PADDING);
         return constraints;
     }
 
@@ -150,8 +152,8 @@ public class TileDistributionView extends JDialog {
 
     private JPanel buildMultiplierPanel() {
         JPanel panel = new JPanel();
-        panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
-        panel.setBackground(Color.LIGHT_GRAY);
+        panel.setOpaque(false);
+        panel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         panel.add(new JLabel(MULTIPLIER_LABEL));
 
         ButtonGroup buttonGroup = new ButtonGroup();
@@ -183,7 +185,6 @@ public class TileDistributionView extends JDialog {
 
     private JLabel createPresetLabel() {
         JLabel label = new JLabel(PRESETS_LABEL);
-        label.setForeground(Color.WHITE);
         label.setFont(label.getFont().deriveFont(java.awt.Font.BOLD));
         label.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
         return label;
@@ -269,7 +270,6 @@ public class TileDistributionView extends JDialog {
         setTitle(TITLE);
         setResizable(false);
         pack();
-        setSize(getWidth() + PADDING * GRID_WIDTH, getHeight() + PADDING * GRID_HEIGHT);
         setLocationRelativeTo(null);
         setModalityType(ModalityType.APPLICATION_MODAL);
     }

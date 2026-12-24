@@ -1,10 +1,16 @@
 package carcassonne.view.tertiary;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -13,14 +19,17 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.colorchooser.AbstractColorChooserPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.settings.GameSettings;
+import carcassonne.settings.PlayerColor;
 import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
+import carcassonne.view.util.RoundedPanel;
 import carcassonne.view.util.ThreadingUtil;
 
 /**
@@ -29,6 +38,11 @@ import carcassonne.view.util.ThreadingUtil;
  */
 public class PlayerEstheticsView extends JDialog implements ChangeListener, ActionListener {
     private static final int MEEPLE_PREVIEW_SIZE = 30;
+    private static final int PADDING = 8;
+    private static final int TITLE_GAP = 6;
+    private static final int PREVIEW_GAP = 16;
+    private static final int PREVIEW_CARD_EXTRA_SIZE = 10;
+    private static final float PREVIEW_NAME_SIZE = 15f;
     private static final long serialVersionUID = 1293883978626527260L; // generated serial UID
     private static final String CHANGE_COLOR = "Choose Meeple Color:";
     private static final String EMPTY_NAME = "The player name cannot be empty!";
@@ -39,6 +53,8 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     private final GameSettings settings;
     private final int playerNumber;
     private JTextField nameTextField;
+    private JPanel previewCard;
+    private JLabel previewName;
 
     /**
      * Creates a new player settings UI for a specific player.
@@ -50,7 +66,10 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         super(mainView);
         this.playerNumber = playerNumber;
         this.settings = settings;
-        setLayout(new BorderLayout());
+        JPanel mainPanel = new JPanel(new BorderLayout(0, PADDING));
+        mainPanel.setBackground(Color.LIGHT_GRAY);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        setContentPane(mainPanel);
         createNamePanel();
         createCloseButton();
         setModalityType(ModalityType.APPLICATION_MODAL);
@@ -67,6 +86,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         }
         colorChooser.setColor(settings.getPlayerColor(playerNumber));
         nameTextField.setText(settings.getPlayerName(playerNumber));
+        previewName.setText(settings.getPlayerName(playerNumber));
         setVisible(true);
     }
 
@@ -76,6 +96,9 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             ThreadingUtil.runAndCallback(() -> PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE),
                     it -> labelMap.get(terrain).setIcon(it)); // Update the preview labels.
         }
+        PlayerColor color = new PlayerColor(colorChooser.getColor());
+        previewCard.setBackground(color.lightColor());
+        previewName.setForeground(color.textColor());
     }
 
     @Override
@@ -92,35 +115,58 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
 
     private void createNamePanel() {
         nameTextField = new JTextField();
-        JPanel namePanel = new JPanel();
-        namePanel.setLayout(new BorderLayout());
-        namePanel.add(nameTextField);
-        namePanel.setBorder(BorderFactory.createTitledBorder(CHANGE_NAME));
+        JPanel namePanel = createCard(CHANGE_NAME);
+        namePanel.add(nameTextField, BorderLayout.CENTER);
         add(namePanel, BorderLayout.NORTH);
     }
 
     private void createColorChooser() {
         colorChooser = new JColorChooser();
-        colorChooser.setBorder(BorderFactory.createTitledBorder(CHANGE_COLOR));
+        Stream<AbstractColorChooserPanel> panels = Stream.concat(Stream.of(new PlayerColorPresetPanel()),
+                Arrays.stream(colorChooser.getChooserPanels()));
+        colorChooser.setChooserPanels(panels.toArray(AbstractColorChooserPanel[]::new));
+        colorChooser.setOpaque(false);
         colorChooser.getSelectionModel().addChangeListener(this);
         colorChooser.setPreviewPanel(createMeeplePreview());
-        add(colorChooser, BorderLayout.CENTER);
+        JPanel colorPanel = createCard(CHANGE_COLOR);
+        colorPanel.add(colorChooser, BorderLayout.CENTER);
+        add(colorPanel, BorderLayout.CENTER);
     }
 
     private JPanel createMeeplePreview() {
-        JPanel previewPanel = new JPanel();
+        JPanel previewPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, PREVIEW_GAP, 0));
+        previewPanel.setOpaque(false);
         labelMap = new EnumMap<>(TerrainType.class);
         for (TerrainType terrain : TerrainType.basicTerrain()) {
             JLabel label = new JLabel();
             labelMap.put(terrain, label);
             previewPanel.add(label);
         }
+        previewCard = new RoundedPanel(); // shows the light player color
+        previewCard.setPreferredSize(new Dimension(MEEPLE_PREVIEW_SIZE + PREVIEW_CARD_EXTRA_SIZE, MEEPLE_PREVIEW_SIZE + PREVIEW_CARD_EXTRA_SIZE));
+        previewPanel.add(previewCard);
+        previewName = new JLabel(); // shows the text player color
+        previewName.setFont(previewName.getFont().deriveFont(Font.BOLD, PREVIEW_NAME_SIZE));
+        previewPanel.add(previewName);
         return previewPanel;
     }
 
     private void createCloseButton() {
         JButton closeButton = new JButton(ACCEPT_CHANGES);
         closeButton.addActionListener(this);
-        add(closeButton, BorderLayout.SOUTH);
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(closeButton);
+        add(buttonPanel, BorderLayout.SOUTH);
+    }
+
+    private JPanel createCard(String title) {
+        JPanel card = new RoundedPanel();
+        card.setLayout(new BorderLayout(0, TITLE_GAP));
+        card.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        JLabel label = new JLabel(title);
+        label.setFont(label.getFont().deriveFont(Font.BOLD));
+        card.add(label, BorderLayout.NORTH);
+        return card;
     }
 }

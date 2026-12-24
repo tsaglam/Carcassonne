@@ -30,6 +30,7 @@ import carcassonne.view.NotifiableView;
 import carcassonne.view.menubar.Scoreboard;
 import carcassonne.view.util.FixedSizeLabel;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.RoundedPanel;
 
 /**
  * All-in-one settings UI for the player settings. This includes the player name, the player type and the number of
@@ -42,7 +43,8 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final long serialVersionUID = -4633728570151183720L;
 
     // UI LAYOUT:
-    private static final int PADDING = 5;
+    private static final int PADDING = 8;
+    private static final int CARD_PADDING = 2;
     private static final int PLAYER_LABEL_WIDTH = 75;
     private static final int PLAYER_LABEL_POSITION = 1;
     private static final int BUTTON_HORIZONTAL_STRUT = 81; // leaves room for the difficulty dropdown and keeps the dialog width on macOS!
@@ -64,7 +66,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String MEEPLE_RULES_TOOL_TIP = "Allow or forbid placing meeples on certain terrain";
     private static final String FORTIFYING = " Allow Fortifying Own Patterns:";
     private static final String FORTIFYING_TOOL_TIP = "Allow or forbid directly placing meeples on own patterns";
-    private static final String ENCLAVE = "Allow Enclaves of Free Spots";
+    private static final String ENCLAVE = "Allow Enclaves of Free Spots:";
     private static final String ENCLAVE_TOOL_TIP = "Allow or forbid enclosing free spots in the grid, leading to these spots forming enclaves.";
     private static final String SCORE_SPLITTING = " Split Score on Shared Patterns:";
     private static final String SCORE_SPLITTING_TOOL_TIP = "Split score among dominant players of pattern instead of warding the full score.";
@@ -73,7 +75,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     private static final String CUSTOMIZE = "Customize";
     private static final String AI_PLAYER = "AI player";
     private static final String DIFFICULTY_TOOL_TIP = "Hard places farmers earlier, easy sometimes picks a weaker move at random.";
-    private static final String PLAYERS = "Players:";
+    private static final String PLAYERS = "Players";
     private static final String CLOSE = "Close";
     private static final String TITLE = "Player Settings";
     private static final String COLON = ":";
@@ -120,7 +122,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
 
     private void buildPanels() {
         JPanel mainPanel = new JPanel();
-        mainPanel.setBackground(Color.GRAY);
+        mainPanel.setBackground(Color.LIGHT_GRAY);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         BoxLayout layout = new BoxLayout(mainPanel, BoxLayout.Y_AXIS);
         mainPanel.setLayout(layout);
@@ -184,10 +186,9 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     }
 
     private JPanel createBasicPanel() {
-        JPanel panel = new JPanel();
+        JPanel panel = new RoundedPanel();
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
-        panel.setBackground(Color.LIGHT_GRAY);
-        panel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
+        panel.setBorder(BorderFactory.createEmptyBorder(CARD_PADDING, CARD_PADDING, CARD_PADDING, CARD_PADDING));
         return panel;
     }
 
@@ -291,7 +292,7 @@ public class PlayerSettingsView extends JDialog implements NotifiableView {
     }
 
     private JPanel createPlayerNumberPanel() {
-        JPanel panel = createBasicPanel(PLAYERS);
+        JPanel panel = createBasicPanel(PLAYERS + COLON);
         ButtonGroup group = new ButtonGroup();
         for (int numberOfPlayers = 2; numberOfPlayers <= GameSettings.MAXIMAL_PLAYERS; numberOfPlayers++) {
             createPlayerNumberButton(numberOfPlayers, panel, group);

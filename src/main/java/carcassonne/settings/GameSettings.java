@@ -43,8 +43,8 @@ public class GameSettings {
 
     // COLOR CONSTANTS:
     public static final Color UI_COLOR = new Color(190, 190, 190);
-    private static final PlayerColor[] DEFAULT_COLORS = {new PlayerColor(30, 26, 197), new PlayerColor(151, 4, 12), new PlayerColor(14, 119, 25),
-            new PlayerColor(216, 124, 0), new PlayerColor(96, 0, 147)};
+    private static final PlayerColor[] DEFAULT_COLORS = {PlayerColorPreset.BLUE.getColor(), PlayerColorPreset.RED.getColor(),
+            PlayerColorPreset.GREEN.getColor(), PlayerColorPreset.ORANGE.getColor(), PlayerColorPreset.PURPLE.getColor()};
 
     // COSMETIC:
     private final List<PlayerColor> colors;

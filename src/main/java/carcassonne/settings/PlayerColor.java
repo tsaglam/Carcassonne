@@ -13,6 +13,7 @@ public class PlayerColor extends Color {
     private static final int BRIGHTNESS = 2;
     private static final float BRIGHTEN_FACTOR = 0.75f;
     private static final float DESATURATION_FACTOR = 0.6f;
+    private static final float TEXT_DARKEN_FACTOR = 0.8f;
 
     /**
      * Creates a new player color with RGB values between 0 and 255.
@@ -42,10 +43,12 @@ public class PlayerColor extends Color {
     }
 
     /**
-     * Returns the no-alpha version of the player color.
-     * @return the {@link Color} without transparency.
+     * Returns the darker, no-alpha version of the player color for text.
+     * @return the text {@link Color}.
      */
     public Color textColor() {
-        return new Color(getRGB(), false); // remove transparency
+        float[] hsb = Color.RGBtoHSB(getRed(), getGreen(), getBlue(), null);
+        hsb[BRIGHTNESS] *= TEXT_DARKEN_FACTOR; // darken for readable text
+        return new Color(Color.HSBtoRGB(hsb[HUE], hsb[SATURATION], hsb[BRIGHTNESS])); // convert to RGB color
     }
 }
