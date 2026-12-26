@@ -43,8 +43,8 @@ public class ZoomSliderListener extends MouseAdapter implements ChangeListener {
     @Override
     public void stateChanged(ChangeEvent event) {
         int smoothedValue = (int) (Math.round(slider.getValue() / SMOOTHING_FACTOR) * SMOOTHING_FACTOR);
-        if (previousValue != smoothedValue) { // limit zoom updated when dragging.
-            previousValue = smoothedValue;
+        if (previousValue != smoothedValue) { // limit zoom updates when dragging.
+            previousValue = smoothedValue; // also when blocked, otherwise moving the slider back is ignored!
             if (!blockingEvents) {
                 mainView.setZoom(smoothedValue, ZoomMode.FAST);
             }
