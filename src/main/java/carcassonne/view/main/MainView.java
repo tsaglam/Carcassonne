@@ -158,7 +158,8 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public synchronized void zoomIn(ZoomMode mode) {
         if (zoomLevel < ZoomConfig.MAX_LEVEL.pixels()) {
-            zoomLevel += mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
+            int step = mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
+            zoomLevel = Math.min(zoomLevel + step, ZoomConfig.MAX_LEVEL.pixels());
             updateToChangedZoomLevel(mode);
             menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
         }
@@ -170,7 +171,8 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public synchronized void zoomOut(ZoomMode mode) {
         if (zoomLevel > ZoomConfig.MIN_LEVEL.pixels()) {
-            zoomLevel -= mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
+            int step = mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
+            zoomLevel = Math.max(zoomLevel - step, ZoomConfig.MIN_LEVEL.pixels());
             updateToChangedZoomLevel(mode);
             menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
         }

@@ -18,7 +18,7 @@ import carcassonne.view.util.ZoomConfig;
  */
 public class ZoomSliderListener extends MouseAdapter implements ChangeListener {
 
-    private static final double SMOOTHING_FACTOR = ZoomConfig.SMOOTHING_FACTOR.pixels();
+    private static final double SMOOTHING_FACTOR = ZoomConfig.STEP_SMALL.pixels();
     private final MainView mainView;
     private final JSlider slider;
     private int previousValue;
@@ -43,9 +43,11 @@ public class ZoomSliderListener extends MouseAdapter implements ChangeListener {
     @Override
     public void stateChanged(ChangeEvent event) {
         int smoothedValue = (int) (Math.round(slider.getValue() / SMOOTHING_FACTOR) * SMOOTHING_FACTOR);
-        if (previousValue != smoothedValue && !blockingEvents) { // limit zoom updated when dragging.
-            previousValue = smoothedValue;
-            mainView.setZoom(smoothedValue, ZoomMode.FAST);
+        if (previousValue != smoothedValue) { // limit zoom updates when dragging.
+            previousValue = smoothedValue; // also when blocked, otherwise moving the slider back is ignored!
+            if (!blockingEvents) {
+                mainView.setZoom(smoothedValue, ZoomMode.FAST);
+            }
         }
     }
 

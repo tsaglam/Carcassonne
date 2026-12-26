@@ -19,7 +19,6 @@ import carcassonne.settings.GameSettings;
 import carcassonne.util.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left.
@@ -112,14 +111,15 @@ public class TileView extends SecondaryView {
         if (!currentPlayer.getHandOfTiles().isEmpty()) {
             tiles.addAll(currentPlayer.getHandOfTiles());
             setCurrentPlayer(currentPlayer);
-            ThreadingUtil.runAndCallback(this::updatePreviewLabels, this::showUI);
+            updatePreviewLabels();
+            showUI();
         }
     }
 
     @Override
     public void notifyChange() {
         super.notifyChange();
-        if (!tiles.isEmpty()) {
+        if (currentPlayer != null && !tiles.isEmpty()) {
             updateTileLabel(selectionIndex);
         }
     }
@@ -197,7 +197,6 @@ public class TileView extends SecondaryView {
             tileLabels.get(i).setVisible(true);
             updateTileLabel(i);
         }
-        pack();
     }
 
     // Creates the selection border. The color is always up to date.

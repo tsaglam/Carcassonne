@@ -3,7 +3,6 @@ package carcassonne.view;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
-import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.EnumMap;
@@ -19,6 +18,7 @@ import carcassonne.settings.GameSettings;
 import carcassonne.util.ConcurrentTileImageScaler;
 import carcassonne.util.FastImageScaler;
 import carcassonne.util.ImageLoadingUtil;
+import carcassonne.util.MultiResolutionTileImage;
 
 /**
  * This is the Carcassonne paint shop! It paints meeple images and tile highlights! It is implemented as a utility class
@@ -221,10 +221,9 @@ public final class PaintShop {
 
     private static ImageIcon createPlayerColoredIcon(BufferedImage baseImage, Player player, int size, boolean fastScaling) {
         BufferedImage coloredImage = colorMaskBased(baseImage, highlightImage, player.getColor());
-        Image smallImage = scaleDown(coloredImage, size, fastScaling, coloredImage.getTransparency());
-        int largeSize = Math.min(size * HIGH_DPI_FACTOR, GameSettings.TILE_RESOLUTION);
-        Image largeImage = scaleDown(coloredImage, largeSize, fastScaling, coloredImage.getTransparency());
-        return new ImageIcon(new BaseMultiResolutionImage(smallImage, largeImage));
+        Map<Integer, Image> scaledImages = new ConcurrentHashMap<>(); // avoids scaling again for every painting!
+        return new ImageIcon(new MultiResolutionTileImage(size, variantSize -> scaledImages.computeIfAbsent(variantSize,
+                it -> scaleDown(coloredImage, it, fastScaling, coloredImage.getTransparency()))));
     }
 
     private static BufferedImage colorMaskBased(BufferedImage imageToColor, BufferedImage maskImage, Color targetColor) {
