@@ -6,43 +6,37 @@ import java.awt.Image;
 import java.awt.image.AbstractMultiResolutionImage;
 import java.awt.image.ImageObserver;
 import java.util.List;
+import java.util.function.IntFunction;
 
 import javax.swing.ImageIcon;
 
-import carcassonne.model.tile.Tile;
-
 /**
  * Multi-resolution image of a tile that is only scaled when it is painted, and only to the size the screen requires.
- * After rotating the tile, a new image is required.
  * @author Timur Saglam
  */
-final class ScaledTileImage extends AbstractMultiResolutionImage {
-    private final Tile tile;
+public final class MultiResolutionTileImage extends AbstractMultiResolutionImage {
     private final int size;
-    private final boolean fastScaling;
+    private final IntFunction<Image> scaling;
 
     /**
      * Creates the image without scaling it.
-     * @param tile is the tile to depict.
      * @param size is the edge length of the (quadratic) image, regardless of the screen scaling.
-     * @param fastScaling specifies whether a fast scaling algorithm should be used.
+     * @param scaling creates or retrieves the image for an edge length in pixels, it is called for every painting.
      */
-    ScaledTileImage(Tile tile, int size, boolean fastScaling) {
-        this.tile = tile;
+    public MultiResolutionTileImage(int size, IntFunction<Image> scaling) {
         this.size = size;
-        this.fastScaling = fastScaling;
+        this.scaling = scaling;
     }
 
     @Override
     public Image getResolutionVariant(double width, double height) {
         int variantSize = Math.clamp(Math.round(width), 1, TILE_RESOLUTION);
-        Image image = ConcurrentTileImageScaler.getScaledImage(tile, variantSize, fastScaling);
-        return new ImageIcon(image).getImage(); // waits for smooth scaling, unfinished images are not painted!
+        return new ImageIcon(scaling.apply(variantSize)).getImage(); // waits for smooth scaling, unfinished images are not painted!
     }
 
     @Override
     public List<Image> getResolutionVariants() {
-        return List.of(getBaseImage());
+        return List.of(getBaseImage()); // other sizes are only created on demand!
     }
 
     @Override

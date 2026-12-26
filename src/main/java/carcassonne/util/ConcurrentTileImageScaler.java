@@ -46,14 +46,15 @@ public final class ConcurrentTileImageScaler {
 
     /**
      * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina). The image is scaled
-     * when it is painted, to the size the display requires.
+     * when it is painted, to the size the display requires. It always depicts the current rotation of the tile, even if the
+     * tile is rotated later.
      * @param tile the tile whose image is required
      * @param targetSize the edge length of the quadratic image in pixels
      * @param fastScaling whether to use a fast scaling algorithm
      * @return the scaled multi-resolution {@link Image}
      */
     public static Image getScaledMultiResolutionImage(Tile tile, int targetSize, boolean fastScaling) {
-        return new ScaledTileImage(tile, targetSize, fastScaling);
+        return new MultiResolutionTileImage(targetSize, size -> getScaledImage(tile, size, fastScaling));
     }
 
     private static Image getScaledImageLocked(Tile tile, int targetSize, boolean fastScaling) {
