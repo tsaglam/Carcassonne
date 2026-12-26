@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -124,6 +125,17 @@ class ConcurrentTileImageScalerTest {
         checkImageProperties(image1);
         checkImageProperties(image2);
         assertSame(image1, image2, "Cached images should be the same instance!");
+    }
+
+    @Test
+    void testGetScaledImage_SmoothImageReplacesPreview() {
+        Tile tile = validTiles.getFirst();
+
+        Image preview = ConcurrentTileImageScaler.getScaledImage(tile, TARGET_SIZE, true);
+        Image smoothImage = ConcurrentTileImageScaler.getScaledImage(tile, TARGET_SIZE, false);
+
+        assertNotSame(preview, smoothImage, "Preview should not be returned for smooth scaling!");
+        assertSame(smoothImage, TileImageScalingCache.getCached(tile, TARGET_SIZE).image(), "Smooth image should replace the preview!");
     }
 
     @ParameterizedTest(name = "fast scaling = {0}")
