@@ -3,7 +3,6 @@ package carcassonne.util;
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
 
 import java.awt.Image;
-import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -22,7 +21,6 @@ public final class ConcurrentTileImageScaler {
     private static final ConcurrentMap<Integer, Semaphore> scalingMutexes = new ConcurrentHashMap<>();
     private static final ConcurrentMap<Integer, Semaphore> loadingMutexes = new ConcurrentHashMap<>();
     private static final int SINGLE_PERMIT = 1;
-    private static final double[] HIGH_DPI_FACTORS = {1.25, 1.5, 1.75, 2.0}; // multi resolution image DPI factors.
 
     private ConcurrentTileImageScaler() {
         // private constructor ensures non-instantiability!
@@ -47,24 +45,15 @@ public final class ConcurrentTileImageScaler {
     }
 
     /**
-     * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina).
+     * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina). The image is scaled
+     * when it is painted, to the size the display requires.
      * @param tile the tile whose image is required
      * @param targetSize the edge length of the quadratic image in pixels
      * @param fastScaling whether to use a fast scaling algorithm
      * @return the scaled multi-resolution {@link Image}
      */
     public static Image getScaledMultiResolutionImage(Tile tile, int targetSize, boolean fastScaling) {
-        double[] factors = HIGH_DPI_FACTORS;
-        Image[] images = new Image[factors.length + 1];
-
-        images[0] = getScaledImage(tile, targetSize, fastScaling);
-
-        for (int i = 0; i < factors.length; i++) {
-            int scaledSize = (int) Math.round(targetSize * factors[i]);
-            images[i + 1] = getScaledImage(tile, Math.min(scaledSize, GameSettings.TILE_RESOLUTION), fastScaling);
-        }
-
-        return new BaseMultiResolutionImage(images);
+        return new ScaledTileImage(tile, targetSize, fastScaling);
     }
 
     private static Image getScaledImageLocked(Tile tile, int targetSize, boolean fastScaling) {

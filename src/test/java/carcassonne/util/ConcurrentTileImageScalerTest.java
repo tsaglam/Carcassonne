@@ -3,14 +3,19 @@ package carcassonne.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
+import java.awt.image.MultiResolutionImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -19,6 +24,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.swing.ImageIcon;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +52,8 @@ class ConcurrentTileImageScalerTest {
     private static final int THREAD_COUNT = 200;
     private static final int OPERATIONS_PER_THREAD = 300;
     public static final int TARGET_SIZE = 128;
+    private static final double SCREEN_SCALING = 1.25;
+    private static final int SCALED_TARGET_SIZE = 160; // target size at 125% screen scaling
     private static final Random RANDOM = new Random(1337);
 
     private List<Tile> validTiles;
@@ -75,6 +84,24 @@ class ConcurrentTileImageScalerTest {
         Tile tile = validTiles.getFirst();
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling);
         checkImageProperties(image);
+    }
+
+    @ParameterizedTest(name = "fast scaling = {0}")
+    @ValueSource(booleans = {true, false})
+    void testGetScaledMultiResolutionImage_ScalesOnlyPaintedSize(boolean fastScaling) {
+        Tile tile = validTiles.getFirst();
+        ImageIcon icon = new ImageIcon(ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling));
+        assertNull(TileImageScalingCache.getOriginal(tile), "Tile should not be loaded before it is painted!");
+
+        BufferedImage screen = new BufferedImage(SCALED_TARGET_SIZE, SCALED_TARGET_SIZE, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = screen.createGraphics();
+        graphics.scale(SCREEN_SCALING, SCREEN_SCALING);
+        icon.paintIcon(null, graphics, 0, 0);
+        graphics.dispose();
+
+        assertNotNull(TileImageScalingCache.getCached(tile, SCALED_TARGET_SIZE), "Painted size should be cached!");
+        assertNull(TileImageScalingCache.getCached(tile, TARGET_SIZE), "Unscaled size should not be created!");
+        assertNotEquals(Color.BLACK.getRGB(), screen.getRGB(TARGET_SIZE, TARGET_SIZE), "Tile should be painted immediately!");
     }
 
     @ParameterizedTest(name = "fast scaling = {0}")
@@ -170,7 +197,8 @@ class ConcurrentTileImageScalerTest {
                             }
 
                             Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, targetSize, fastScaling);
-                            assertNotNull(image, "Multi-resolution image should not be null");
+                            Image variant = ((MultiResolutionImage) image).getResolutionVariant(targetSize, targetSize);
+                            assertNotNull(variant, "Resolution variant should not be null");
                         }
                     } catch (Exception e) {
                         exceptionCount.incrementAndGet();
