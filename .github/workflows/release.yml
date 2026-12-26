@@ -66,13 +66,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        # dmg built by hdiutil for the Applications link, OpenGL because the app's stall check misses Temurin
+        # dmg built by hdiutil for the Applications link, OpenGL options because the app's stall check misses Temurin
         - os: macos-latest
           type: app-image
           extension: dmg
           icon: Carcassonne.icns
           options: >-
-            --java-options -Dsun.java2d.metal=false
+            --java-options -Dsun.java2d.metal=false --java-options -Dsun.java2d.accthreshold=0
             --mac-package-identifier io.github.tsaglam.carcassonne --mac-app-category board-games
         # the upgrade ID must never change, Windows replaces an installed version only when it matches
         - os: windows-latest
