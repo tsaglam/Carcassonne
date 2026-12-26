@@ -49,7 +49,16 @@ public final class ConcurrentTileImageScaler {
      * @return the scaled multi-resolution {@link Image}
      */
     public static Image getScaledMultiResolutionImage(Tile tile, int targetSize, boolean fastScaling) {
-        return new MultiResolutionTileImage(targetSize, size -> getScaledImage(tile, size, fastScaling));
+        return new MultiResolutionTileImage(targetSize, size -> getScaledImage(tile, fastScaling ? getPreviewSize(size) : size, fastScaling));
+    }
+
+    // previews are only scaled to repeatedly halved sizes, so they are reused for all sizes in between!
+    private static int getPreviewSize(int requiredSize) {
+        int size = TILE_RESOLUTION;
+        while (size / 2 >= requiredSize) {
+            size /= 2;
+        }
+        return size;
     }
 
     private static Image getOriginalImage(Tile tile) {

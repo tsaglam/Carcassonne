@@ -56,6 +56,7 @@ class ConcurrentTileImageScalerTest {
     public static final int TARGET_SIZE = 128;
     private static final double SCREEN_SCALING = 1.25;
     private static final int PAINTED_SIZE = (int) (TARGET_SIZE * SCREEN_SCALING);
+    private static final int PREVIEW_SIZE = GameSettings.TILE_RESOLUTION / 2; // smallest halved size that fits both sizes above!
     private static final Random RANDOM = new Random(1337);
 
     private List<Tile> validTiles;
@@ -86,7 +87,8 @@ class ConcurrentTileImageScalerTest {
         Tile tile = validTiles.getFirst();
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling);
         checkImageProperties(image);
-        checkImageProperties(((MultiResolutionImage) image).getResolutionVariant(TARGET_SIZE, TARGET_SIZE));
+        Image variant = ((MultiResolutionImage) image).getResolutionVariant(TARGET_SIZE, TARGET_SIZE);
+        assertEquals(fastScaling ? PREVIEW_SIZE : TARGET_SIZE, variant.getWidth(null), "Only previews should be larger than required!");
     }
 
     @Test
@@ -109,7 +111,7 @@ class ConcurrentTileImageScalerTest {
         icon.paintIcon(new JLabel(), graphics, 0, 0); // without a component, unfinished images are painted as well!
         graphics.dispose();
 
-        assertNotNull(TileImageScalingCache.getCached(tile, PAINTED_SIZE), "Painted size should be cached!");
+        assertNotNull(TileImageScalingCache.getCached(tile, fastScaling ? PREVIEW_SIZE : PAINTED_SIZE), "Painted image should be cached!");
         assertNull(TileImageScalingCache.getCached(tile, TARGET_SIZE), "Size without screen scaling should not be created!");
         assertNotEquals(Color.BLACK.getRGB(), screen.getRGB(TARGET_SIZE, TARGET_SIZE), "Tile should be painted immediately!");
     }
