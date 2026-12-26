@@ -21,7 +21,7 @@ public final class MultiResolutionTileImage extends AbstractMultiResolutionImage
     /**
      * Creates the image without scaling it.
      * @param size is the edge length of the (quadratic) image, regardless of the screen scaling.
-     * @param scaling creates or retrieves the image for an edge length in pixels, it is called for every painting.
+     * @param scaling is the function that provides the image for an edge length in pixels. It is called for every painting.
      */
     public MultiResolutionTileImage(int size, IntFunction<Image> scaling) {
         this.size = size;

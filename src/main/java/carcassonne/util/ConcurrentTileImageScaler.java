@@ -11,7 +11,7 @@ import carcassonne.view.PaintShop;
 
 /**
  * Thread-safe tile image scaling. Scaled images are cached, as many grid positions request the same tile at the same
- * size. Threads that request the same missing image at the same time each scale it.
+ * size.
  * @author Timur Saglam
  */
 public final class ConcurrentTileImageScaler {
@@ -41,9 +41,8 @@ public final class ConcurrentTileImageScaler {
     }
 
     /**
-     * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina). The image is scaled
-     * when it is painted, to the size the display requires. It always depicts the current rotation of the tile, even if the
-     * tile is rotated later.
+     * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina). It always depicts the
+     * current rotation of the tile, even if the tile is rotated later.
      * @param tile the tile whose image is required
      * @param targetSize the edge length of the quadratic image in pixels
      * @param fastScaling whether to use a fast scaling algorithm
