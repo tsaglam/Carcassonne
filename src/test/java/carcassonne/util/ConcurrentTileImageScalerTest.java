@@ -33,6 +33,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import carcassonne.model.tile.Tile;
@@ -56,6 +57,7 @@ class ConcurrentTileImageScalerTest {
     public static final int TARGET_SIZE = 128;
     private static final double SCREEN_SCALING = 1.25;
     private static final int PAINTED_SIZE = (int) (TARGET_SIZE * SCREEN_SCALING);
+    private static final int PREVIEW_SIZE = GameSettings.TILE_RESOLUTION / 2; // smallest halved size that fits both sizes above!
     private static final Random RANDOM = new Random(1337);
 
     private List<Tile> validTiles;
@@ -86,7 +88,16 @@ class ConcurrentTileImageScalerTest {
         Tile tile = validTiles.getFirst();
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling);
         checkImageProperties(image);
-        checkImageProperties(((MultiResolutionImage) image).getResolutionVariant(TARGET_SIZE, TARGET_SIZE));
+        Image variant = ((MultiResolutionImage) image).getResolutionVariant(TARGET_SIZE, TARGET_SIZE);
+        assertEquals(fastScaling ? PREVIEW_SIZE : TARGET_SIZE, variant.getWidth(null), "Only previews should be larger than required!");
+    }
+
+    @ParameterizedTest(name = "required size = {0}, preview size = {1}")
+    @CsvSource({"251, 500", "250, 250", "62, 62", "16, 31"})
+    void testGetScaledMultiResolutionImage_PreviewSizes(int requiredSize, int previewSize) {
+        Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(validTiles.getFirst(), requiredSize, true);
+        Image variant = ((MultiResolutionImage) image).getResolutionVariant(requiredSize, requiredSize);
+        assertEquals(previewSize, variant.getWidth(null), "Preview should have the smallest halved size that is large enough!");
     }
 
     @Test
@@ -98,7 +109,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledMultiResolutionImage_ScalesOnlyPaintedSize(boolean fastScaling) {
+    void testGetScaledMultiResolutionImage_ScalesOnlyWhenPainted(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
         ImageIcon icon = new ImageIcon(ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling));
         assertNull(TileImageScalingCache.getOriginal(tile), "Tile should not be loaded before it is painted!");
@@ -109,7 +120,7 @@ class ConcurrentTileImageScalerTest {
         icon.paintIcon(new JLabel(), graphics, 0, 0); // without a component, unfinished images are painted as well!
         graphics.dispose();
 
-        assertNotNull(TileImageScalingCache.getCached(tile, PAINTED_SIZE), "Painted size should be cached!");
+        assertNotNull(TileImageScalingCache.getCached(tile, fastScaling ? PREVIEW_SIZE : PAINTED_SIZE), "Painted image should be cached!");
         assertNull(TileImageScalingCache.getCached(tile, TARGET_SIZE), "Size without screen scaling should not be created!");
         assertNotEquals(Color.BLACK.getRGB(), screen.getRGB(TARGET_SIZE, TARGET_SIZE), "Tile should be painted immediately!");
     }

@@ -23,6 +23,8 @@ public final class Carcassonne {
     private static final String OS_NAME_KEY = "os.name";
     private static final String METAL_PIPELINE_KEY = "sun.java2d.metal";
     private static final String METAL_DISABLED = "false";
+    private static final String IMAGE_UPLOAD_THRESHOLD_KEY = "sun.java2d.accthreshold";
+    private static final String UPLOAD_ON_FIRST_DRAW = "0";
     private static final String VENDOR_KEY = "java.vendor";
     private static final String UNKNOWN_VENDOR = "";
 
@@ -50,13 +52,15 @@ public final class Carcassonne {
 
     /**
      * Switches Java2D to the OpenGL rendering pipeline on macOS for runtimes with a stalling Metal pipeline, unless
-     * <code>sun.java2d.metal</code> is set explicitly (e.g. <code>-Dsun.java2d.metal=true</code> to opt out). Must run
-     * before AWT or Swing is initialized.
+     * <code>sun.java2d.metal</code> is set explicitly (e.g. <code>-Dsun.java2d.metal=true</code> to opt out). Also uploads
+     * images to the graphics card on the first draw instead of the second, because OpenGL draws images slowly until they
+     * are uploaded. Must run before AWT or Swing is initialized.
      */
     private static void disableMetalOnMac() {
         if (System.getProperty(OS_NAME_KEY).startsWith(MAC) && System.getProperty(METAL_PIPELINE_KEY) == null
                 && RUNTIME_VENDORS_WITH_METAL_STALL.contains(System.getProperty(VENDOR_KEY, UNKNOWN_VENDOR))) {
             System.setProperty(METAL_PIPELINE_KEY, METAL_DISABLED);
+            System.setProperty(IMAGE_UPLOAD_THRESHOLD_KEY, UPLOAD_ON_FIRST_DRAW);
         }
     }
 

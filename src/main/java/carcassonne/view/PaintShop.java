@@ -58,7 +58,7 @@ public final class PaintShop {
                 copyPixels[index] = blend(copyPixels[index], emblemPixels[emblemOffset + x], false);
             }
         }
-        return copy;
+        return ImageLoadingUtil.makeCompatible(copy); // images with direct pixel access never stay on the graphics card!
     }
 
     /**
