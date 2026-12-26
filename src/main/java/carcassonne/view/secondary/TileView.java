@@ -119,7 +119,7 @@ public class TileView extends SecondaryView {
     @Override
     public void notifyChange() {
         super.notifyChange();
-        if (!tiles.isEmpty()) {
+        if (currentPlayer != null && !tiles.isEmpty()) {
             updateTileLabel(selectionIndex);
         }
     }
