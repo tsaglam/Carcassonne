@@ -15,7 +15,7 @@ import carcassonne.model.tile.Tile;
  * @author Timur Saglam
  */
 public final class TileImageScalingCache {
-    private static final int MAXIMUM_SIZE = 8000; // fits all tile images for a full zoom slider drag!
+    private static final int MAXIMUM_SIZE = 8000; // fits all tile images at many different zoom levels!
     private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
     private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
 

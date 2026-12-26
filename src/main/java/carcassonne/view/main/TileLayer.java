@@ -70,7 +70,7 @@ public class TileLayer extends JPanel {
 
     @Override
     protected void paintChildren(Graphics graphics) {
-        if (preview) { // previews are larger than their label and get scaled while painting!
+        if (preview) { // previews can be larger than their label and get scaled while painting!
             ((Graphics2D) graphics).setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         }
         super.paintChildren(graphics);

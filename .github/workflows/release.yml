@@ -66,7 +66,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        # dmg built by hdiutil for the Applications link, OpenGL options because the app's stall check misses Temurin
+        # dmg built by hdiutil for the Applications link, same options as disableMetalOnMac() because its check misses Temurin
         - os: macos-latest
           type: app-image
           extension: dmg

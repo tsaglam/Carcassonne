@@ -11,7 +11,7 @@ import java.util.function.IntFunction;
 import javax.swing.ImageIcon;
 
 /**
- * Multi-resolution image of a tile that is only scaled when it is painted, and only to the size the screen requires.
+ * Multi-resolution image of a tile that is only scaled when it is painted, depending on the size the screen requires.
  * @author Timur Saglam
  */
 public final class MultiResolutionTileImage extends AbstractMultiResolutionImage {
@@ -21,7 +21,8 @@ public final class MultiResolutionTileImage extends AbstractMultiResolutionImage
     /**
      * Creates the image without scaling it.
      * @param size is the edge length of the (quadratic) image, regardless of the screen scaling.
-     * @param scaling is the function that provides the image for an edge length in pixels. It is called for every painting.
+     * @param scaling is the function that provides an image with at least the given edge length in pixels. It is called for
+     * every painting.
      */
     public MultiResolutionTileImage(int size, IntFunction<Image> scaling) {
         this.size = size;

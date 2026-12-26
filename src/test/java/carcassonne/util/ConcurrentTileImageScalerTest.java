@@ -33,6 +33,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import carcassonne.model.tile.Tile;
@@ -91,6 +92,14 @@ class ConcurrentTileImageScalerTest {
         assertEquals(fastScaling ? PREVIEW_SIZE : TARGET_SIZE, variant.getWidth(null), "Only previews should be larger than required!");
     }
 
+    @ParameterizedTest(name = "required size = {0}, preview size = {1}")
+    @CsvSource({"251, 500", "250, 250", "62, 62", "16, 31"})
+    void testGetScaledMultiResolutionImage_PreviewSizes(int requiredSize, int previewSize) {
+        Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(validTiles.getFirst(), requiredSize, true);
+        Image variant = ((MultiResolutionImage) image).getResolutionVariant(requiredSize, requiredSize);
+        assertEquals(previewSize, variant.getWidth(null), "Preview should have the smallest halved size that is large enough!");
+    }
+
     @Test
     void testGetScaledMultiResolutionImage_NeverExceedsOriginalResolution() {
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(validTiles.getFirst(), MAX_SIZE, false);
@@ -100,7 +109,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledMultiResolutionImage_ScalesOnlyPaintedSize(boolean fastScaling) {
+    void testGetScaledMultiResolutionImage_ScalesOnlyWhenPainted(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
         ImageIcon icon = new ImageIcon(ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling));
         assertNull(TileImageScalingCache.getOriginal(tile), "Tile should not be loaded before it is painted!");
