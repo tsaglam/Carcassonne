@@ -197,7 +197,6 @@ public class TileView extends SecondaryView {
             tileLabels.get(i).setVisible(true);
             updateTileLabel(i);
         }
-        pack();
     }
 
     // Creates the selection border. The color is always up to date.
