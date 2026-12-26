@@ -22,7 +22,7 @@ import carcassonne.model.tile.TileType;
  * evicted.
  */
 class TileImageScalingCacheTest {
-    private static final int MAXIMUM_SIZE = 8000; // same as the cache limit!
+    private static final int MAXIMUM_SIZE = 4000; // same as the cache limit!
     private static final Image IMAGE = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 
     private List<Tile> tiles;
