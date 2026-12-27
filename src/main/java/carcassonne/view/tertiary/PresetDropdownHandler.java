@@ -65,6 +65,7 @@ public class PresetDropdownHandler {
         if (originalQuantitiesBeforePreview == null) {
             return;
         }
+        isSelectingPreset = false; // a new preview has to be cleared when closing!
 
         TileDistribution temporaryDistribution = new TileDistribution();
         preset.applyTo(temporaryDistribution);
@@ -112,6 +113,10 @@ public class PresetDropdownHandler {
                 panel.setQuantity(distribution.getQuantity(panel.getTileType()));
             }
             highlightChangedTiles(quantitiesBeforeApplication);
+            // The arrow keys do not close the dropdown, so later previews have to restore this preset:
+            if (originalQuantitiesBeforePreview != null) {
+                originalQuantitiesBeforePreview = captureCurrentQuantities();
+            }
         }
     }
 
