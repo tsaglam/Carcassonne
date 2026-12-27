@@ -8,6 +8,7 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 
 import carcassonne.model.Round;
+import carcassonne.view.util.SwingColors;
 
 /**
  * Custom renderer that customizes the cells of the game statistics table.
@@ -36,7 +37,7 @@ public class CellRenderer extends DefaultTableCellRenderer {
         if (column == GameStatisticsView.SCORE_COLUMN) {
             component.setFont(component.getFont().deriveFont(Font.BOLD));
         }
-        component.setForeground(round.getPlayer(row).getColor().textColor());
+        component.setForeground(SwingColors.of(round.getPlayer(row).getColor()));
         component.setBackground(column == 0 ? GameStatisticsView.HEADER_COLOR : GameStatisticsView.BODY_COLOR);
         return component;
     }

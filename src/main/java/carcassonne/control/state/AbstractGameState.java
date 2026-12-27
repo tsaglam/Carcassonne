@@ -1,16 +1,16 @@
 package carcassonne.control.state;
 
+import carcassonne.control.GameUserInterface;
 import carcassonne.model.Player;
 import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
+import carcassonne.model.terrain.RotationDirection;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
-import carcassonne.view.ViewFacade;
-import carcassonne.view.main.MainView;
 
 /**
  * Is the abstract state of the state machine.
@@ -20,7 +20,7 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
 
     private final StateMachine stateMachine;
     protected final GameSettings settings;
-    protected final ViewFacade views;
+    protected final GameUserInterface userInterface;
     protected Round round;
     protected TileStack tileStack;
     protected Grid grid;
@@ -32,14 +32,15 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      * calls the <code>entry()</code> method.
      * @param stateMachine is the state machine managing this state.
      * @param settings are the game settings.
-     * @param views contains the user interfaces.
+     * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    protected AbstractGameState(StateMachine stateMachine, GameSettings settings, ViewFacade views, ArtificialIntelligence playerAI) {
+    protected AbstractGameState(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
+            ArtificialIntelligence playerAI) {
         this.stateMachine = stateMachine;
         this.settings = settings;
         this.playerAI = playerAI;
-        this.views = views;
+        this.userInterface = userInterface;
     }
 
     /**
@@ -72,6 +73,22 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     public abstract void skip();
 
     /**
+     * Method for the view to call if a human player selects one of their tiles. Ignored by default.
+     * @param index is the index of the tile in the list given to {@link GameUserInterface#showTileSelection}.
+     */
+    public void selectTile(int index) {
+        // ignored unless a tile is being chosen
+    }
+
+    /**
+     * Method for the view to call if a human player rotates the selected tile. Ignored by default.
+     * @param direction is the direction to rotate in.
+     */
+    public void rotateTile(RotationDirection direction) {
+        // ignored unless a tile is being chosen
+    }
+
+    /**
      * Updates the round and the grid object after a new round was started.
      * @param round sets the new round.
      * @param tileStack sets the tile stack.
@@ -89,6 +106,14 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
      */
     protected void changeState(Class<? extends AbstractGameState> stateType) {
         stateMachine.changeState(stateType); // Encapsulated in a method, as concrete state do not know the state machine
+    }
+
+    /**
+     * Returns the tile choice of human players, which all states share.
+     * @return the tile selection.
+     */
+    protected TileSelection getTileSelection() {
+        return stateMachine.getTileSelection();
     }
 
     /**
@@ -114,10 +139,10 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
         updateStackSize();
         if (settings.isGridSizeChanged()) {
             settings.setGridSizeChanged(false);
-            views.onMainView(MainView::rebuildGrid);
+            userInterface.rebuildGrid();
         }
         GridSpot spot = grid.getFoundation(); // starting spot.
-        views.onMainView(it -> it.setTile(spot.getTile(), spot.getX(), spot.getY()));
+        userInterface.showTile(spot.getTile(), spot.getX(), spot.getY());
         highlightSurroundings(spot);
         for (int i = 0; i < round.getPlayerCount(); i++) {
             Player player = round.getPlayer(i);
@@ -125,7 +150,7 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
                 player.addTile(newTileStack.drawTile());
             }
         }
-        views.onMainView(it -> it.setCurrentPlayer(round.getActivePlayer()));
+        userInterface.setActivePlayer(round.getActivePlayer());
         changeState(StatePlacing.class);
     }
 
@@ -135,7 +160,7 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     protected void updateScores() {
         for (int playerNumber = 0; playerNumber < round.getPlayerCount(); playerNumber++) {
             Player player = round.getPlayer(playerNumber);
-            views.onScoreboard(it -> it.update(player));
+            userInterface.updateScore(player);
         }
     }
 
@@ -147,14 +172,14 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
         if (round.getActivePlayer().isComputerControlled()) {
             return playerAI.getCurrentMove().orElseThrow(() -> new IllegalStateException(NO_MOVE)).getOriginalTile();
         }
-        return views.getSelectedTile();
+        return getTileSelection().getSelected();
     }
 
     /**
      * Updates the label which displays the current stack size.
      */
     protected void updateStackSize() {
-        views.onScoreboard(it -> it.updateStackSize(tileStack.getSize()));
+        userInterface.updateStackSize(tileStack.getSize());
     }
 
     /**
@@ -164,7 +189,7 @@ public abstract class AbstractGameState { // TODO (HIGH) [AI] separate human mov
     protected void highlightSurroundings(GridSpot spot) {
         for (GridSpot neighbor : grid.getNeighbors(spot, true, GridDirection.directNeighbors())) {
             if (neighbor != null && neighbor.isFree()) {
-                views.onMainView(it -> it.setSelectionHighlight(neighbor.getX(), neighbor.getY()));
+                userInterface.highlightFreeSpot(neighbor.getX(), neighbor.getY());
             }
         }
     }

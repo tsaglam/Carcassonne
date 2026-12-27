@@ -19,6 +19,7 @@ import carcassonne.settings.PlayerColorPreset;
 import carcassonne.view.PaintShop;
 import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.RoundedPanel;
+import carcassonne.view.util.SwingColors;
 
 /**
  * Panel that depicts the quantity of a tile type. Shows an image of the tile and a text field for the quantity.
@@ -31,8 +32,8 @@ public class TileQuantityPanel extends RoundedPanel {
     private static final int TILE_FIELD_GAP = 3;
     private static final String CLICK_TO_ROTATE = "Click to rotate the tile of type ";
     private static final Color NORMAL_BACKGROUND = RoundedPanel.DEFAULT_BACKGROUND;
-    private static final Color HIGHLIGHT_INCREASE = PlayerColorPreset.GREEN.getColor();
-    private static final Color HIGHLIGHT_DECREASE = PlayerColorPreset.RED.getColor();
+    private static final Color HIGHLIGHT_INCREASE = SwingColors.of(PlayerColorPreset.GREEN.getColor());
+    private static final Color HIGHLIGHT_DECREASE = SwingColors.of(PlayerColorPreset.RED.getColor());
     private static final int HIGHLIGHT_DURATION_MS = 1500;
     private static final int FADE_INTERVAL_MS = 50;
     private static final int FADE_STEPS = HIGHLIGHT_DURATION_MS / FADE_INTERVAL_MS; // Should be 30 steps
@@ -141,13 +142,13 @@ public class TileQuantityPanel extends RoundedPanel {
 
     private void createTileLabel(TileType type) {
         Tile tile = new Tile(type);
-        JLabel label = new JLabel(tile.getScaledIcon(TILE_SIZE));
+        JLabel label = new JLabel(PaintShop.getTileIcon(tile, TILE_SIZE));
         label.setToolTipText(CLICK_TO_ROTATE + type.readableRepresentation());
         Font font = label.getFont();
         label.setFont(font.deriveFont(font.getStyle() | Font.BOLD));
         label.addMouseListener((MouseClickListener) _ -> {
             tile.rotateRight();
-            label.setIcon(tile.getScaledIcon(TILE_SIZE));
+            label.setIcon(PaintShop.getTileIcon(tile, TILE_SIZE));
         });
         add(label, BorderLayout.NORTH);
     }

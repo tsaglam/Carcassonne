@@ -3,12 +3,12 @@ package carcassonne.control.state;
 import java.util.HashMap;
 import java.util.Map;
 
+import carcassonne.control.GameUserInterface;
 import carcassonne.model.Round;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.grid.Grid;
 import carcassonne.model.tile.TileStack;
 import carcassonne.settings.GameSettings;
-import carcassonne.view.ViewFacade;
 
 /**
  * State machine for the Carcassonne game state.
@@ -18,22 +18,24 @@ public class StateMachine {
     private boolean abortRequested;
     private AbstractGameState currentState;
     private final Map<Class<? extends AbstractGameState>, AbstractGameState> stateMap;
-    private final ViewFacade views;
+    private final GameUserInterface userInterface;
+    private final TileSelection tileSelection;
 
     /**
      * Creates a Carcassonne state machine.
-     * @param views is the facade to all user interfaces.
+     * @param userInterface is the user interface that presents the game.
      * @param playerAI is the employed AI for computer-controlled players.
      * @param settings are the game settings.
      */
-    public StateMachine(ViewFacade views, ArtificialIntelligence playerAI, GameSettings settings) {
-        this.views = views;
+    public StateMachine(GameUserInterface userInterface, ArtificialIntelligence playerAI, GameSettings settings) {
+        this.userInterface = userInterface;
+        tileSelection = new TileSelection();
         stateMap = new HashMap<>();
-        currentState = new StateIdle(this, settings, views, playerAI);
+        currentState = new StateIdle(this, settings, userInterface, playerAI);
         registerState(currentState);
-        registerState(new StateManning(this, settings, views, playerAI));
-        registerState(new StatePlacing(this, settings, views, playerAI));
-        registerState(new StateGameOver(this, settings, views, playerAI));
+        registerState(new StateManning(this, settings, userInterface, playerAI));
+        registerState(new StatePlacing(this, settings, userInterface, playerAI));
+        registerState(new StateGameOver(this, settings, userInterface, playerAI));
     }
 
     /**
@@ -42,6 +44,14 @@ public class StateMachine {
      */
     public AbstractGameState getCurrentState() {
         return currentState;
+    }
+
+    /**
+     * Returns the tile choice of human players, which all states share.
+     * @return the tile selection.
+     */
+    /* package-private */ TileSelection getTileSelection() {
+        return tileSelection;
     }
 
     /**
@@ -89,7 +99,7 @@ public class StateMachine {
      * @param newGrid is the new (and empty) grid.
      */
     /* package-private */ void updateStates(Round newRound, TileStack tileStack, Grid newGrid) {
-        views.onScoreboard(it -> it.rebuild(newRound.getPlayerCount()));
+        userInterface.rebuildScoreboard(newRound.getPlayerCount());
         for (AbstractGameState state : stateMap.values()) {
             state.updateState(newRound, tileStack, newGrid);
         }

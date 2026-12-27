@@ -46,7 +46,7 @@ public class GameStatisticsView extends JDialog {
         buildTable(round);
         buildButtonClose();
         buildFrame();
-        addKeyBindings(controller.getKeyBindings());
+        addKeyBindings(mainView.getKeyBindings());
     }
 
     /**

@@ -92,7 +92,7 @@ public class TileDepiction {
     public final void setTileSize(int tileSize, boolean preview) {
         this.tileSize = tileSize;
         if (recentlyPlaced == null) {
-            label.setIcon(tile.getScaledIcon(tileSize, preview));
+            label.setIcon(PaintShop.getTileIcon(tile, tileSize, preview));
         } else {
             label.setIcon(PaintShop.getScaledIcon(coloredTile, tileSize, preview));
         }

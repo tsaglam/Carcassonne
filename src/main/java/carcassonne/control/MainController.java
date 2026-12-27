@@ -1,51 +1,55 @@
 package carcassonne.control;
 
-import java.awt.EventQueue;
-import java.lang.reflect.InvocationTargetException;
-
 import carcassonne.control.state.StateMachine;
 import carcassonne.model.ai.ArtificialIntelligence;
 import carcassonne.model.ai.RuleBasedAI;
 import carcassonne.model.grid.GridDirection;
+import carcassonne.model.terrain.RotationDirection;
 import carcassonne.settings.GameSettings;
-import carcassonne.view.GlobalKeyBindingManager;
-import carcassonne.view.ViewFacade;
-import carcassonne.view.main.MainView;
-import carcassonne.view.secondary.MeepleView;
-import carcassonne.view.secondary.TileView;
-import carcassonne.view.util.GameMessage;
 
 /**
- * Central class of the game, creates all requires components, receives user input from the user interface in the
- * <code>view package</code>, and controls both the <code>view</code> and the <code>model</code>.
+ * Central class of the game logic. Receives requests from a user interface and controls the game through the state
+ * machine, which reports back to the user interface through the {@link GameUserInterface}. The controller does not know
+ * which user interface is used: it is created first, then a user interface is built around its {@link #getFacade()
+ * facade}, and finally that user interface is {@link #connect(GameUserInterface) connected}.
  * @author Timur Saglam
  */
 public class MainController implements ControllerFacade {
-    private GlobalKeyBindingManager keyBindings;
-    private MainView mainView;
-    private MeepleView meepleView;
+    private static final String NOT_CONNECTED = "No user interface is connected to the game controller.";
     private final GameSettings settings;
-    private final StateMachine stateMachine;
-    private TileView tileView;
+    private final ControllerAdapter facade;
+    private StateMachine stateMachine;
+    private GameUserInterface userInterface;
 
     /**
-     * Basic constructor. Creates the view and the model of the game.
+     * Creates the game controller.
+     * @param settings are the game settings.
      */
-    public MainController() {
-        settings = new GameSettings();
-        createUserInterface();
-        ArtificialIntelligence playerAI = new RuleBasedAI(settings);
-        ViewFacade views = new ViewFacade(mainView, tileView, meepleView);
-        stateMachine = new StateMachine(views, playerAI, settings);
+    public MainController(GameSettings settings) {
+        this.settings = settings;
+        facade = new ControllerAdapter(this, this::reportError);
     }
 
     /**
-     * Getter for the global key binding manager.
-     * @return the global key bindings.
+     * Connects the user interface that presents the game. Must be called once before any request.
+     * @param userInterface is the user interface.
      */
-    @Override
-    public GlobalKeyBindingManager getKeyBindings() {
-        return keyBindings;
+    public void connect(GameUserInterface userInterface) {
+        if (this.userInterface != null) {
+            throw new IllegalStateException("A user interface is already connected to the game controller.");
+        }
+        this.userInterface = userInterface;
+        ArtificialIntelligence playerAI = new RuleBasedAI(settings);
+        stateMachine = new StateMachine(userInterface, playerAI, settings);
+    }
+
+    /**
+     * Returns the facade for user interfaces. It runs all requests on the game logic thread, so it may be called from any
+     * thread, e.g. from the event dispatch thread of a Swing user interface.
+     * @return the thread-safe controller facade.
+     */
+    public ControllerFacade getFacade() {
+        return facade;
     }
 
     /**
@@ -62,8 +66,8 @@ public class MainController implements ControllerFacade {
      */
     @Override
     public void requestAbortGame() {
-        stateMachine.getCurrentState().abortGame();
-        stateMachine.setAbortRequested(false);
+        stateMachine().getCurrentState().abortGame();
+        stateMachine().setAbortRequested(false);
     }
 
     /**
@@ -72,7 +76,7 @@ public class MainController implements ControllerFacade {
      * thread.
      */
     public void requestAsynchronousAbort() {
-        stateMachine.setAbortRequested(true);
+        stateMachine().setAbortRequested(true);
     }
 
     /**
@@ -81,7 +85,7 @@ public class MainController implements ControllerFacade {
      */
     @Override
     public void requestMeeplePlacement(GridDirection position) {
-        stateMachine.getCurrentState().placeMeeple(position);
+        stateMachine().getCurrentState().placeMeeple(position);
     }
 
     /**
@@ -89,7 +93,7 @@ public class MainController implements ControllerFacade {
      */
     @Override
     public void requestNewRound() {
-        stateMachine.getCurrentState().newRound(settings.getNumberOfPlayers());
+        stateMachine().getCurrentState().newRound(settings.getNumberOfPlayers());
     }
 
     /**
@@ -97,7 +101,7 @@ public class MainController implements ControllerFacade {
      */
     @Override
     public void requestSkip() {
-        stateMachine.getCurrentState().skip();
+        stateMachine().getCurrentState().skip();
     }
 
     /**
@@ -107,38 +111,39 @@ public class MainController implements ControllerFacade {
      */
     @Override
     public void requestTilePlacement(int x, int y) {
-        stateMachine.getCurrentState().placeTile(x, y);
+        stateMachine().getCurrentState().placeTile(x, y);
     }
 
     /**
-     * Shows the main user interface.
+     * Method for the view to call if a user selects one of their tiles.
+     * @param index is the index of the tile to select.
      */
-    public void startGame() {
-        EventQueue.invokeLater(() -> mainView.showUI());
+    @Override
+    public void requestTileSelection(int index) {
+        stateMachine().getCurrentState().selectTile(index);
     }
 
     /**
-     * Creates the views and waits on the completion of the creation.
+     * Method for the view to call if a user rotates the selected tile.
+     * @param direction is the direction to rotate in.
      */
-    private void createUserInterface() {
-        try {
-            EventQueue.invokeAndWait(() -> {
-                ControllerAdapter adapter = new ControllerAdapter(this);
-                mainView = new MainView(adapter);
-                tileView = new TileView(adapter, mainView);
-                meepleView = new MeepleView(adapter, mainView);
-                keyBindings = new GlobalKeyBindingManager(adapter, mainView, tileView);
-                mainView.addKeyBindings(keyBindings);
-                tileView.addKeyBindings(keyBindings);
-                meepleView.addKeyBindings(keyBindings);
-                settings.registerNotifiable(mainView.getScoreboard());
-                settings.registerNotifiable(mainView);
-                settings.registerNotifiable(meepleView);
-                settings.registerNotifiable(tileView);
-            });
-        } catch (InvocationTargetException | InterruptedException exception) {
-            exception.printStackTrace();
-            GameMessage.showError("Could not create user interface: " + exception.getCause().getMessage());
+    @Override
+    public void requestTileRotation(RotationDirection direction) {
+        stateMachine().getCurrentState().rotateTile(direction);
+    }
+
+    private StateMachine stateMachine() {
+        if (stateMachine == null) {
+            throw new IllegalStateException(NOT_CONNECTED);
+        }
+        return stateMachine;
+    }
+
+    private void reportError(String message) {
+        if (userInterface == null) {
+            System.err.println(message);
+        } else {
+            userInterface.showMessage(MessageType.ERROR, message);
         }
     }
 }

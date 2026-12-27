@@ -1,5 +1,7 @@
 package carcassonne.control.state;
 
+import carcassonne.control.GameUserInterface;
+import carcassonne.control.MessageType;
 import carcassonne.model.Meeple;
 import carcassonne.model.Player;
 import carcassonne.model.ai.AbstractCarcassonneMove;
@@ -9,8 +11,6 @@ import carcassonne.model.grid.GridPattern;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
-import carcassonne.view.ViewFacade;
-import carcassonne.view.util.GameMessage;
 
 /**
  * The specific state when a Meeple can be placed.
@@ -23,11 +23,12 @@ public class StateManning extends AbstractGameState {
      * Constructor of the state.
      * @param stateMachine is the state machine managing this state.
      * @param settings are the game settings.
-     * @param views contains the user interfaces.
+     * @param userInterface is the user interface that presents the game.
      * @param playerAI is the current AI strategy.
      */
-    public StateManning(StateMachine stateMachine, GameSettings settings, ViewFacade views, ArtificialIntelligence playerAI) {
-        super(stateMachine, settings, views, playerAI);
+    public StateManning(StateMachine stateMachine, GameSettings settings, GameUserInterface userInterface,
+            ArtificialIntelligence playerAI) {
+        super(stateMachine, settings, userInterface, playerAI);
         noMeeplesNotification = new boolean[GameSettings.MAXIMAL_PLAYERS]; // stores whether a player was already notified about a lack of meeples
     }
 
@@ -39,14 +40,14 @@ public class StateManning extends AbstractGameState {
 
     @Override
     public void newRound(int playerCount) {
-        views.reroute(() -> GameMessage.showWarning("Abort the current game before starting a new one."));
+        userInterface.showMessage(MessageType.WARNING, "Abort the current game before starting a new one.");
     }
 
     @Override
     public void placeMeeple(GridDirection position) {
         if (!round.getActivePlayer().isComputerControlled()) {
-            Tile tile = views.getSelectedTile();
-            views.onMainView(it -> it.resetMeeplePreview(tile.getGridSpot()));
+            Tile tile = getTileSelection().getSelected();
+            userInterface.resetMeeplePreview(tile.getGridSpot());
             placeMeeple(position, tile);
         }
     }
@@ -67,19 +68,19 @@ public class StateManning extends AbstractGameState {
         Player player = round.getActivePlayer();
         if (player.hasFreeMeeples() && tile.allowsPlacingMeeple(position, player, settings)) {
             tile.placeMeeple(player, position, settings);
-            views.onMainView(it -> it.setMeeple(tile, position, player));
+            userInterface.showMeeple(tile, position, player);
             updateScores();
 
             startNextTurn();
         } else {
-            views.reroute(() -> GameMessage.showWarning("You can't place meeple directly on an occupied Castle or Road!"));
+            userInterface.showMessage(MessageType.WARNING, "You can't place meeple directly on an occupied Castle or Road!");
         }
     }
 
     private void skipPlacingMeeple() {
         if (!round.getActivePlayer().isComputerControlled()) {
-            Tile tile = views.getSelectedTile();
-            views.onMainView(it -> it.resetMeeplePreview(tile.getGridSpot()));
+            Tile tile = getTileSelection().getSelected();
+            userInterface.resetMeeplePreview(tile.getGridSpot());
         }
         startNextTurn();
     }
@@ -91,7 +92,7 @@ public class StateManning extends AbstractGameState {
             if (pattern.isComplete()) {
                 for (Meeple meeple : pattern.getMeepleList()) {
                     GridSpot spot = meeple.getLocation();
-                    views.onMainView(it -> it.removeMeeple(spot.getX(), spot.getY()));
+                    userInterface.removeMeeple(spot.getX(), spot.getY());
                 }
                 pattern.disburse(settings.getSplitPatternScore());
                 updateScores();
@@ -106,7 +107,7 @@ public class StateManning extends AbstractGameState {
             changeState(StateGameOver.class);
         } else {
             round.nextTurn();
-            views.onMainView(it -> it.setCurrentPlayer(round.getActivePlayer()));
+            userInterface.setActivePlayer(round.getActivePlayer());
             changeState(StatePlacing.class);
         }
     }
@@ -129,13 +130,13 @@ public class StateManning extends AbstractGameState {
             if (player.isComputerControlled()) {
                 placeMeepleWithAI();
             } else {
-                views.onMainView(it -> it.setMeeplePreview(selectedTile, player));
-                views.onMeepleView(it -> it.setTile(selectedTile, player));
+                userInterface.showMeeplePreview(selectedTile, player);
+                userInterface.showMeepleSelection(selectedTile, player);
             }
         } else {
             if (!noMeeplesNotification[player.getNumber()] && !player.isComputerControlled()) { // Only warn player once until he regains meeples
-                views.reroute(
-                        () -> GameMessage.showMessage("You have no Meeples left. Regain Meeples by completing patterns to place Meeples again."));
+                userInterface.showMessage(MessageType.INFO,
+                        "You have no Meeples left. Regain Meeples by completing patterns to place Meeples again.");
                 noMeeplesNotification[player.getNumber()] = true;
             }
             startNextTurn();
@@ -144,6 +145,6 @@ public class StateManning extends AbstractGameState {
 
     @Override
     protected void exit() {
-        views.onMeepleView(it -> it.setVisible(false));
+        userInterface.hideMeepleSelection();
     }
 }

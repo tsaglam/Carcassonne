@@ -1,4 +1,4 @@
-package carcassonne.util;
+package carcassonne.view.image;
 
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
 

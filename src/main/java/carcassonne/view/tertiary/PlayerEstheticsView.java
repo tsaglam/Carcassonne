@@ -30,6 +30,7 @@ import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
 import carcassonne.view.util.RoundedPanel;
+import carcassonne.view.util.SwingColors;
 
 /**
  * Custom UI for the cosmetic player settings. Allows changing the name and the color of a player.
@@ -83,7 +84,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             pack(); // adapt UI size to content
             setLocationRelativeTo(null); // place UI in the center of the screen
         }
-        colorChooser.setColor(settings.getPlayerColor(playerNumber));
+        colorChooser.setColor(SwingColors.of(settings.getPlayerColor(playerNumber)));
         nameTextField.setText(settings.getPlayerName(playerNumber));
         previewName.setText(settings.getPlayerName(playerNumber));
         setVisible(true);
@@ -94,9 +95,9 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         for (TerrainType terrain : TerrainType.basicTerrain()) {
             labelMap.get(terrain).setIcon(PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE));
         }
-        PlayerColor color = new PlayerColor(colorChooser.getColor());
-        previewCard.setBackground(color.lightColor());
-        previewName.setForeground(color.textColor());
+        PlayerColor color = SwingColors.toPlayerColor(colorChooser.getColor());
+        previewCard.setBackground(SwingColors.light(color));
+        previewName.setForeground(SwingColors.text(color));
     }
 
     @Override
@@ -105,7 +106,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
             GameMessage.showMessage(EMPTY_NAME);
         } else {
             settings.setPlayerName(nameTextField.getText(), playerNumber);
-            settings.setPlayerColor(colorChooser.getColor(), playerNumber);
+            settings.setPlayerColor(SwingColors.toPlayerColor(colorChooser.getColor()), playerNumber);
             setVisible(false);
         }
     }

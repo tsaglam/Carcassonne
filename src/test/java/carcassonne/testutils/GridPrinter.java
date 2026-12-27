@@ -18,6 +18,7 @@ import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
+import carcassonne.settings.PlayerColor;
 
 /**
  * Utility class for printing ASCII representation of the Carcassonne game grid.
@@ -113,7 +114,8 @@ public final class GridPrinter {
         TerrainType terrain = spot.getTile().getTerrain(direction);
 
         if (spot.getTile().hasMeeple() && spot.getTile().getMeeple().getPosition() == direction) {
-            Color playerColor = spot.getTile().getMeeple().getOwner().getColor().lightColor();
+            PlayerColor owner = spot.getTile().getMeeple().getOwner().getColor();
+            Color playerColor = new Color(owner.red(), owner.green(), owner.blue());
             String ansiMeeple = ansiColor(playerColor);
             return ansiMeeple + getMeepleSymbol(terrain) + ANSI_RESET;
         }

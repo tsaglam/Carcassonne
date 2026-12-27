@@ -1,42 +1,37 @@
 package carcassonne.util;
 
-import carcassonne.view.util.GameMessage;
+import java.util.function.Consumer;
 
 /**
  * Runnable that does not swallow any {@link Throwable} when executed in an executor service. Errors and exceptions are
- * reported as a game message.
- * @see GameMessage
+ * printed and passed to an error handler, e.g. to show them to the user.
  * @author Timur Saglam
  */
 public class ErrorReportingRunnable implements Runnable {
 
     private final Runnable wrappedTask;
     private final String messagePrefix;
+    private final Consumer<String> errorHandler;
 
     /**
      * Creates an error-reporting task by wrapping any runnable.
      * @param wrappedTask is the wrapped runnable.
-     * @param messagePrefix is a message prefix for the game message.
+     * @param messagePrefix is a prefix for the error message.
+     * @param errorHandler receives the error message.
      */
-    public ErrorReportingRunnable(Runnable wrappedTask, String messagePrefix) {
+    public ErrorReportingRunnable(Runnable wrappedTask, String messagePrefix, Consumer<String> errorHandler) {
         this.wrappedTask = wrappedTask;
         this.messagePrefix = messagePrefix;
+        this.errorHandler = errorHandler;
     }
 
     @Override
     public void run() {
         try {
             wrappedTask.run();
-        } catch (Error | RuntimeException exception) {
-            exception.printStackTrace();
-            reportError(exception);
-        } catch (Exception exception) {
-            reportError(exception);
+        } catch (Exception | Error throwable) {
+            throwable.printStackTrace();
+            errorHandler.accept(messagePrefix + throwable.getMessage());
         }
-    }
-
-    private void reportError(Throwable throwable) {
-        throwable.printStackTrace();
-        GameMessage.showError(messagePrefix + throwable.getMessage());
     }
 }

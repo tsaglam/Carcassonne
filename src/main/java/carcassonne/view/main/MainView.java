@@ -42,6 +42,7 @@ public class MainView extends JFrame implements NotifiableView {
 
     // FIELDS:
     private final ControllerFacade controller;
+    private GlobalKeyBindingManager keyBindings;
     private Player currentPlayer;
     private int gridHeight;
     private int gridWidth;
@@ -68,6 +69,7 @@ public class MainView extends JFrame implements NotifiableView {
      * @param keyBindings are the global key bindings.
      */
     public void addKeyBindings(GlobalKeyBindingManager keyBindings) {
+        this.keyBindings = keyBindings;
         InputMap inputMap = scrollPane.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
         ActionMap actionMap = scrollPane.getActionMap();
         keyBindings.addKeyBindingsToMaps(inputMap, actionMap);
@@ -134,6 +136,14 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public ControllerFacade getController() {
         return controller;
+    }
+
+    /**
+     * Returns the global key bindings added to this UI, so that other windows can use them as well.
+     * @return the global key bindings.
+     */
+    public GlobalKeyBindingManager getKeyBindings() {
+        return keyBindings;
     }
 
     /**

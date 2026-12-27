@@ -15,9 +15,10 @@ import carcassonne.model.Player;
 import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
-import carcassonne.util.ConcurrentTileImageScaler;
-import carcassonne.util.ImageLoadingUtil;
-import carcassonne.util.MultiResolutionTileImage;
+import carcassonne.view.image.ConcurrentTileImageScaler;
+import carcassonne.view.image.ImageLoadingUtil;
+import carcassonne.view.image.MultiResolutionTileImage;
+import carcassonne.view.util.SwingColors;
 
 /**
  * This is the Carcassonne paint shop! It paints meeple images and tile highlights! It is implemented as a utility class
@@ -61,6 +62,27 @@ public final class PaintShop {
     }
 
     /**
+     * Returns the scaled image of a tile. The image depends on the rotation of the tile.
+     * @param tile is the tile to depict.
+     * @param edgeLength specifies the edge length of the image in pixels.
+     * @return the image depicting the tile.
+     */
+    public static ImageIcon getTileIcon(Tile tile, int edgeLength) {
+        return getTileIcon(tile, edgeLength, false);
+    }
+
+    /**
+     * Returns the scaled image of a tile with HiDPI support. The image depends on the rotation of the tile.
+     * @param tile is the tile to depict.
+     * @param edgeLength specifies the edge length of the image in pixels.
+     * @param fastScaling specifies whether a fast scaling algorithm should be used.
+     * @return the image depicting the tile.
+     */
+    public static ImageIcon getTileIcon(Tile tile, int edgeLength, boolean fastScaling) {
+        return new ImageIcon(ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, edgeLength, fastScaling));
+    }
+
+    /**
      * Clears the meeple image cache. Should be cleared when player colors change.
      */
     public static void clearCachedImages() {
@@ -74,7 +96,7 @@ public final class PaintShop {
      * @return the highlighted tile.
      */
     public static ImageIcon getColoredHighlight(Player player, int size) {
-        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, player.getColor()), size, false);
+        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, SwingColors.of(player.getColor())), size, false);
     }
 
     /**
@@ -86,7 +108,7 @@ public final class PaintShop {
     public static BufferedImage getColoredTile(Tile tile, Player player) {
         BufferedImage baseImage = ConcurrentTileImageScaler.getOriginalImage(tile);
         // copy again, as images with direct pixel access never stay on the graphics card!
-        return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, player.getColor()));
+        return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, SwingColors.of(player.getColor())));
     }
 
     /**
@@ -132,7 +154,7 @@ public final class PaintShop {
      * @return the colored meeple.
      */
     public static ImageIcon getColoredMeeple(TerrainType meepleType, Player player, int size) {
-        return getColoredMeeple(meepleType, player.getColor(), size);
+        return getColoredMeeple(meepleType, SwingColors.of(player.getColor()), size);
     }
 
     /**

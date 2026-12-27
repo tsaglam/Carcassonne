@@ -10,7 +10,6 @@ import static carcassonne.model.grid.GridDirection.SOUTH_EAST;
 import static carcassonne.model.grid.GridDirection.SOUTH_WEST;
 import static carcassonne.model.grid.GridDirection.WEST;
 
-import java.awt.Point;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -134,12 +133,13 @@ public class TileTerrain {
      */
     private void createMeepleSpot(GridDirection position) {
         List<GridDirection> connectedPositions = Stream.of(GridDirection.values()).filter(it -> isConnected(position, it)).toList();
-        Point sum = new Point();
+        int sumX = 0;
+        int sumY = 0;
         for (GridDirection connectedPosition : connectedPositions) {
-            sum.x += connectedPosition.getX(); // sum up coordinate weights to calculate the center
-            sum.y += connectedPosition.getY();
+            sumX += connectedPosition.getX(); // sum up coordinate weights to calculate the center
+            sumY += connectedPosition.getY();
         }
-        GridDirection center = GridDirection.values2D()[(int) Math.round(sum.x / 3.0) + 1][(int) Math.round(sum.y / 3.0) + 1];
+        GridDirection center = GridDirection.values2D()[(int) Math.round(sumX / 3.0) + 1][(int) Math.round(sumY / 3.0) + 1];
         if (isConnected(center, position)) {
             meepleSpots.add(center); // add the geometrical pattern center
         } else {
