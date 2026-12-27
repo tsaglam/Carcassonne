@@ -51,7 +51,7 @@ public class LayeredScrollPane extends JScrollPane {
      * @param zoom is the function to zoom by a number of pixels, which is negative for zooming out.
      */
     public void addZoomListener(IntConsumer zoom) {
-        layeredPane.addMouseWheelListener(new MouseWheelZoomListener(zoom, layeredPane.getParent()));
+        layeredPane.addMouseWheelListener(new MouseWheelZoomListener(zoom, this));
     }
 
     /**
