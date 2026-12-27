@@ -27,7 +27,7 @@ public final class FastImageScaler {
      * @return the scaled image.
      */
     public static Image scaleDown(Image image, int targetSize) {
-        float size = image.getWidth(null); // exact halves, as rounding too early changes the result!
+        float size = (float) image.getWidth(null); // exact halves, as rounding too early changes the result!
         while (size / 2 > targetSize) {
             size /= 2;
         }
