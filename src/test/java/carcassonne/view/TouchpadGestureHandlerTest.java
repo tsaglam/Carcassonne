@@ -65,10 +65,10 @@ class TouchpadGestureHandlerTest {
 
     @Test
     @DisplayName("A second twist after a short pause rotates the tile again")
-    void testQuickTwists() throws InterruptedException {
-        rotate(50, 1);
+    void testQuickTwists() throws InterruptedException, InvocationTargetException {
+        SwingUtilities.invokeAndWait(() -> rotate(50, 1));
         Thread.sleep(350); // shorter than the end of a gesture!
-        rotate(50, 1);
+        SwingUtilities.invokeAndWait(() -> rotate(50, 1)); // waits for the timer of the pause!
         verify(tileView, times(2)).rotateLeft();
     }
 
