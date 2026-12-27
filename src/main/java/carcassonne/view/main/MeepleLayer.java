@@ -43,9 +43,6 @@ public class MeepleLayer extends JPanel {
         setLayout(new GridBagLayout());
         synchronizeLayerSizes(gridWidth, gridHeight, zoomLevel);
         GridBagConstraints constraints = new GridBagConstraints();
-        constraints.weightx = 1; // evenly distributes meeple grid
-        constraints.weighty = 1;
-        constraints.fill = GridBagConstraints.BOTH;
         meeplePanels = new ArrayList<>();
         meeplePanelGrid = new MeepleDepictionPanel[gridWidth][gridHeight]; // build array of labels.
         placeholders = new ArrayList<>();
@@ -66,9 +63,6 @@ public class MeepleLayer extends JPanel {
         if (meeplePanelGrid[x][y] == null) {
             remove(placeholderGrid[x][y]);
             GridBagConstraints constraints = new GridBagConstraints();
-            constraints.weightx = 1; // evenly distributes meeple grid
-            constraints.weighty = 1;
-            constraints.fill = GridBagConstraints.BOTH;
             constraints.gridx = x;
             constraints.gridy = y;
             meeplePanelGrid[x][y] = new MeepleDepictionPanel(zoomLevel, controller);
@@ -86,6 +80,7 @@ public class MeepleLayer extends JPanel {
         this.zoomLevel = zoomLevel;
         placeholders.forEach(it -> it.changeShape(zoomLevel));
         meeplePanels.forEach(it -> it.setSize(zoomLevel));
+        invalidate(); // panels do not report their new size!
     }
 
     /**
@@ -144,7 +139,6 @@ public class MeepleLayer extends JPanel {
      */
     public void synchronizeLayerSizes(int gridWidth, int gridHeight, int zoomLevel) {
         Dimension layerSize = new Dimension(gridWidth * zoomLevel, gridHeight * zoomLevel);
-        setMaximumSize(layerSize);
         setPreferredSize(layerSize);
         setMinimumSize(layerSize);
     }

@@ -1,7 +1,10 @@
 package carcassonne.view.main;
 
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +28,7 @@ public class TileLayer extends JPanel {
     private final transient Map<Integer, TileDepiction> placementHighlights;
     private final transient List<TileDepiction> tileLabels;
     private final transient TileDepiction[][] tileDepictionGrid;
+    private boolean preview;
 
     /**
      * Creates the tile layer.
@@ -60,7 +64,16 @@ public class TileLayer extends JPanel {
      * @param preview determines if the tiles are rendered in preview mode (fast but ugly).
      */
     public void changeZoomLevel(int zoomLevel, boolean preview) {
+        this.preview = preview;
         tileLabels.forEach(it -> it.setTileSize(zoomLevel, preview));
+    }
+
+    @Override
+    protected void paintChildren(Graphics graphics) {
+        if (preview) { // previews can be larger than their label and get scaled while painting!
+            ((Graphics2D) graphics).setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        }
+        super.paintChildren(graphics);
     }
 
     /**
@@ -94,7 +107,7 @@ public class TileLayer extends JPanel {
 
     /**
      * Refreshes the highlight image.
-     * @param newHighlight is the new image.
+     * @param newHighlight is the new image, or null for no highlight.
      */
     public void refreshHighlight(ImageIcon newHighlight) {
         tileLabels.forEach(it -> it.setColoredHighlight(newHighlight));
@@ -105,7 +118,7 @@ public class TileLayer extends JPanel {
      * is indirectly enabled again when calling {@link #refreshHighlight(ImageIcon)}.
      */
     public void disableColoredHighlight() {
-        tileLabels.forEach(it -> it.setColoredHighlightEnabled(false));
+        refreshHighlight(null);
     }
 
     /**
@@ -113,14 +126,6 @@ public class TileLayer extends JPanel {
      */
     public void refreshPlacementHighlights() {
         placementHighlights.values().forEach(TileDepiction::refresh);
-    }
-
-    /**
-     * Resets all placement highlights.
-     */
-    public void resetPlacementHighlights() {
-        placementHighlights.values().forEach(TileDepiction::resetPlacementHighlight);
-        placementHighlights.clear();
     }
 
     /**
@@ -139,5 +144,6 @@ public class TileLayer extends JPanel {
      */
     public void resetLayer() {
         tileLabels.forEach(TileDepiction::reset);
+        placementHighlights.clear();
     }
 }

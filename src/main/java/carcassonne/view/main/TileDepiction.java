@@ -2,6 +2,7 @@ package carcassonne.view.main;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -24,9 +25,9 @@ public class TileDepiction {
     private final Tile highlightTile;
     private final JLabel label;
     private ImageIcon coloredHighlight;
+    private BufferedImage coloredTile;
     private int tileSize;
     private Player recentlyPlaced;
-    private boolean coloredHighlightEnabled;
 
     /**
      * Simple constructor calling the <codeJLabel>JLabel(ImageIcon image)</code> constructor.
@@ -38,7 +39,6 @@ public class TileDepiction {
      * @param y sets the y coordinate.
      */
     public TileDepiction(int tileSize, Tile defaultTile, Tile highlightTile, ControllerFacade controller, int x, int y) {
-        coloredHighlightEnabled = true;
         this.defaultTile = defaultTile;
         this.highlightTile = highlightTile;
         this.tileSize = tileSize;
@@ -60,7 +60,7 @@ public class TileDepiction {
 
             @Override
             public void mouseEntered(MouseEvent event) {
-                if (highlightTile.equals(tile) && coloredHighlightEnabled) {
+                if (highlightTile.equals(tile) && coloredHighlight != null) {
                     label.setIcon(coloredHighlight);
                 }
             }
@@ -80,11 +80,8 @@ public class TileDepiction {
      */
     public final void setTile(Tile tile) {
         this.tile = tile;
-        if (recentlyPlaced == null) {
-            label.setIcon(tile.getScaledIcon(tileSize));
-        } else {
-            label.setIcon(PaintShop.getColoredTile(tile, recentlyPlaced, tileSize, false));
-        }
+        coloredTile = recentlyPlaced == null ? null : PaintShop.getColoredTile(tile, recentlyPlaced);
+        setTileSize(tileSize, false);
     }
 
     /**
@@ -92,30 +89,21 @@ public class TileDepiction {
      * @param tileSize is the new tile size in pixels.
      * @param preview determines if the size adjustment is part of the preview or final.
      */
-    public void setTileSize(int tileSize, boolean preview) {
+    public final void setTileSize(int tileSize, boolean preview) {
         this.tileSize = tileSize;
         if (recentlyPlaced == null) {
             label.setIcon(tile.getScaledIcon(tileSize, preview));
         } else {
-            label.setIcon(PaintShop.getColoredTile(tile, recentlyPlaced, tileSize, preview));
+            label.setIcon(PaintShop.getScaledIcon(coloredTile, tileSize, preview));
         }
     }
 
     /**
      * Sets a colored mouseover highlight.
-     * @param coloredHighlight is the {@link ImageIcon} depicting the highlight.
+     * @param coloredHighlight is the {@link ImageIcon} depicting the highlight, or null for no highlight.
      */
     public void setColoredHighlight(ImageIcon coloredHighlight) {
         this.coloredHighlight = coloredHighlight;
-        this.coloredHighlightEnabled = true;
-    }
-
-    /**
-     * Enables or disables colored tile mouseover highlights.
-     * @param coloredHighlightEnabled {@code true} to enable, {@code false} to disable.
-     */
-    public void setColoredHighlightEnabled(boolean coloredHighlightEnabled) {
-        this.coloredHighlightEnabled = coloredHighlightEnabled;
     }
 
     /**
