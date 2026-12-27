@@ -9,6 +9,7 @@ import carcassonne.model.ai.RuleBasedAI;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.GlobalKeyBindingManager;
+import carcassonne.view.TouchpadGestureHandler;
 import carcassonne.view.ViewFacade;
 import carcassonne.view.main.MainView;
 import carcassonne.view.secondary.MeepleView;
@@ -131,6 +132,10 @@ public class MainController implements ControllerFacade {
                 mainView.addKeyBindings(keyBindings);
                 tileView.addKeyBindings(keyBindings);
                 meepleView.addKeyBindings(keyBindings);
+                TouchpadGestureHandler gestures = new TouchpadGestureHandler(mainView, tileView);
+                gestures.listenTo(mainView.getRootPane());
+                gestures.listenTo(tileView.getRootPane());
+                gestures.listenTo(meepleView.getRootPane());
                 settings.registerNotifiable(mainView.getScoreboard());
                 settings.registerNotifiable(mainView);
                 settings.registerNotifiable(meepleView);

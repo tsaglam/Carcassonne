@@ -73,6 +73,7 @@ jobs:
           icon: Carcassonne.icns
           options: >-
             --java-options -Dsun.java2d.metal=false --java-options -Dsun.java2d.accthreshold=0
+            --java-options --add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED
             --mac-package-identifier io.github.tsaglam.carcassonne --mac-app-category board-games
         # the upgrade ID must never change, Windows replaces an installed version only when it matches
         - os: windows-latest
