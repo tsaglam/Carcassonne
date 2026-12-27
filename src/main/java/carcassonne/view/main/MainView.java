@@ -156,26 +156,16 @@ public class MainView extends JFrame implements NotifiableView {
      * Zooms in if the maximum zoom level has not been reached.
      * @param mode determines the zoom mode, which affects image quality and performance.
      */
-    public synchronized void zoomIn(ZoomMode mode) {
-        if (zoomLevel < ZoomConfig.MAX_LEVEL.pixels()) {
-            int step = mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
-            zoomLevel = Math.min(zoomLevel + step, ZoomConfig.MAX_LEVEL.pixels());
-            updateToChangedZoomLevel(mode);
-            menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
-        }
+    public void zoomIn(ZoomMode mode) {
+        zoomBy(ZoomConfig.STEP.pixels(), mode);
     }
 
     /**
      * Zooms out if the minimum zoom level has not been reached.
      * @param mode determines the zoom mode, which affects image quality and performance.
      */
-    public synchronized void zoomOut(ZoomMode mode) {
-        if (zoomLevel > ZoomConfig.MIN_LEVEL.pixels()) {
-            int step = mode == FAST ? ZoomConfig.STEP_SMALL.pixels() : ZoomConfig.STEP.pixels();
-            zoomLevel = Math.max(zoomLevel - step, ZoomConfig.MIN_LEVEL.pixels());
-            updateToChangedZoomLevel(mode);
-            menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
-        }
+    public void zoomOut(ZoomMode mode) {
+        zoomBy(-ZoomConfig.STEP.pixels(), mode);
     }
 
     /**
@@ -316,7 +306,7 @@ public class MainView extends JFrame implements NotifiableView {
         setLayout(new BorderLayout());
         scrollPane = LookAndFeelUtil.createModifiedScrollPane();
         scrollPane.addLayers(meepleLayer, tileLayer);
-        scrollPane.addZoomListener(() -> zoomIn(FAST), () -> zoomOut(FAST));
+        scrollPane.addZoomListener(it -> zoomBy(it, FAST));
         add(scrollPane, BorderLayout.CENTER);
         setMinimumSize(MINIMAL_WINDOW_SIZE);
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -326,6 +316,14 @@ public class MainView extends JFrame implements NotifiableView {
         setPreferredSize(new Dimension(width, height));
         addWindowListener(new WindowMaximizationAdapter(this)); // fix for Windows
         pack();
+    }
+
+    private synchronized void zoomBy(int pixels, ZoomMode mode) {
+        int newLevel = Math.clamp(zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
+        if (newLevel != zoomLevel) {
+            setZoom(newLevel, mode);
+            menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
+        }
     }
 
     private void checkCoordinates(int x, int y) {

@@ -36,7 +36,6 @@ public class ZoomSlider extends JSlider {
         setOrientation(SwingConstants.VERTICAL);
         setMinorTickSpacing(MINOR_TICK);
         setMajorTickSpacing(MAJOR_TICK);
-        setSnapToTicks(true);
         zoomListener = new ZoomSliderListener(mainView, this);
         addMouseListener(zoomListener);
         addChangeListener(zoomListener);

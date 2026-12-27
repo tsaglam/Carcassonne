@@ -8,7 +8,7 @@ public enum ZoomConfig {
     MIN_LEVEL(16),
     DEFAULT_LEVEL(128),
     STEP(32),
-    STEP_SMALL(8);
+    STEP_SMALL(1);
 
     private final int pixels;
 

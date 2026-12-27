@@ -3,42 +3,38 @@ package carcassonne.view.main;
 import java.awt.Component;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
+import java.util.function.IntConsumer;
 
 /**
- * Extended {@link MouseWheelListener} that calls one of two zoom functions on a mouse wheel event with CTRL or META
- * pressed. All other events are delegated to a dedicated parent component.
+ * Extended {@link MouseWheelListener} that calls a zoom function on a mouse wheel event with CTRL or META pressed. All
+ * other events are delegated to a dedicated parent component.
  * @author Timur Saglam
  */
 public class MouseWheelZoomListener implements MouseWheelListener {
-    private static final int ZOOM_IN_THRESHOLD = -2;
-    private static final int ZOOM_OUT_THRESHOLD = 2;
-    private final Runnable zoomIn;
-    private final Runnable zoomOut;
+    private static final int PIXELS_PER_SCROLL_UNIT = 3;
+    private final IntConsumer zoom;
     private final Component parent;
     private double scrollProgress;
 
     /**
      * Creates the listener.
-     * @param zoomIn is the zoom-in function to call on a fitting mouse wheel event.
-     * @param zoomOut is the zoom-out function to call on a fitting mouse wheel event.
+     * @param zoom is the function to zoom by a number of pixels, which is negative for zooming out.
      * @param parent is the dedicated parent component where non-zoom events are delegated to.
      */
-    public MouseWheelZoomListener(Runnable zoomIn, Runnable zoomOut, Component parent) {
-        this.zoomIn = zoomIn;
-        this.zoomOut = zoomOut;
+    public MouseWheelZoomListener(IntConsumer zoom, Component parent) {
+        this.zoom = zoom;
         this.parent = parent;
     }
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent event) { // TODO (HIGH) [PERFORMANCE] block here if busy
         if (event.isControlDown() || event.isMetaDown()) {
-            scrollProgress += event.getPreciseWheelRotation() * event.getScrollAmount(); // works for touchpads and mouse wheels
-            if (scrollProgress >= ZOOM_OUT_THRESHOLD) {
-                zoomOut.run();
-                scrollProgress = 0;
-            } else if (scrollProgress <= ZOOM_IN_THRESHOLD) {
-                zoomIn.run();
-                scrollProgress = 0;
+            // works for touchpads and mouse wheels, scrolling up zooms in!
+            scrollProgress -= event.getPreciseWheelRotation() * event.getScrollAmount() * PIXELS_PER_SCROLL_UNIT;
+            int pixels = (int) scrollProgress;
+            if (pixels != 0) {
+                zoom.accept(pixels);
+                scrollProgress -= pixels;
             }
         } else {
             parent.dispatchEvent(event); // delegate event to parent to prevent normal scroll actions.
