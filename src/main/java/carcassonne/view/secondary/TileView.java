@@ -8,7 +8,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.border.Border;
 
 import carcassonne.control.ControllerFacade;
@@ -29,12 +28,14 @@ public class TileView extends SecondaryView {
     private static final int BOTTOM_SPACE = 5;
     private static final int VERTICAL_SPACE = 10;
     private static final double SELECTION_FACTOR = 0.9;
+    private static final double QUARTER_TURN_IN_DEGREES = 90;
+    private static final double TILT_FACTOR = 0.4;
     private static final int SELECTION_BORDER_WIDTH = 3;
     private static final String NO_TILE_TO_SELECT = "has no Tile to select!";
     private static final String TOOL_TIP = "Tile of type ";
     private final int selectionSize;
     private final int defaultSize;
-    private List<JLabel> tileLabels;
+    private List<TiltingLabel> tileLabels;
     private List<Tile> tiles;
     private int selectionIndex;
 
@@ -69,6 +70,7 @@ public class TileView extends SecondaryView {
         if (isVisible() && selectionIndex < tiles.size()) {
             tiles.get(selectionIndex).rotateLeft();
             updateTileLabel(selectionIndex);
+            tileLabels.get(selectionIndex).glideFrom(-QUARTER_TURN_IN_DEGREES);
         }
     }
 
@@ -79,7 +81,16 @@ public class TileView extends SecondaryView {
         if (isVisible() && selectionIndex < tiles.size()) {
             tiles.get(selectionIndex).rotateRight();
             updateTileLabel(selectionIndex);
+            tileLabels.get(selectionIndex).glideFrom(QUARTER_TURN_IN_DEGREES);
         }
+    }
+
+    /**
+     * Tilts the selected tile a little to show that the fingers rotate, but not far enough yet to rotate the tile.
+     * @param degrees is the angle of the fingers, which is positive for tilting to the left.
+     */
+    public void tilt(double degrees) {
+        tileLabels.get(selectionIndex).tilt(degrees * TILT_FACTOR);
     }
 
     /**
@@ -166,7 +177,7 @@ public class TileView extends SecondaryView {
         tileLabels = new ArrayList<>();
         tiles = new ArrayList<>();
         for (int i = 0; i < GameSettings.MAXIMAL_TILES_ON_HAND; i++) {
-            JLabel label = new JLabel(defaultImage);
+            TiltingLabel label = new TiltingLabel(defaultImage);
             tileLabels.add(label);
             constraints.gridy++;
             final int index = i;

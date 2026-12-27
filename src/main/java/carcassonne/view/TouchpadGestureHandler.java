@@ -132,6 +132,7 @@ public class TouchpadGestureHandler {
                 tileView.rotateRight();
             }
         }
+        tileView.tilt(rotationProgress);
     }
 
     /**
