@@ -322,7 +322,7 @@ public class MainView extends JFrame implements NotifiableView {
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
             setZoom(newLevel, mode);
-            menu.getZoomSlider().setValueSneakily(zoomLevel); // ensures the slider is updated when using key bindings.
+            menu.getZoomSlider().setValue(zoomLevel); // ensures the slider is updated when using key bindings.
         }
     }
 

@@ -1,7 +1,7 @@
 package carcassonne.view.menubar;
 
-import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -20,16 +20,16 @@ class ZoomSliderTest {
     private static final int DRAGGED_LEVEL = INITIAL_LEVEL + ZoomConfig.STEP_SMALL.pixels();
 
     @Test
-    @DisplayName("Moving the slider back after zooming with the mouse wheel updates the zoom")
-    void testMovingBackAfterMouseWheel() {
+    @DisplayName("Only moving the slider away from the current zoom level updates the zoom")
+    void testMovingSlider() {
         MainView mainView = mock(MainView.class);
         when(mainView.getZoom()).thenReturn(INITIAL_LEVEL);
         ZoomSlider slider = new ZoomSlider(mainView);
-        slider.setValue(DRAGGED_LEVEL);
-        slider.setValueSneakily(INITIAL_LEVEL); // the main view does this for the mouse wheel!
-        clearInvocations(mainView);
 
         slider.setValue(DRAGGED_LEVEL);
         verify(mainView).setZoom(DRAGGED_LEVEL, ZoomMode.FAST);
+
+        slider.setValue(INITIAL_LEVEL); // the main view does this after zooming with keys or the mouse wheel!
+        verify(mainView, never()).setZoom(INITIAL_LEVEL, ZoomMode.FAST);
     }
 }
