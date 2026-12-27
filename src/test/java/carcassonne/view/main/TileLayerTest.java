@@ -47,9 +47,9 @@ class TileLayerTest {
         // The first player places a tile on the same spot in the next game:
         tileLayer.placeTile(new Tile(TileType.Monastery), 0, 0);
         tileLayer.highlightTile(0, 0, firstPlayer);
-        Icon highlightedTile = getIcon(tileLayer);
+        Icon highlightedIcon = getIcon(tileLayer);
         tileLayer.resetPlacementHighlightFor(secondPlayer);
-        assertSame(highlightedTile, getIcon(tileLayer), "Highlight of the first player should stay!");
+        assertSame(highlightedIcon, getIcon(tileLayer), "Highlight of the first player should stay!");
     }
 
     private static Icon getIcon(TileLayer tileLayer) {

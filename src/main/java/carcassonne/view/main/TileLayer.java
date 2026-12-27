@@ -107,7 +107,7 @@ public class TileLayer extends JPanel {
 
     /**
      * Refreshes the highlight image.
-     * @param newHighlight is the new image.
+     * @param newHighlight is the new image, or null for no highlight.
      */
     public void refreshHighlight(ImageIcon newHighlight) {
         tileLabels.forEach(it -> it.setColoredHighlight(newHighlight));

@@ -168,7 +168,7 @@ public class MainView extends JFrame implements NotifiableView {
 
     /**
      * Updates the zoom level.
-     * @param level is the zoom level.
+     * @param level is the zoom level, which has to be between the minimum and maximum level.
      * @param mode determines the zoom mode, which affects image quality and performance.
      */
     public void setZoom(int level, ZoomMode mode) {
@@ -313,10 +313,11 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     private void zoomBy(int pixels, ZoomMode mode) {
+        // long avoids an integer overflow for huge scroll amounts!
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
             setZoom(newLevel, mode);
-            menu.getZoomSlider().setValue(zoomLevel); // ensures the slider is updated when using key bindings.
+            menu.getZoomSlider().setValue(zoomLevel); // also moves the slider for keys, menu, and mouse wheel!
         }
     }
 

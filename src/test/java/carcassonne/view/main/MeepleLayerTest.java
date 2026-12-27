@@ -38,7 +38,7 @@ class MeepleLayerTest {
     @Test
     @DisplayName("Meeples are exactly on their tiles at every zoom level")
     void testMeeplesAreOnTiles() throws InterruptedException, InvocationTargetException {
-        SwingUtilities.invokeAndWait(this::zoomThroughAllLevels); // Swing updates the layout only on this thread directly
+        SwingUtilities.invokeAndWait(this::zoomThroughAllLevels); // only this thread updates the layout immediately!
     }
 
     private void zoomThroughAllLevels() {
@@ -50,7 +50,7 @@ class MeepleLayerTest {
         LayeredScrollPane scrollPane = new LayeredScrollPane();
         scrollPane.addLayers(meepleLayer, tileLayer);
         scrollPane.setSize(VIEW_WIDTH, VIEW_HEIGHT);
-        scrollPane.addNotify(); // allows layouting without a window
+        scrollPane.addNotify(); // allows a layout without a window!
         Player player = new Player(0, new GameSettings());
         for (int x = 0; x < GRID_SIZE; x++) {
             for (int y = 0; y < GRID_SIZE; y++) {
