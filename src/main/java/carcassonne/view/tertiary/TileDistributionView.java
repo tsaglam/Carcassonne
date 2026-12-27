@@ -24,7 +24,6 @@ import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.util.MouseClickListener;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * User interface that shows all tiles and how often they are used in a standard game.
@@ -204,10 +203,11 @@ public class TileDistributionView extends JDialog {
 
     private JButton createShuffleButton() {
         JButton button = new JButton(SHUFFLE);
-        button.addMouseListener((MouseClickListener) _ -> ThreadingUtil.runAndCallback(() -> {
+        button.addMouseListener((MouseClickListener) _ -> {
             applyUserChangesToDistribution();
             distribution.shuffle();
-        }, this::updateFromDistribution));
+            updateFromDistribution();
+        });
         return button;
     }
 
@@ -215,10 +215,8 @@ public class TileDistributionView extends JDialog {
         JButton button = new JButton(ACCEPT);
         button.addMouseListener((MouseClickListener) _ -> {
             dispose();
-            ThreadingUtil.runInBackground(() -> {
-                settings.setStackSizeMultiplier(stackSizeMultiplier);
-                applyUserChangesToDistribution();
-            });
+            settings.setStackSizeMultiplier(stackSizeMultiplier);
+            applyUserChangesToDistribution();
         });
         return button;
     }
