@@ -4,6 +4,7 @@ import javax.swing.JButton;
 
 import carcassonne.control.ControllerFacade;
 import carcassonne.model.grid.GridDirection;
+import carcassonne.view.util.MouseClickListener;
 
 /**
  * This is a simple class derived form JButton, which stores (additionally to the JButton functions) the coordinates of
@@ -25,7 +26,11 @@ public class PlacementButton extends JButton {
      * @param direction is the direction of the correlating meeple of the button on the tile.
      */
     public PlacementButton(ControllerFacade controller, GridDirection direction) {
-        addMouseListener(new PlacementButtonMouseAdapter(direction, controller, this));
+        addMouseListener((MouseClickListener) _ -> {
+            if (isHackyEnabled()) {
+                controller.requestMeeplePlacement(direction);
+            }
+        });
     }
 
     /**
@@ -33,7 +38,7 @@ public class PlacementButton extends JButton {
      * systems it checks a custom variable set by the custom setEnabled method.
      * @return true if the button is enabled.
      */
-    public boolean isHackyEnabled() {
+    private boolean isHackyEnabled() {
         String osName = System.getProperty(OS_NAME);
         if (osName.startsWith(MAC) || WINDOWS_10.equals(osName)) {
             return isEnabled(); // normal function on mac os x

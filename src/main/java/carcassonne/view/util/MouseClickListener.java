@@ -9,7 +9,8 @@ import javax.swing.SwingUtilities;
  * Utility interface that allows declaring functional mouse click listeners. By providing default methods for the other
  * method signatures defined by {@link MouseListener}, this becomes a functional interface. This interface can be used
  * like this: <code>addMouseListener((MouseClickListener)(e)->doSomething())</code>. A click is a left mouse button
- * release over the component, so pressing and dragging away before releasing cancels it.
+ * release over the component, so pressing and dragging away before releasing cancels it. It does not rely on the Swing
+ * click, because Swing drops the click when the mouse moves between press and release.
  * @author Timur Saglam
  */
 public interface MouseClickListener extends MouseListener {
