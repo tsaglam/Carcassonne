@@ -113,6 +113,11 @@ public class PresetDropdownHandler {
                     panel.setQuantity(distribution.getQuantity(panel.getTileType()));
                 }
                 highlightChangedTiles(quantitiesBeforeApplication);
+                // The arrow keys do not close the dropdown, so later previews have to restore this preset:
+                isSelectingPreset = false;
+                if (originalQuantitiesBeforePreview != null) {
+                    originalQuantitiesBeforePreview = captureCurrentQuantities();
+                }
             });
         }
     }
