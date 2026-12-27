@@ -1,7 +1,9 @@
 package carcassonne.view.main;
 
 import java.awt.Component;
+import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.Objects;
 import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
@@ -18,6 +20,10 @@ public class LayeredScrollPane extends JScrollPane {
     private static final long serialVersionUID = 7863596860273426396L;
     private static final int SCROLL_SPEED = 15;
     private final JLayeredPane layeredPane;
+    private Point anchor;
+    private Rectangle anchoredView;
+    private double anchorOffsetX;
+    private double anchorOffsetY;
 
     /**
      * Creates a layered scroll pane and centers it for a certain grid size.
@@ -67,9 +73,47 @@ public class LayeredScrollPane extends JScrollPane {
      * Centers the scroll pane view to show the center of the grid. Since this method revalidates the viewport it can be
      * expensive if the scroll pane contains complex content (e.g. a very large grid).
      */
-    public void validateAndCenter() { // TODO (HIGH) [ZOOMING] zoom based on view center and not grid center?
+    public void validateAndCenter() {
         validate(); // IMPORTANT: required to allow proper centering
         centerScrollBars(getHorizontalScrollBar().getMaximum(), getVerticalScrollBar().getMaximum());
+        anchoredView = null; // forgets the remembered spot!
+    }
+
+    /**
+     * Remembers which spot of the grid is at a certain position of the visible area. Has to be called before the layers
+     * change their size. While neither the position nor the view changes, the remembered spot is kept, as calculating it
+     * again would add a rounding error for every zoom step.
+     * @param position is the position in the visible area, or null for its center.
+     */
+    public void anchorView(Point position) {
+        Rectangle view = getViewport().getViewRect();
+        if (!Objects.equals(position, anchor) || !view.equals(anchoredView)) {
+            anchor = position;
+            // relative to the grid center, as grids smaller than the visible area are centered in the layered pane!
+            anchorOffsetX = view.x + getAnchorX() - layeredPane.getWidth() / 2.0;
+            anchorOffsetY = view.y + getAnchorY() - layeredPane.getHeight() / 2.0;
+        }
+    }
+
+    /**
+     * Scrolls the remembered spot of the grid back to its position in the visible area. Has to be called after the layers
+     * changed their size and were validated.
+     * @param factor is the factor by which the size of the layers changed.
+     */
+    public void restoreAnchoredView(double factor) {
+        anchorOffsetX *= factor;
+        anchorOffsetY *= factor;
+        getHorizontalScrollBar().setValue((int) Math.round(layeredPane.getWidth() / 2.0 + anchorOffsetX - getAnchorX()));
+        getVerticalScrollBar().setValue((int) Math.round(layeredPane.getHeight() / 2.0 + anchorOffsetY - getAnchorY()));
+        anchoredView = getViewport().getViewRect();
+    }
+
+    private double getAnchorX() {
+        return anchor == null ? getViewport().getWidth() / 2.0 : anchor.x;
+    }
+
+    private double getAnchorY() {
+        return anchor == null ? getViewport().getHeight() / 2.0 : anchor.y;
     }
 
     /**
