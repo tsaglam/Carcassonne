@@ -81,6 +81,7 @@ public class TileQuantityPanel extends RoundedPanel {
      * @param quantity is the new updated quantity.
      */
     public void setQuantity(int quantity) {
+        originalQuantity = -1; // the new quantity replaces any preview!
         textField.setText(Integer.toString(quantity));
     }
 

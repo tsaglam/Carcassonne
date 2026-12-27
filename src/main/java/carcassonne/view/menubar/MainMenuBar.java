@@ -100,8 +100,15 @@ public class MainMenuBar extends JMenuBar {
         JMenuItem itemAbout = new JMenuItem(ABOUT);
         itemAbortRound.setEnabled(false);
         itemAbout.addActionListener(_ -> GameMessage.showGameInfo());
-        itemNewRound.addActionListener(new NewRoundListener(controller, itemNewRound, itemAbortRound));
-        itemAbortRound.addActionListener(new AbortRoundListener(controller, itemNewRound, itemAbortRound));
+        itemNewRound.addActionListener(_ -> {
+            controller.requestNewRound();
+            itemNewRound.setEnabled(false);
+            itemAbortRound.setEnabled(true);
+        });
+        itemAbortRound.addActionListener(_ -> {
+            controller.requestAbortGame();
+            enableStart();
+        });
         JMenu menuGame = new JMenu(GAME);
         menuGame.add(itemNewRound);
         menuGame.add(itemAbortRound);
