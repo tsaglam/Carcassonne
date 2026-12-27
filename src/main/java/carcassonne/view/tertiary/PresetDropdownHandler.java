@@ -11,7 +11,6 @@ import javax.swing.plaf.basic.ComboPopup;
 import carcassonne.model.tile.TileDistribution;
 import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * Handles the preset dropdown logic including hover previews and application of presets.
@@ -108,12 +107,11 @@ public class PresetDropdownHandler {
                 quantitiesBeforeApplication = captureCurrentQuantities();
             }
 
-            ThreadingUtil.runAndCallback(() -> preset.applyTo(distribution), () -> {
-                for (TileQuantityPanel panel : quantityPanels) {
-                    panel.setQuantity(distribution.getQuantity(panel.getTileType()));
-                }
-                highlightChangedTiles(quantitiesBeforeApplication);
-            });
+            preset.applyTo(distribution);
+            for (TileQuantityPanel panel : quantityPanels) {
+                panel.setQuantity(distribution.getQuantity(panel.getTileType()));
+            }
+            highlightChangedTiles(quantitiesBeforeApplication);
         }
     }
 

@@ -30,7 +30,6 @@ import carcassonne.view.PaintShop;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
 import carcassonne.view.util.RoundedPanel;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * Custom UI for the cosmetic player settings. Allows changing the name and the color of a player.
@@ -93,8 +92,7 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
     @Override
     public void stateChanged(ChangeEvent event) {
         for (TerrainType terrain : TerrainType.basicTerrain()) {
-            ThreadingUtil.runAndCallback(() -> PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE),
-                    it -> labelMap.get(terrain).setIcon(it)); // Update the preview labels.
+            labelMap.get(terrain).setIcon(PaintShop.getColoredMeeple(terrain, colorChooser.getColor(), MEEPLE_PREVIEW_SIZE));
         }
         PlayerColor color = new PlayerColor(colorChooser.getColor());
         previewCard.setBackground(color.lightColor());
@@ -106,10 +104,9 @@ public class PlayerEstheticsView extends JDialog implements ChangeListener, Acti
         if (nameTextField.getText().isEmpty()) {
             GameMessage.showMessage(EMPTY_NAME);
         } else {
-            ThreadingUtil.runAndCallback(() -> {
-                settings.setPlayerName(nameTextField.getText(), playerNumber);
-                settings.setPlayerColor(colorChooser.getColor(), playerNumber);
-            }, () -> setVisible(false));
+            settings.setPlayerName(nameTextField.getText(), playerNumber);
+            settings.setPlayerColor(colorChooser.getColor(), playerNumber);
+            setVisible(false);
         }
     }
 
