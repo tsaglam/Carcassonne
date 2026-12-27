@@ -2,6 +2,7 @@ package carcassonne.view.main;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -24,6 +25,7 @@ public class TileDepiction {
     private final Tile highlightTile;
     private final JLabel label;
     private ImageIcon coloredHighlight;
+    private BufferedImage coloredTile;
     private int tileSize;
     private Player recentlyPlaced;
     private boolean coloredHighlightEnabled;
@@ -80,11 +82,8 @@ public class TileDepiction {
      */
     public final void setTile(Tile tile) {
         this.tile = tile;
-        if (recentlyPlaced == null) {
-            label.setIcon(tile.getScaledIcon(tileSize));
-        } else {
-            label.setIcon(PaintShop.getColoredTile(tile, recentlyPlaced, tileSize, false));
-        }
+        coloredTile = recentlyPlaced == null ? null : PaintShop.getColoredTile(tile, recentlyPlaced);
+        setTileSize(tileSize, false);
     }
 
     /**
@@ -92,12 +91,12 @@ public class TileDepiction {
      * @param tileSize is the new tile size in pixels.
      * @param preview determines if the size adjustment is part of the preview or final.
      */
-    public void setTileSize(int tileSize, boolean preview) {
+    public final void setTileSize(int tileSize, boolean preview) {
         this.tileSize = tileSize;
         if (recentlyPlaced == null) {
             label.setIcon(tile.getScaledIcon(tileSize, preview));
         } else {
-            label.setIcon(PaintShop.getColoredTile(tile, recentlyPlaced, tileSize, preview));
+            label.setIcon(PaintShop.getScaledIcon(coloredTile, tileSize, preview));
         }
     }
 

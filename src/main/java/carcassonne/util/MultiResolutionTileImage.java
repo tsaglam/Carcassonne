@@ -11,7 +11,7 @@ import java.util.function.IntFunction;
 import javax.swing.ImageIcon;
 
 /**
- * Multi-resolution image of a tile that is only scaled when it is painted, depending on the size the screen requires.
+ * Multi-resolution image of a tile that is only scaled when it is painted, for the size the screen requires.
  * @author Timur Saglam
  */
 public final class MultiResolutionTileImage extends AbstractMultiResolutionImage {

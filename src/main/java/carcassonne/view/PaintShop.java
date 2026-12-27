@@ -75,21 +75,35 @@ public final class PaintShop {
      * @return the highlighted tile.
      */
     public static ImageIcon getColoredHighlight(Player player, int size, boolean fastScaling) {
-        return createPlayerColoredIcon(highlightBaseImage, player, size, fastScaling);
+        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, player.getColor()), size, fastScaling);
     }
 
     /**
-     * Returns a colored tile image icon.
+     * Returns a colored tile image in its original resolution. Coloring is slow, so the image should be kept while zooming.
      * @param tile is the tile to be colored.
      * @param player is the player whose color is used.
-     * @param size is the desired tile size.
-     * @param fastScaling determines the rendering quality.
-     * @return the colored tile image wrapped in an image icon.
+     * @return the colored tile image.
      */
-    public static ImageIcon getColoredTile(Tile tile, Player player, int size, boolean fastScaling) {
-        Image baseImage = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, fastScaling);
-        BufferedImage bufferedBaseImage = bufferedImageOf(baseImage);
-        return createPlayerColoredIcon(bufferedBaseImage, player, size, fastScaling);
+    public static BufferedImage getColoredTile(Tile tile, Player player) {
+        Image baseImage = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, false);
+        // copy again, as images with direct pixel access never stay on the graphics card!
+        return ImageLoadingUtil.makeCompatible(colorMaskBased(bufferedImageOf(baseImage), highlightImage, player.getColor()));
+    }
+
+    /**
+     * Returns an image icon that scales a colored image when it is painted. With fast scaling, the graphics card scales it.
+     * @param coloredImage is the colored image in its original resolution.
+     * @param size is the edge length in pixels of the icon.
+     * @param fastScaling determines the rendering quality.
+     * @return the image icon.
+     */
+    public static ImageIcon getScaledIcon(BufferedImage coloredImage, int size, boolean fastScaling) {
+        if (fastScaling) {
+            return new ImageIcon(new MultiResolutionTileImage(size, _ -> coloredImage));
+        }
+        Map<Integer, Image> scaledImages = new ConcurrentHashMap<>(); // avoids scaling again for every painting!
+        return new ImageIcon(new MultiResolutionTileImage(size, variantSize -> scaledImages.computeIfAbsent(variantSize,
+                it -> ImageLoadingUtil.makeCompatible(FastImageScaler.scale(coloredImage, it, false), coloredImage.getTransparency()))));
     }
 
     /**
@@ -219,13 +233,6 @@ public final class PaintShop {
         return map;
     }
 
-    private static ImageIcon createPlayerColoredIcon(BufferedImage baseImage, Player player, int size, boolean fastScaling) {
-        BufferedImage coloredImage = colorMaskBased(baseImage, highlightImage, player.getColor());
-        Map<Integer, Image> scaledImages = new ConcurrentHashMap<>(); // avoids scaling again for every painting!
-        return new ImageIcon(new MultiResolutionTileImage(size, variantSize -> scaledImages.computeIfAbsent(variantSize,
-                it -> scaleDown(coloredImage, it, fastScaling, coloredImage.getTransparency()))));
-    }
-
     private static BufferedImage colorMaskBased(BufferedImage imageToColor, BufferedImage maskImage, Color targetColor) {
         BufferedImage image = deepCopy(imageToColor);
         int[] imagePixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
@@ -256,20 +263,12 @@ public final class PaintShop {
         }
     }
 
-    // copies an image to avoid side effects.
+    // copies an image by drawing it, as direct pixel access would keep the original off the graphics card.
     private static BufferedImage deepCopy(BufferedImage image) {
-        int width = image.getWidth();
-        int height = image.getHeight();
-        BufferedImage copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        if (image.getType() == BufferedImage.TYPE_INT_ARGB) {
-            int[] src = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
-            int[] dst = ((DataBufferInt) copy.getRaster().getDataBuffer()).getData();
-            System.arraycopy(src, 0, dst, 0, src.length);
-        } else {
-            Graphics2D graphics = copy.createGraphics();
-            graphics.drawImage(image, 0, 0, null);
-            graphics.dispose();
-        }
+        BufferedImage copy = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = copy.createGraphics();
+        graphics.drawImage(image, 0, 0, null);
+        graphics.dispose();
         return copy;
     }
 
@@ -278,11 +277,7 @@ public final class PaintShop {
         if (image.getType() == BufferedImage.TYPE_INT_ARGB) {
             return image;
         }
-        BufferedImage converted = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = converted.createGraphics();
-        graphics.drawImage(image, 0, 0, null);
-        graphics.dispose();
-        return converted;
+        return deepCopy(image);
     }
 
     // Colors a meeple with RGB color.
@@ -302,13 +297,5 @@ public final class PaintShop {
             }
         }
         return image.getScaledInstance(size, size, Image.SCALE_SMOOTH);
-    }
-
-    private static Image scaleDown(Image image, int size, boolean fastScaling, int transparency) {
-        return ImageLoadingUtil.makeCompatible(scaleDown(image, size, fastScaling), transparency);
-    }
-
-    private static Image scaleDown(Image image, int size, boolean fastScaling) {
-        return FastImageScaler.scale(image, size, fastScaling);
     }
 }
