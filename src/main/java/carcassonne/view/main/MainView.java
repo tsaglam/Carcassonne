@@ -82,6 +82,7 @@ public class MainView extends JFrame implements NotifiableView {
         tileLayer.resetLayer();
         currentPlayer = null; // centers the view when the next round starts!
         validate(); // might not be required all the time but is fast so it does not matter
+        scrollPane.repaintLayers(); // IMPORTANT: Prevents removed tiles from staying visible on macOS.
     }
 
     /**
