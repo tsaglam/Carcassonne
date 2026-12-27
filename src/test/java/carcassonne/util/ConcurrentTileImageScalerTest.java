@@ -76,7 +76,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledImage_BasicFunctionality(boolean fastScaling) {
+    void testGetScaledImageBasicFunctionality(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
         Image image = ConcurrentTileImageScaler.getScaledImage(tile, TARGET_SIZE, fastScaling);
         checkImageProperties(image);
@@ -84,7 +84,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledMultiResolutionImage_BasicFunctionality(boolean fastScaling) {
+    void testGetScaledMultiResolutionImageBasicFunctionality(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling);
         checkImageProperties(image);
@@ -94,14 +94,14 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "required size = {0}, preview size = {1}")
     @CsvSource({"251, 500", "250, 250", "62, 62", "16, 31"})
-    void testGetScaledMultiResolutionImage_PreviewSizes(int requiredSize, int previewSize) {
+    void testGetScaledMultiResolutionImagePreviewSizes(int requiredSize, int previewSize) {
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(validTiles.getFirst(), requiredSize, true);
         Image variant = ((MultiResolutionImage) image).getResolutionVariant(requiredSize, requiredSize);
         assertEquals(previewSize, variant.getWidth(null), "Preview should have the smallest halved size that is large enough!");
     }
 
     @Test
-    void testGetScaledMultiResolutionImage_NeverExceedsOriginalResolution() {
+    void testGetScaledMultiResolutionImageNeverExceedsOriginalResolution() {
         Image image = ConcurrentTileImageScaler.getScaledMultiResolutionImage(validTiles.getFirst(), MAX_SIZE, false);
         Image variant = ((MultiResolutionImage) image).getResolutionVariant(2 * MAX_SIZE, 2 * MAX_SIZE);
         assertEquals(GameSettings.TILE_RESOLUTION, variant.getWidth(null), "Image should not be larger than the original!");
@@ -109,7 +109,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledMultiResolutionImage_ScalesOnlyWhenPainted(boolean fastScaling) {
+    void testGetScaledMultiResolutionImageScalesOnlyWhenPainted(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
         ImageIcon icon = new ImageIcon(ConcurrentTileImageScaler.getScaledMultiResolutionImage(tile, TARGET_SIZE, fastScaling));
         assertNull(TileImageScalingCache.getOriginal(tile), "Tile should not be loaded before it is painted!");
@@ -127,7 +127,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledImage_Caching(boolean fastScaling) {
+    void testGetScaledImageCaching(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
 
         Image image1 = ConcurrentTileImageScaler.getScaledImage(tile, TARGET_SIZE, fastScaling);
@@ -139,7 +139,7 @@ class ConcurrentTileImageScalerTest {
     }
 
     @Test
-    void testGetScaledImage_SmoothImageReplacesPreview() {
+    void testGetScaledImageSmoothImageReplacesPreview() {
         Tile tile = validTiles.getFirst();
 
         Image preview = ConcurrentTileImageScaler.getScaledImage(tile, TARGET_SIZE, true);
@@ -151,7 +151,7 @@ class ConcurrentTileImageScalerTest {
 
     @ParameterizedTest(name = "fast scaling = {0}")
     @ValueSource(booleans = {true, false})
-    void testGetScaledImage_OriginalResolutionReturnsOriginal(boolean fastScaling) {
+    void testGetScaledImageOriginalResolutionReturnsOriginal(boolean fastScaling) {
         Tile tile = validTiles.getFirst();
 
         Image image1 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, fastScaling);
