@@ -15,6 +15,7 @@ import javax.swing.text.NumberFormatter;
 
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
+import carcassonne.settings.PlayerColorPreset;
 import carcassonne.view.PaintShop;
 import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.RoundedPanel;
@@ -30,8 +31,8 @@ public class TileQuantityPanel extends RoundedPanel {
     private static final int TILE_FIELD_GAP = 3;
     private static final String CLICK_TO_ROTATE = "Click to rotate the tile of type ";
     private static final Color NORMAL_BACKGROUND = RoundedPanel.DEFAULT_BACKGROUND;
-    private static final Color HIGHLIGHT_INCREASE = new Color(34, 139, 34);
-    private static final Color HIGHLIGHT_DECREASE = new Color(178, 34, 34);
+    private static final Color HIGHLIGHT_INCREASE = PlayerColorPreset.GREEN.getColor();
+    private static final Color HIGHLIGHT_DECREASE = PlayerColorPreset.RED.getColor();
     private static final int HIGHLIGHT_DURATION_MS = 1500;
     private static final int FADE_INTERVAL_MS = 50;
     private static final int FADE_STEPS = HIGHLIGHT_DURATION_MS / FADE_INTERVAL_MS; // Should be 30 steps
