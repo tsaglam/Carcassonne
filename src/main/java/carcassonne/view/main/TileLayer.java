@@ -144,5 +144,6 @@ public class TileLayer extends JPanel {
      */
     public void resetLayer() {
         tileLabels.forEach(TileDepiction::reset);
+        placementHighlights.clear();
     }
 }
