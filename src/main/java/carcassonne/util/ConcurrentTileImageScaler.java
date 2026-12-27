@@ -35,7 +35,12 @@ public final class ConcurrentTileImageScaler {
         if (cached != null && (fastScaling || !cached.isPreview())) {
             return cached.image();
         }
-        Image scaledImage = FastImageScaler.scale(getOriginalImage(tile), targetSize, fastScaling);
+        Image scaledImage;
+        if (fastScaling) {
+            scaledImage = FastImageScaler.scaleDown(getOriginalImage(tile), targetSize);
+        } else {
+            scaledImage = getOriginalImage(tile).getScaledInstance(targetSize, targetSize, Image.SCALE_SMOOTH);
+        }
         TileImageScalingCache.putScaledImage(scaledImage, tile, targetSize, fastScaling);
         return scaledImage;
     }
@@ -64,18 +69,20 @@ public final class ConcurrentTileImageScaler {
         return size;
     }
 
-    private static Image getOriginalImage(Tile tile) {
-        CachedImage cached = TileImageScalingCache.getOriginal(tile);
-        if (cached != null && !cached.isPreview()) {
-            return cached.image();
+    /**
+     * Returns the original image of a tile, from which all scaled images are derived.
+     * @param tile is the tile whose image is required.
+     * @return the image in its original resolution, including the emblem.
+     */
+    public static BufferedImage getOriginalImage(Tile tile) {
+        BufferedImage cached = TileImageScalingCache.getOriginal(tile);
+        if (cached != null) {
+            return cached;
         }
         String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().name() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
-        Image image;
+        BufferedImage image = ImageLoadingUtil.createBufferedImage(imagePath);
         if (tile.hasEmblem()) {
-            BufferedImage loaded = ImageLoadingUtil.createBufferedImage(imagePath);
-            image = PaintShop.addEmblem(loaded);
-        } else {
-            image = ImageLoadingUtil.createBufferedImage(imagePath);
+            image = PaintShop.addEmblem(image);
         }
         TileImageScalingCache.putOriginal(image, tile);
         return image;

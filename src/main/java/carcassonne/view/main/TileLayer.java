@@ -118,7 +118,7 @@ public class TileLayer extends JPanel {
      * is indirectly enabled again when calling {@link #refreshHighlight(ImageIcon)}.
      */
     public void disableColoredHighlight() {
-        tileLabels.forEach(it -> it.setColoredHighlightEnabled(false));
+        refreshHighlight(null);
     }
 
     /**
@@ -126,14 +126,6 @@ public class TileLayer extends JPanel {
      */
     public void refreshPlacementHighlights() {
         placementHighlights.values().forEach(TileDepiction::refresh);
-    }
-
-    /**
-     * Resets all placement highlights.
-     */
-    public void resetPlacementHighlights() {
-        placementHighlights.values().forEach(TileDepiction::resetPlacementHighlight);
-        placementHighlights.clear();
     }
 
     /**

@@ -16,7 +16,6 @@ import carcassonne.model.terrain.TerrainType;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
 import carcassonne.util.ConcurrentTileImageScaler;
-import carcassonne.util.FastImageScaler;
 import carcassonne.util.ImageLoadingUtil;
 import carcassonne.util.MultiResolutionTileImage;
 
@@ -46,7 +45,7 @@ public final class PaintShop {
      * @param originalTile is the original tile image without the emblem.
      * @return a copy of the image with an emblem.
      */
-    public static Image addEmblem(BufferedImage originalTile) {
+    public static BufferedImage addEmblem(BufferedImage originalTile) {
         BufferedImage copy = deepCopy(originalTile);
         int[] copyPixels = ((DataBufferInt) copy.getRaster().getDataBuffer()).getData();
         int[] emblemPixels = ((DataBufferInt) emblemImage.getRaster().getDataBuffer()).getData();
@@ -85,9 +84,9 @@ public final class PaintShop {
      * @return the colored tile image.
      */
     public static BufferedImage getColoredTile(Tile tile, Player player) {
-        Image baseImage = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, false);
+        BufferedImage baseImage = ConcurrentTileImageScaler.getOriginalImage(tile);
         // copy again, as images with direct pixel access never stay on the graphics card!
-        return ImageLoadingUtil.makeCompatible(colorMaskBased(bufferedImageOf(baseImage), highlightImage, player.getColor()));
+        return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, player.getColor()));
     }
 
     /**
@@ -103,7 +102,7 @@ public final class PaintShop {
         }
         Map<Integer, Image> scaledImages = new ConcurrentHashMap<>(); // avoids scaling again for every painting!
         return new ImageIcon(new MultiResolutionTileImage(size, variantSize -> scaledImages.computeIfAbsent(variantSize,
-                it -> ImageLoadingUtil.makeCompatible(FastImageScaler.scale(coloredImage, it, false), coloredImage.getTransparency()))));
+                it -> ImageLoadingUtil.makeCompatible(coloredImage.getScaledInstance(it, it, Image.SCALE_SMOOTH), coloredImage.getTransparency()))));
     }
 
     /**
@@ -204,23 +203,6 @@ public final class PaintShop {
             resultBlue = (blue1 * (MAXIMAL_ALPHA - alpha2) + blue2 * alpha2) / MAXIMAL_ALPHA;
         }
         return (resultAlpha << 24) | (resultRed << 16) | (resultGreen << 8) | resultBlue;
-    }
-
-    /**
-     * Converts a given Image into a BufferedImage. This can be costly and should only be done when really required.
-     * @param image is the {@link Image} to be converted.
-     * @return a {@link BufferedImage}, either the cast original image or a copy.
-     */
-    private static BufferedImage bufferedImageOf(Image image) {
-        if (image instanceof BufferedImage alreadyBuffered) {
-            return alreadyBuffered;
-        }
-        BufferedImage bufferedImage = ImageLoadingUtil
-                .makeCompatible(new BufferedImage(image.getWidth(null), image.getHeight(null), BufferedImage.TYPE_INT_ARGB));
-        Graphics2D graphics = bufferedImage.createGraphics();
-        graphics.drawImage(image, 0, 0, null);
-        graphics.dispose();
-        return bufferedImage;
     }
 
     // prepares the base images and templates

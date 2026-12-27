@@ -155,11 +155,11 @@ class ConcurrentTileImageScalerTest {
 
         Image image1 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, fastScaling);
         Image image2 = ConcurrentTileImageScaler.getScaledImage(tile, GameSettings.TILE_RESOLUTION, !fastScaling);
-        CachedImage original = TileImageScalingCache.getOriginal(tile);
+        BufferedImage original = TileImageScalingCache.getOriginal(tile);
 
         assertSame(image1, image2, "Original image should be returned regardless of the scaling mode!");
         assertNotNull(original, "Original image should be cached!");
-        assertSame(image1, original.image(), "Original image should not be replaced by a scaled copy!");
+        assertSame(image1, original, "Original image should not be replaced by a scaled copy!");
         assertInstanceOf(BufferedImage.class, image1, "Original image should be the decoded image, not a lazy scaled copy!");
     }
 

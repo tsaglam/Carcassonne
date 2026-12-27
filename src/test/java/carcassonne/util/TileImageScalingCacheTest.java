@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -23,7 +22,7 @@ import carcassonne.model.tile.TileType;
  */
 class TileImageScalingCacheTest {
     private static final int MAXIMUM_SIZE = 8000; // same as the cache limit!
-    private static final Image IMAGE = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+    private static final BufferedImage IMAGE = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 
     private List<Tile> tiles;
 
@@ -53,9 +52,9 @@ class TileImageScalingCacheTest {
         }
         fillWithScaledImages();
         for (Tile tile : tiles) {
-            CachedImage original = TileImageScalingCache.getOriginal(tile);
+            BufferedImage original = TileImageScalingCache.getOriginal(tile);
             assertNotNull(original, "Original image should never be evicted!");
-            assertSame(IMAGE, original.image());
+            assertSame(IMAGE, original);
         }
     }
 

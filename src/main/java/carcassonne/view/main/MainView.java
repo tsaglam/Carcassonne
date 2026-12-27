@@ -187,8 +187,6 @@ public class MainView extends JFrame implements NotifiableView {
             } else {
                 tileLayer.disableColoredHighlight();
             }
-        } else {
-            tileLayer.resetPlacementHighlights();
         }
         tileLayer.changeZoomLevel(zoomLevel, mode == FAST);
         meepleLayer.synchronizeLayerSizes(gridWidth, gridHeight, zoomLevel); // IMPORTANT: Ensures that the meeples are on the tiles.

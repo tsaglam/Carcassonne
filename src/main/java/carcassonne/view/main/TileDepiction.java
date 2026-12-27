@@ -28,7 +28,6 @@ public class TileDepiction {
     private BufferedImage coloredTile;
     private int tileSize;
     private Player recentlyPlaced;
-    private boolean coloredHighlightEnabled;
 
     /**
      * Simple constructor calling the <codeJLabel>JLabel(ImageIcon image)</code> constructor.
@@ -40,7 +39,6 @@ public class TileDepiction {
      * @param y sets the y coordinate.
      */
     public TileDepiction(int tileSize, Tile defaultTile, Tile highlightTile, ControllerFacade controller, int x, int y) {
-        coloredHighlightEnabled = true;
         this.defaultTile = defaultTile;
         this.highlightTile = highlightTile;
         this.tileSize = tileSize;
@@ -62,7 +60,7 @@ public class TileDepiction {
 
             @Override
             public void mouseEntered(MouseEvent event) {
-                if (highlightTile.equals(tile) && coloredHighlightEnabled) {
+                if (highlightTile.equals(tile) && coloredHighlight != null) {
                     label.setIcon(coloredHighlight);
                 }
             }
@@ -102,19 +100,10 @@ public class TileDepiction {
 
     /**
      * Sets a colored mouseover highlight.
-     * @param coloredHighlight is the {@link ImageIcon} depicting the highlight.
+     * @param coloredHighlight is the {@link ImageIcon} depicting the highlight, or null for no highlight.
      */
     public void setColoredHighlight(ImageIcon coloredHighlight) {
         this.coloredHighlight = coloredHighlight;
-        this.coloredHighlightEnabled = true;
-    }
-
-    /**
-     * Enables or disables colored tile mouseover highlights.
-     * @param coloredHighlightEnabled {@code true} to enable, {@code false} to disable.
-     */
-    public void setColoredHighlightEnabled(boolean coloredHighlightEnabled) {
-        this.coloredHighlightEnabled = coloredHighlightEnabled;
     }
 
     /**
