@@ -9,16 +9,12 @@ import javax.swing.event.ChangeListener;
 
 import carcassonne.view.main.MainView;
 import carcassonne.view.main.ZoomMode;
-import carcassonne.view.util.ZoomConfig;
 
 /**
- * Smoothing event and mouse listener for the zoom slider, which smoothes the dragging by limiting the updates to
- * certain steps.
+ * Event and mouse listener for the zoom slider. Zooms with previews while dragging and smoothly on release.
  * @author Timur Saglam
  */
 public class ZoomSliderListener extends MouseAdapter implements ChangeListener {
-
-    private static final double SMOOTHING_FACTOR = ZoomConfig.STEP_SMALL.pixels();
     private final MainView mainView;
     private final JSlider slider;
 
@@ -39,9 +35,8 @@ public class ZoomSliderListener extends MouseAdapter implements ChangeListener {
 
     @Override
     public void stateChanged(ChangeEvent event) {
-        int smoothedValue = (int) (Math.round(slider.getValue() / SMOOTHING_FACTOR) * SMOOTHING_FACTOR);
-        if (smoothedValue != mainView.getZoom()) { // equal when the main view moves the slider!
-            mainView.setZoom(smoothedValue, ZoomMode.FAST);
+        if (slider.getValue() != mainView.getZoom()) { // equal when the main view moves the slider!
+            mainView.setZoom(slider.getValue(), ZoomMode.FAST);
         }
     }
 }

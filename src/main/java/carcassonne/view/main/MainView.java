@@ -148,36 +148,32 @@ public class MainView extends JFrame implements NotifiableView {
      * Grants access to the current zoom level of the UI.
      * @return the zoom level.
      */
-    public synchronized int getZoom() {
+    public int getZoom() {
         return zoomLevel;
     }
 
     /**
      * Zooms in if the maximum zoom level has not been reached.
-     * @param mode determines the zoom mode, which affects image quality and performance.
      */
-    public void zoomIn(ZoomMode mode) {
-        zoomBy(ZoomConfig.STEP.pixels(), mode);
+    public void zoomIn() {
+        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH);
     }
 
     /**
      * Zooms out if the minimum zoom level has not been reached.
-     * @param mode determines the zoom mode, which affects image quality and performance.
      */
-    public void zoomOut(ZoomMode mode) {
-        zoomBy(-ZoomConfig.STEP.pixels(), mode);
+    public void zoomOut() {
+        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH);
     }
 
     /**
-     * Updates the zoom level if it is in the valid range.
+     * Updates the zoom level.
      * @param level is the zoom level.
      * @param mode determines the zoom mode, which affects image quality and performance.
      */
-    public synchronized void setZoom(int level, ZoomMode mode) {
-        if (level <= ZoomConfig.MAX_LEVEL.pixels() && level >= ZoomConfig.MIN_LEVEL.pixels()) {
-            zoomLevel = level;
-            updateToChangedZoomLevel(mode);
-        }
+    public void setZoom(int level, ZoomMode mode) {
+        zoomLevel = level;
+        updateToChangedZoomLevel(mode);
     }
 
     /**
@@ -187,7 +183,7 @@ public class MainView extends JFrame implements NotifiableView {
     public void updateToChangedZoomLevel(ZoomMode mode) {
         if (currentPlayer != null) { // only update highlights when there is an active round
             if (mode == SMOOTH) {
-                tileLayer.refreshHighlight(PaintShop.getColoredHighlight(currentPlayer, zoomLevel, false));
+                tileLayer.refreshHighlight(PaintShop.getColoredHighlight(currentPlayer, zoomLevel));
             } else {
                 tileLayer.disableColoredHighlight();
             }
@@ -210,7 +206,7 @@ public class MainView extends JFrame implements NotifiableView {
             scrollPane.validateAndCenter(); // ensures centered view on game start for heterogeneous multi-monitor setups
         }
         this.currentPlayer = currentPlayer;
-        ImageIcon newHighlight = PaintShop.getColoredHighlight(currentPlayer, zoomLevel, false);
+        ImageIcon newHighlight = PaintShop.getColoredHighlight(currentPlayer, zoomLevel);
         tileLayer.refreshHighlight(newHighlight);
     }
 
@@ -318,7 +314,7 @@ public class MainView extends JFrame implements NotifiableView {
         pack();
     }
 
-    private synchronized void zoomBy(int pixels, ZoomMode mode) {
+    private void zoomBy(int pixels, ZoomMode mode) {
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
             setZoom(newLevel, mode);

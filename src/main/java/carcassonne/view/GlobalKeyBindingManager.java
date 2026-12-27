@@ -46,8 +46,8 @@ public class GlobalKeyBindingManager {
         addKeyBinding("right", KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, NO_MODIFIER), previewUI::rotateRight);
         addKeyBinding("escape", KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, NO_MODIFIER), controller::requestSkip);
         // on key release:
-        addKeyBinding("plus", KeyStroke.getKeyStroke(KeyEvent.VK_PLUS, NO_MODIFIER, true), () -> mainView.zoomIn(ZoomMode.SMOOTH));
-        addKeyBinding("minus", KeyStroke.getKeyStroke(KeyEvent.VK_MINUS, NO_MODIFIER, true), () -> mainView.zoomOut(ZoomMode.SMOOTH));
+        addKeyBinding("plus", KeyStroke.getKeyStroke(KeyEvent.VK_PLUS, NO_MODIFIER, true), mainView::zoomIn);
+        addKeyBinding("minus", KeyStroke.getKeyStroke(KeyEvent.VK_MINUS, NO_MODIFIER, true), mainView::zoomOut);
         Runnable finishZooming = () -> mainView.updateToChangedZoomLevel(ZoomMode.SMOOTH);
         addKeyBinding("meta", KeyStroke.getKeyStroke(KeyEvent.VK_META, NO_MODIFIER, true), finishZooming);
         addKeyBinding("control", KeyStroke.getKeyStroke(KeyEvent.VK_CONTROL, NO_MODIFIER, true), finishZooming);

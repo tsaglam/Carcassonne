@@ -17,7 +17,7 @@ import carcassonne.view.util.ZoomConfig;
  */
 class ZoomSliderTest {
     private static final int INITIAL_LEVEL = ZoomConfig.DEFAULT_LEVEL.pixels();
-    private static final int DRAGGED_LEVEL = INITIAL_LEVEL + ZoomConfig.STEP_SMALL.pixels();
+    private static final int DRAGGED_LEVEL = INITIAL_LEVEL + 1;
 
     @Test
     @DisplayName("Only moving the slider away from the current zoom level updates the zoom")

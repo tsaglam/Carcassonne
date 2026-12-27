@@ -74,8 +74,8 @@ public final class PaintShop {
      * @param size is the edge length in pixels of the image.
      * @return the highlighted tile.
      */
-    public static ImageIcon getColoredHighlight(Player player, int size, boolean fastScaling) {
-        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, player.getColor()), size, fastScaling);
+    public static ImageIcon getColoredHighlight(Player player, int size) {
+        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, player.getColor()), size, false);
     }
 
     /**

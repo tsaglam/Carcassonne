@@ -5,7 +5,6 @@ import javax.swing.JSlider;
 import javax.swing.SwingConstants;
 
 import carcassonne.view.main.MainView;
-import carcassonne.view.main.ZoomMode;
 import carcassonne.view.util.ZoomConfig;
 
 /**
@@ -40,8 +39,8 @@ public class ZoomSlider extends JSlider {
         addChangeListener(zoomListener);
         zoomIn = new JMenuItem(ZOOM_IN);
         zoomOut = new JMenuItem(ZOOM_OUT);
-        zoomIn.addActionListener(_ -> mainView.zoomIn(ZoomMode.SMOOTH));
-        zoomOut.addActionListener(_ -> mainView.zoomOut(ZoomMode.SMOOTH));
+        zoomIn.addActionListener(_ -> mainView.zoomIn());
+        zoomOut.addActionListener(_ -> mainView.zoomOut());
     }
 
     /**
