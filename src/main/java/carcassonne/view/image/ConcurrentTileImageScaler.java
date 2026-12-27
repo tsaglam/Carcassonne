@@ -3,26 +3,18 @@ package carcassonne.view.image;
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
 
 import java.awt.Image;
-import java.awt.image.BaseMultiResolutionImage;
 import java.awt.image.BufferedImage;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.Semaphore;
 
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.PaintShop;
 
 /**
- * Thread-safe tile image scaling. Cache misses acquire a per-key semaphore to prevent duplicate work when many grid
- * positions request the same tile at the same size.
+ * Thread-safe tile image scaling. Scaled images are cached, as many grid positions request the same tile at the same
+ * size.
  * @author Timur Saglam
  */
 public final class ConcurrentTileImageScaler {
-    private static final ConcurrentMap<Integer, Semaphore> scalingMutexes = new ConcurrentHashMap<>();
-    private static final ConcurrentMap<Integer, Semaphore> loadingMutexes = new ConcurrentHashMap<>();
-    private static final int SINGLE_PERMIT = 1;
-    private static final double[] HIGH_DPI_FACTORS = {1.25, 1.5, 1.75, 2.0}; // multi resolution image DPI factors.
 
     private ConcurrentTileImageScaler() {
         // private constructor ensures non-instantiability!
@@ -43,77 +35,56 @@ public final class ConcurrentTileImageScaler {
         if (cached != null && (fastScaling || !cached.isPreview())) {
             return cached.image();
         }
-        return getScaledImageLocked(tile, targetSize, fastScaling);
+        Image scaledImage;
+        if (fastScaling) {
+            scaledImage = FastImageScaler.scaleDown(getOriginalImage(tile), targetSize);
+        } else {
+            scaledImage = getOriginalImage(tile).getScaledInstance(targetSize, targetSize, Image.SCALE_SMOOTH);
+        }
+        TileImageScalingCache.putScaledImage(scaledImage, tile, targetSize, fastScaling);
+        return scaledImage;
     }
 
     /**
-     * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina).
+     * Returns a scaled multi-resolution image of a tile supporting HighDPI displays (e.g., Retina). It always depicts the
+     * current rotation of the tile, even if the tile is rotated later.
      * @param tile the tile whose image is required
      * @param targetSize the edge length of the quadratic image in pixels
      * @param fastScaling whether to use a fast scaling algorithm
      * @return the scaled multi-resolution {@link Image}
      */
     public static Image getScaledMultiResolutionImage(Tile tile, int targetSize, boolean fastScaling) {
-        double[] factors = HIGH_DPI_FACTORS;
-        Image[] images = new Image[factors.length + 1];
-
-        images[0] = getScaledImage(tile, targetSize, fastScaling);
-
-        for (int i = 0; i < factors.length; i++) {
-            int scaledSize = (int) Math.round(targetSize * factors[i]);
-            images[i + 1] = getScaledImage(tile, Math.min(scaledSize, GameSettings.TILE_RESOLUTION), fastScaling);
+        if (fastScaling) {
+            return new MultiResolutionTileImage(targetSize, size -> getScaledImage(tile, getPreviewSize(size), true));
         }
-
-        return new BaseMultiResolutionImage(images);
+        return new MultiResolutionTileImage(targetSize, size -> getScaledImage(tile, size, false));
     }
 
-    private static Image getScaledImageLocked(Tile tile, int targetSize, boolean fastScaling) {
-        int lockKey = TileImageScalingCache.createKey(tile, targetSize);
-        Semaphore lock = scalingMutexes.computeIfAbsent(lockKey, _ -> new Semaphore(SINGLE_PERMIT));
-        lock.acquireUninterruptibly();
-        try {
-            return getScaledImageUnsafe(tile, targetSize, fastScaling);
-        } finally {
-            lock.release();
+    // previews are only scaled to repeatedly halved sizes, so they are reused for all sizes in between!
+    private static int getPreviewSize(int requiredSize) {
+        int size = TILE_RESOLUTION;
+        while (size / 2 >= requiredSize) {
+            size /= 2;
         }
+        return size;
     }
 
-    private static Image getScaledImageUnsafe(Tile tile, int targetSize, boolean fastScaling) {
-        CachedImage cached = TileImageScalingCache.getCached(tile, targetSize);
-        if (cached != null && (fastScaling || !cached.isPreview())) {
-            return cached.image();
+    /**
+     * Returns the original image of a tile, from which all scaled images are derived.
+     * @param tile is the tile whose image is required.
+     * @return the image in its original resolution, including the emblem.
+     */
+    public static BufferedImage getOriginalImage(Tile tile) {
+        BufferedImage cached = TileImageScalingCache.getOriginal(tile);
+        if (cached != null) {
+            return cached;
         }
-        Image largerImage = getOriginalImage(tile);
-        Image scaledImage = FastImageScaler.scale(largerImage, targetSize, fastScaling);
-        TileImageScalingCache.putScaledImage(scaledImage, tile, targetSize, fastScaling);
-        return scaledImage;
-    }
-
-    private static Image getOriginalImage(Tile tile) {
-        CachedImage cached = TileImageScalingCache.getOriginal(tile);
-        if (cached != null && !cached.isPreview()) {
-            return cached.image();
+        String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().name() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
+        BufferedImage image = ImageLoadingUtil.createBufferedImage(imagePath);
+        if (tile.hasEmblem()) {
+            image = PaintShop.addEmblem(image);
         }
-        int lockKey = TileImageScalingCache.createKey(tile, TILE_RESOLUTION);
-        Semaphore lock = loadingMutexes.computeIfAbsent(lockKey, _ -> new Semaphore(SINGLE_PERMIT));
-        lock.acquireUninterruptibly();
-        try {
-            cached = TileImageScalingCache.getOriginal(tile);
-            if (cached != null && !cached.isPreview()) {
-                return cached.image();
-            }
-            String imagePath = GameSettings.TILE_FOLDER_PATH + tile.getType().name() + tile.getImageIndex() + GameSettings.TILE_FILE_TYPE;
-            Image image;
-            if (tile.hasEmblem()) {
-                BufferedImage loaded = ImageLoadingUtil.createBufferedImage(imagePath);
-                image = PaintShop.addEmblem(loaded);
-            } else {
-                image = ImageLoadingUtil.createBufferedImage(imagePath);
-            }
-            TileImageScalingCache.putOriginal(image, tile);
-            return image;
-        } finally {
-            lock.release();
-        }
+        TileImageScalingCache.putOriginal(image, tile);
+        return image;
     }
 }

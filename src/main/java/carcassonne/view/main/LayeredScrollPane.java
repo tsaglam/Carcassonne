@@ -2,6 +2,7 @@ package carcassonne.view.main;
 
 import java.awt.Component;
 import java.awt.Rectangle;
+import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
 import javax.swing.JLayeredPane;
@@ -40,12 +41,11 @@ public class LayeredScrollPane extends JScrollPane {
     }
 
     /**
-     * Adds a zoom listener that listens to the mouse wheel and then calls one of two zoom functions.
-     * @param zoomIn the function to zoom in.
-     * @param zoomOut the function to zoom out.
+     * Adds a zoom listener that listens to the mouse wheel and then calls a zoom function.
+     * @param zoom is the function to zoom by a number of pixels, which is negative for zooming out.
      */
-    public void addZoomListener(Runnable zoomIn, Runnable zoomOut) {
-        layeredPane.addMouseWheelListener(new MouseWheelZoomListener(zoomIn, zoomOut, layeredPane.getParent()));
+    public void addZoomListener(IntConsumer zoom) {
+        layeredPane.addMouseWheelListener(new MouseWheelZoomListener(zoom, layeredPane.getParent()));
     }
 
     /**

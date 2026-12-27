@@ -3,6 +3,7 @@ package carcassonne.view.image;
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
 
 import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,9 +17,9 @@ import carcassonne.util.LRUHashMap;
  * @author Timur Saglam
  */
 public final class TileImageScalingCache {
-    private static final int MAXIMUM_SIZE = 8000; // smallest limit that keeps a full zoom slider drag cached!
+    private static final int MAXIMUM_SIZE = 8000; // fits all tile images at many different zoom levels!
     private static final Map<Integer, CachedImage> scaledImages = Collections.synchronizedMap(new LRUHashMap<>(MAXIMUM_SIZE));
-    private static final Map<Integer, CachedImage> originalImages = new ConcurrentHashMap<>();
+    private static final Map<Integer, BufferedImage> originalImages = new ConcurrentHashMap<>();
 
     private TileImageScalingCache() {
         // private constructor ensures non-instantiability!
@@ -37,14 +38,15 @@ public final class TileImageScalingCache {
     /**
      * Retrieves the original image of a tile in this cache.
      * @param tile is the tile whose original image is requested.
-     * @return the cached image record or null if there is none.
+     * @return the original image or null if there is none.
      */
-    public static CachedImage getOriginal(Tile tile) {
+    public static BufferedImage getOriginal(Tile tile) {
         return originalImages.get(createKey(tile, TILE_RESOLUTION));
     }
 
     /**
-     * Places a scaled image in this cache to enable its reuse. Original images belong in {@link #putOriginal(Image, Tile)}.
+     * Places a scaled image in this cache to enable its reuse. Original images belong in
+     * {@link #putOriginal(BufferedImage, Tile)}.
      * @param image is the scaled image.
      * @param tile is the tile whose scaled image is requested.
      * @param size is the edge with of the scaled image.
@@ -59,8 +61,8 @@ public final class TileImageScalingCache {
      * @param image is the original image.
      * @param tile is the tile of the original image.
      */
-    public static void putOriginal(Image image, Tile tile) {
-        originalImages.put(createKey(tile, TILE_RESOLUTION), new CachedImage(image, false));
+    public static void putOriginal(BufferedImage image, Tile tile) {
+        originalImages.put(createKey(tile, TILE_RESOLUTION), image);
     }
 
     /**
@@ -74,7 +76,7 @@ public final class TileImageScalingCache {
     /**
      * Creates a primitive composite key for a tile type, a size, and an orientation using bit packing.
      */
-    static int createKey(Tile tile, int size) {
+    private static int createKey(Tile tile, int size) {
         return size | (tile.getType().ordinal() << 9) | (tile.getImageIndex() << 15);
     }
 }

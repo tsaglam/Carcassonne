@@ -11,7 +11,6 @@ import javax.swing.plaf.basic.ComboPopup;
 import carcassonne.model.tile.TileDistribution;
 import carcassonne.model.tile.TileDistributionPreset;
 import carcassonne.model.tile.TileType;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * Handles the preset dropdown logic including hover previews and application of presets.
@@ -66,6 +65,7 @@ public class PresetDropdownHandler {
         if (originalQuantitiesBeforePreview == null) {
             return;
         }
+        isSelectingPreset = false; // a new preview has to be cleared when closing!
 
         TileDistribution temporaryDistribution = new TileDistribution();
         preset.applyTo(temporaryDistribution);
@@ -108,12 +108,15 @@ public class PresetDropdownHandler {
                 quantitiesBeforeApplication = captureCurrentQuantities();
             }
 
-            ThreadingUtil.runAndCallback(() -> preset.applyTo(distribution), () -> {
-                for (TileQuantityPanel panel : quantityPanels) {
-                    panel.setQuantity(distribution.getQuantity(panel.getTileType()));
-                }
-                highlightChangedTiles(quantitiesBeforeApplication);
-            });
+            preset.applyTo(distribution);
+            for (TileQuantityPanel panel : quantityPanels) {
+                panel.setQuantity(distribution.getQuantity(panel.getTileType()));
+            }
+            highlightChangedTiles(quantitiesBeforeApplication);
+            // The arrow keys do not close the dropdown, so later previews have to restore this preset:
+            if (originalQuantitiesBeforePreview != null) {
+                originalQuantitiesBeforePreview = captureCurrentQuantities();
+            }
         }
     }
 

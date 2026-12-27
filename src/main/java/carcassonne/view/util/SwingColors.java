@@ -20,6 +20,8 @@ public final class SwingColors {
     private static final float BRIGHTEN_FACTOR = 0.75f;
     private static final float DESATURATION_FACTOR = 0.6f;
 
+    private static final float TEXT_DARKEN_FACTOR = 0.8f;
+
     private SwingColors() {
         // private constructor ensures non-instantiability!
     }
@@ -52,5 +54,16 @@ public final class SwingColors {
         hsb[SATURATION] *= DESATURATION_FACTOR; // reduce saturation
         hsb[BRIGHTNESS] = 1 - (1 - hsb[BRIGHTNESS]) * BRIGHTEN_FACTOR; // increase brightness
         return new Color(Color.HSBtoRGB(hsb[HUE], hsb[SATURATION], hsb[BRIGHTNESS])); // convert to RGB color
+    }
+
+    /**
+     * Returns the darker version of a player color for text.
+     * @param color is the player color.
+     * @return the dark Swing color.
+     */
+    public static Color text(PlayerColor color) {
+        float[] hsb = Color.RGBtoHSB(color.red(), color.green(), color.blue(), null);
+        hsb[BRIGHTNESS] *= TEXT_DARKEN_FACTOR;
+        return new Color(Color.HSBtoRGB(hsb[HUE], hsb[SATURATION], hsb[BRIGHTNESS]));
     }
 }

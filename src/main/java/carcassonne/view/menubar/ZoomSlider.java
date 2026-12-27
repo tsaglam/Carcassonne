@@ -5,7 +5,6 @@ import javax.swing.JSlider;
 import javax.swing.SwingConstants;
 
 import carcassonne.view.main.MainView;
-import carcassonne.view.main.ZoomMode;
 import carcassonne.view.util.ZoomConfig;
 
 /**
@@ -24,7 +23,6 @@ public class ZoomSlider extends JSlider {
     // FIELDS:
     private final JMenuItem zoomOut;
     private final JMenuItem zoomIn;
-    private final ZoomSliderListener zoomListener;
 
     /**
      * Creates the slider.
@@ -36,31 +34,13 @@ public class ZoomSlider extends JSlider {
         setOrientation(SwingConstants.VERTICAL);
         setMinorTickSpacing(MINOR_TICK);
         setMajorTickSpacing(MAJOR_TICK);
-        setSnapToTicks(true);
-        zoomListener = new ZoomSliderListener(mainView, this);
+        ZoomSliderListener zoomListener = new ZoomSliderListener(mainView, this);
         addMouseListener(zoomListener);
         addChangeListener(zoomListener);
         zoomIn = new JMenuItem(ZOOM_IN);
         zoomOut = new JMenuItem(ZOOM_OUT);
-        zoomIn.addActionListener(_ -> {
-            setValueSneakily(getValue() + ZoomConfig.STEP.pixels());
-            mainView.zoomIn(ZoomMode.SMOOTH);
-        });
-        zoomOut.addActionListener(_ -> {
-            setValueSneakily(getValue() - ZoomConfig.STEP.pixels());
-            mainView.zoomOut(ZoomMode.SMOOTH);
-        });
-    }
-
-    /**
-     * Sets the slider value without triggering the zoom slider listener event.
-     * @param value is the value to set.
-     * @see JSlider#setValue(int)
-     */
-    public void setValueSneakily(int value) {
-        zoomListener.setBlockingEvents(true);
-        setValue(value);
-        zoomListener.setBlockingEvents(false);
+        zoomIn.addActionListener(_ -> mainView.zoomIn());
+        zoomOut.addActionListener(_ -> mainView.zoomOut());
     }
 
     /**

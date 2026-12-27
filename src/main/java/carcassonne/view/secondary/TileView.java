@@ -22,7 +22,6 @@ import carcassonne.view.image.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
 import carcassonne.view.util.SwingColors;
-import carcassonne.view.util.ThreadingUtil;
 
 /**
  * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left. The
@@ -95,7 +94,8 @@ public class TileView extends SecondaryView {
             tiles.addAll(tilesToChoose);
             selectionIndex = selectedIndex;
             setCurrentPlayer(currentPlayer);
-            ThreadingUtil.runAndCallback(this::updatePreviewLabels, this::showUI);
+            updatePreviewLabels();
+            showUI();
         }
     }
 
@@ -117,7 +117,7 @@ public class TileView extends SecondaryView {
     @Override
     public void notifyChange() {
         super.notifyChange();
-        if (!tiles.isEmpty()) {
+        if (currentPlayer != null && !tiles.isEmpty()) {
             updateTileLabel(selectionIndex);
         }
     }
@@ -193,7 +193,6 @@ public class TileView extends SecondaryView {
             tileLabels.get(i).setVisible(true);
             updateTileLabel(i);
         }
-        pack();
     }
 
     // Creates the selection border. The color is always up to date.

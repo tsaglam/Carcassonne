@@ -40,9 +40,10 @@ public class MeepleDepiction {
         label.setHorizontalAlignment(SwingConstants.CENTER);
         preview = false;
         mouseAdapter = new MouseAdapter() {
+            // Reacts on release, because Swing drops the click when the mouse moves between press and release.
             @Override
-            public void mouseClicked(MouseEvent event) {
-                if (SwingUtilities.isLeftMouseButton(event)) {
+            public void mouseReleased(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && label.contains(event.getPoint())) {
                     controller.requestMeeplePlacement(direction);
                 }
             }
