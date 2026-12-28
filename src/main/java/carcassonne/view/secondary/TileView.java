@@ -73,7 +73,7 @@ public class TileView extends SecondaryView {
             tiles.get(selectionIndex).rotateLeft();
             updateTileLabel(selectionIndex);
             tileLabels.get(selectionIndex).glideFrom(-QUARTER_TURN_IN_DEGREES);
-            updateTilePreview();
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -85,7 +85,7 @@ public class TileView extends SecondaryView {
             tiles.get(selectionIndex).rotateRight();
             updateTileLabel(selectionIndex);
             tileLabels.get(selectionIndex).glideFrom(QUARTER_TURN_IN_DEGREES);
-            updateTilePreview();
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -128,7 +128,7 @@ public class TileView extends SecondaryView {
             setCurrentPlayer(currentPlayer);
             updatePreviewLabels();
             showUI();
-            updateTilePreview();
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -142,15 +142,15 @@ public class TileView extends SecondaryView {
 
     /**
      * Selects a specific tile label, increasing its size and adding a border. Resets the previous selection.
-     * @param index is the index of the label. If the index is not valid nothing will happen.
+     * @param index is the index of the label. If the index is not valid or the UI is not active nothing will happen.
      */
     private void selectTileLabel(int index) {
-        if (index < tiles.size()) {
+        if (isVisible() && index < tiles.size()) {
             int oldSelection = selectionIndex;
             selectionIndex = index;
             updateTileLabel(index);
             updateTileLabel(oldSelection);
-            updateTilePreview();
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -213,13 +213,6 @@ public class TileView extends SecondaryView {
         for (int i = 0; i < tiles.size(); i++) {
             tileLabels.get(i).setVisible(true);
             updateTileLabel(i);
-        }
-    }
-
-    // Shows the selected tile on the grid, but only while it can be placed.
-    private void updateTilePreview() {
-        if (isVisible()) {
-            mainView.setTilePreview(getSelectedTile());
         }
     }
 
