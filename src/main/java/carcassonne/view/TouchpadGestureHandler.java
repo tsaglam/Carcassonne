@@ -26,6 +26,8 @@ import carcassonne.view.secondary.TileView;
  */
 public class TouchpadGestureHandler {
     private static final String GESTURE_PACKAGE = "com.apple.eawt.event.";
+    private static final String OS_NAME_KEY = "os.name";
+    private static final String MAC = "Mac";
 
     private static final int GESTURE_END_DELAY_IN_MILLISECONDS = 500;
     private static final int ROTATION_PAUSE_IN_MILLISECONDS = 200;
@@ -69,6 +71,9 @@ public class TouchpadGestureHandler {
      * @param component is the component to listen to.
      */
     public void listenTo(JComponent component) {
+        if (!System.getProperty(OS_NAME_KEY).startsWith(MAC)) {
+            return; // only macOS reports gestures to Java!
+        }
         try {
             Class<?> magnificationListener = Class.forName(GESTURE_PACKAGE + "MagnificationListener");
             Class<?> rotationListener = Class.forName(GESTURE_PACKAGE + "RotationListener");
@@ -95,7 +100,7 @@ public class TouchpadGestureHandler {
             }
             windows.add(SwingUtilities.getWindowAncestor(component));
         } catch (ReflectiveOperationException _) {
-            // no gestures on other operating systems or without access to the internal package
+            // no gestures without access to the internal package
         }
     }
 
