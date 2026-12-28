@@ -51,7 +51,8 @@ class MouseWheelZoomListenerTest {
         for (int movement = 0; movement < 20; movement++) {
             scroll(0.1, 0, 0);
         }
-        assertEquals(545, scrollBar.getValue(), "Touchpad should scroll by the exact distance!");
+        scroll(2, 1, 0); // whole step in the same movement
+        assertEquals(575, scrollBar.getValue(), "Touchpad should scroll by the exact distance!");
     }
 
     private void scroll(double rotation) {

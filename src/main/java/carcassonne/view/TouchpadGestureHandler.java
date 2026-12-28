@@ -20,23 +20,24 @@ import carcassonne.view.main.ZoomMode;
 import carcassonne.view.secondary.TileView;
 
 /**
- * Handles touchpad gestures on macOS. Pinching zooms the main view, and rotating with two fingers rotates the tile to
- * place. The gestures come from an internal part of the Java runtime for macOS, which is accessed via reflection. The
- * game works without gestures if it is missing.
+ * Handles touchpad gestures on macOS, where pinching zooms the main view and twisting rotates the tile to place. Uses
+ * an internal part of the Java runtime for macOS via reflection, and the game works without gestures if it is missing.
  * @author Timur Saglam
  */
 public class TouchpadGestureHandler {
     private static final String GESTURE_PACKAGE = "com.apple.eawt.event.";
+
     private static final int GESTURE_END_DELAY_IN_MILLISECONDS = 500;
-    private static final int TWIST_PAUSE_IN_MILLISECONDS = 200;
-    private static final int ZOOM_INTERVAL_IN_MILLISECONDS = 8; // one frame at 120 Hz
+    private static final int ROTATION_PAUSE_IN_MILLISECONDS = 200;
+    private static final int FRAME_INTERVAL_IN_MILLISECONDS = 8; // one frame at 120 Hz
     private static final double QUARTER_TURN_IN_DEGREES = 90;
     private static final double ROTATION_THRESHOLD_IN_DEGREES = 40;
     private static final double TWIST_THRESHOLD_IN_DEGREES = 10; // pinching barely rotates
+
     private final MainView mainView;
     private final TileView tileView;
     private final Timer gestureEnd;
-    private final Timer twistPause;
+    private final Timer rotationPause;
     private final Timer zoomTimer;
     private final List<Window> windows;
     private boolean zooming;
@@ -56,14 +57,15 @@ public class TouchpadGestureHandler {
         // macOS does not report the end of a gesture to Java!
         gestureEnd = new Timer(GESTURE_END_DELAY_IN_MILLISECONDS, _ -> finishGesture());
         gestureEnd.setRepeats(false);
-        twistPause = new Timer(TWIST_PAUSE_IN_MILLISECONDS, _ -> resetRotation());
-        twistPause.setRepeats(false);
-        zoomTimer = new Timer(ZOOM_INTERVAL_IN_MILLISECONDS, _ -> applyZoomProgress());
+        rotationPause = new Timer(ROTATION_PAUSE_IN_MILLISECONDS, _ -> resetRotation());
+        rotationPause.setRepeats(false);
+        zoomTimer = new Timer(FRAME_INTERVAL_IN_MILLISECONDS, _ -> applyZoomProgress());
         windows = new ArrayList<>();
     }
 
     /**
-     * Listens to the gestures on a component and everything in it, if the Java runtime supports it.
+     * Listens to the gestures on a component and everything in it, if the Java runtime supports it. Also moves the focus to
+     * its window when the mouse pointer enters it.
      * @param component is the component to listen to.
      */
     public void listenTo(JComponent component) {
@@ -72,21 +74,21 @@ public class TouchpadGestureHandler {
             Class<?> rotationListener = Class.forName(GESTURE_PACKAGE + "RotationListener");
             Method getMagnification = Class.forName(GESTURE_PACKAGE + "MagnificationEvent").getMethod("getMagnification");
             Method getRotation = Class.forName(GESTURE_PACKAGE + "RotationEvent").getMethod("getRotation");
-            InvocationHandler handler = (_, method, arguments) -> switch (method.getName()) {
-                case "magnify" -> {
-                    magnify((double) getMagnification.invoke(arguments[0]));
-                    yield null;
+
+            InvocationHandler handler = (_, method, arguments) -> {
+                switch (method.getName()) {
+                    case "magnify" -> magnify((double) getMagnification.invoke(arguments[0]));
+                    case "rotate" -> rotate((double) getRotation.invoke(arguments[0]));
+                    default -> throw new UnsupportedOperationException(method.getName());
                 }
-                case "rotate" -> {
-                    rotate((double) getRotation.invoke(arguments[0]));
-                    yield null;
-                }
-                default -> method.invoke(this, arguments); // methods of the object class
+                return null;
             };
+
             Object listener = Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {magnificationListener, rotationListener}, handler);
             Class.forName(GESTURE_PACKAGE + "GestureUtilities")
                     .getMethod("addGestureListenerTo", JComponent.class, Class.forName(GESTURE_PACKAGE + "GestureListener"))
                     .invoke(null, component, listener);
+
             if (windows.isEmpty()) {
                 Toolkit.getDefaultToolkit().addAWTEventListener(_ -> focusWindowUnderPointer(),
                         AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.WINDOW_FOCUS_EVENT_MASK);
@@ -98,8 +100,8 @@ public class TouchpadGestureHandler {
     }
 
     /**
-     * Zooms the main view around the mouse pointer. Touchpads report several movements per frame, so they are added up and
-     * zoom only once per frame. Does nothing while twisting, as the fingers also move closer together then.
+     * Zooms the main view around the mouse pointer. Does nothing while twisting, as the fingers also move closer together
+     * then.
      * @param magnification is the relative change in size since the last call, which is negative for zooming out.
      */
     public void magnify(double magnification) {
@@ -108,17 +110,17 @@ public class TouchpadGestureHandler {
         }
         gestureEnd.restart();
         zoomProgress += mainView.getZoom() * magnification;
-        zoomTimer.start();
+        zoomTimer.start(); // zooms once per frame, as touchpads report several movements per frame!
     }
 
     /**
      * Rotates the tile to place once the fingers rotated far enough. Rotating it further in the same direction takes a full
-     * quarter turn, so a single twist does not rotate it twice. After a short pause, a new twist begins.
+     * quarter turn, unless the fingers pause for a moment.
      * @param degrees is the rotation since the last call, which is positive for rotating to the left.
      */
     public void rotate(double degrees) {
         gestureEnd.restart();
-        twistPause.restart();
+        rotationPause.restart();
         rotationProgress += degrees;
         twisting |= Math.abs(rotationProgress) > TWIST_THRESHOLD_IN_DEGREES;
         double direction = Math.signum(rotationProgress);
@@ -136,15 +138,12 @@ public class TouchpadGestureHandler {
     }
 
     /**
-     * Finishes the current gesture, which replaces the zoom previews with smooth images and forgets all fractions.
+     * Finishes the current gesture. Replaces the zoom previews with smooth images and resets the zoom progress.
      */
     public void finishGesture() {
-        gestureEnd.stop();
-        twistPause.stop();
         zoomTimer.stop();
         applyZoomProgress();
         zoomProgress = 0;
-        resetRotation();
         twisting = false;
         if (zooming) {
             zooming = false;

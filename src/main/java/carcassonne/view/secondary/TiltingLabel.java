@@ -10,16 +10,18 @@ import javax.swing.JLabel;
 import javax.swing.Timer;
 
 /**
- * Label that can be tilted for a moment and then springs back.
+ * Label that can be tilted for a moment and then glides back.
  * @author Timur Saglam
  */
 public class TiltingLabel extends JLabel {
     private static final long serialVersionUID = 2784610953317450826L;
-    private static final int SPRING_BACK_DELAY_IN_MILLISECONDS = 200; // not shorter than the glide, which would start again!
+
     private static final int FRAME_INTERVAL_IN_MILLISECONDS = 8;
-    private static final double GLIDE_DURATION_IN_MILLISECONDS = 200;
-    private final Timer glide;
-    private final Timer release;
+    private static final int GLIDE_DURATION_IN_MILLISECONDS = 200;
+    private static final int GLIDE_DELAY_IN_MILLISECONDS = GLIDE_DURATION_IN_MILLISECONDS; // a shorter delay would restart a running glide!
+
+    private final Timer glideTimer;
+    private final Timer glideDelay;
     private double tilt;
     private double glideAngle;
     private double initialGlideAngle;
@@ -31,10 +33,11 @@ public class TiltingLabel extends JLabel {
      */
     public TiltingLabel(Icon icon) {
         super(icon);
-        glide = new Timer(FRAME_INTERVAL_IN_MILLISECONDS, _ -> glide());
-        glide.setInitialDelay(0);
-        release = new Timer(SPRING_BACK_DELAY_IN_MILLISECONDS, _ -> glideFrom(0));
-        release.setRepeats(false);
+        glideTimer = new Timer(FRAME_INTERVAL_IN_MILLISECONDS, _ -> glide());
+        glideTimer.setInitialDelay(0);
+
+        glideDelay = new Timer(GLIDE_DELAY_IN_MILLISECONDS, _ -> glideFrom(0));
+        glideDelay.setRepeats(false);
     }
 
     /**
@@ -43,12 +46,12 @@ public class TiltingLabel extends JLabel {
      */
     public void tilt(double degrees) {
         tilt = degrees;
-        release.restart();
+        glideDelay.restart();
         repaint();
     }
 
     /**
-     * Glides back from a tilted position, which adds to the current angle.
+     * Glides back to the upright position. The given angle is added to the current one.
      * @param degrees is the angle to start from, which is positive for the left.
      */
     public void glideFrom(double degrees) {
@@ -56,8 +59,7 @@ public class TiltingLabel extends JLabel {
         tilt = 0;
         initialGlideAngle = glideAngle;
         glideStart = System.nanoTime();
-        glide.restart();
-        repaint();
+        glideTimer.restart();
     }
 
     @Override
@@ -77,10 +79,10 @@ public class TiltingLabel extends JLabel {
     }
 
     private void glide() {
-        double progress = Math.min(1, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - glideStart) / GLIDE_DURATION_IN_MILLISECONDS);
+        double progress = Math.min(1, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - glideStart) / (double) GLIDE_DURATION_IN_MILLISECONDS);
         glideAngle = initialGlideAngle * (1 - progress * progress * (3 - 2 * progress)); // starts and ends slowly
         if (progress == 1) {
-            glide.stop();
+            glideTimer.stop();
         }
         repaint();
     }

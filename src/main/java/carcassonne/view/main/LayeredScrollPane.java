@@ -21,7 +21,7 @@ public class LayeredScrollPane extends JScrollPane {
     private static final int SCROLL_SPEED = 15;
     private final JLayeredPane layeredPane;
     private Point anchor;
-    private Rectangle anchoredView;
+    private Rectangle lastRestoredView;
     private double anchorOffsetX;
     private double anchorOffsetY;
 
@@ -76,18 +76,18 @@ public class LayeredScrollPane extends JScrollPane {
     public void validateAndCenter() {
         validate(); // IMPORTANT: required to allow proper centering
         centerScrollBars(getHorizontalScrollBar().getMaximum(), getVerticalScrollBar().getMaximum());
-        anchoredView = null; // forgets the remembered spot!
+        lastRestoredView = null; // forgets the remembered point!
     }
 
     /**
-     * Remembers which spot of the grid is at a certain position of the visible area. Has to be called before the layers
-     * change their size. While neither the position nor the view changes, the remembered spot is kept, as calculating it
-     * again would add a rounding error for every zoom step.
+     * Remembers which point of the grid is at a certain position of the visible area. Has to be called before the layers
+     * change their size.
      * @param position is the position in the visible area, or null for its center.
      */
     public void anchorView(Point position) {
         Rectangle view = getViewport().getViewRect();
-        if (!Objects.equals(position, anchor) || !view.equals(anchoredView)) {
+        // calculating the same point again would add a rounding error for every zoom step!
+        if (!Objects.equals(position, anchor) || !view.equals(lastRestoredView)) {
             anchor = position;
             // relative to the grid center, as grids smaller than the visible area are centered in the layered pane!
             anchorOffsetX = view.x + getAnchorX() - layeredPane.getWidth() / 2.0;
@@ -96,7 +96,7 @@ public class LayeredScrollPane extends JScrollPane {
     }
 
     /**
-     * Scrolls the remembered spot of the grid back to its position in the visible area. Has to be called after the layers
+     * Scrolls the remembered point of the grid back to its position in the visible area. Has to be called after the layers
      * changed their size and were validated.
      * @param factor is the factor by which the size of the layers changed.
      */
@@ -105,7 +105,7 @@ public class LayeredScrollPane extends JScrollPane {
         anchorOffsetY *= factor;
         getHorizontalScrollBar().setValue((int) Math.round(layeredPane.getWidth() / 2.0 + anchorOffsetX - getAnchorX()));
         getVerticalScrollBar().setValue((int) Math.round(layeredPane.getHeight() / 2.0 + anchorOffsetY - getAnchorY()));
-        anchoredView = getViewport().getViewRect();
+        lastRestoredView = getViewport().getViewRect();
     }
 
     private double getAnchorX() {

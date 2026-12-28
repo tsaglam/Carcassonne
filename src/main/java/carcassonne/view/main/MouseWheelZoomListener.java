@@ -18,7 +18,7 @@ public class MouseWheelZoomListener implements MouseWheelListener {
     private static final int TOUCHPAD_PAUSE_IN_MILLISECONDS = 500;
     private final IntConsumer zoom;
     private final JScrollPane scrollPane;
-    private double scrollProgress;
+    private double zoomProgress;
     private double horizontalRemainder;
     private double verticalRemainder;
     private boolean touchpad;
@@ -38,11 +38,11 @@ public class MouseWheelZoomListener implements MouseWheelListener {
     public void mouseWheelMoved(MouseWheelEvent event) { // TODO (HIGH) [PERFORMANCE] block here if busy
         if (event.isControlDown() || event.isMetaDown()) {
             // works for touchpads and mouse wheels, scrolling up zooms in!
-            scrollProgress -= event.getPreciseWheelRotation() * event.getScrollAmount() * PIXELS_PER_SCROLL_UNIT;
-            int pixels = (int) scrollProgress;
+            zoomProgress -= event.getPreciseWheelRotation() * event.getScrollAmount() * PIXELS_PER_SCROLL_UNIT;
+            int pixels = (int) zoomProgress;
             if (pixels != 0) {
                 zoom.accept(pixels);
-                scrollProgress -= pixels;
+                zoomProgress -= pixels;
             }
         } else if (isFromTouchpad(event)) {
             scrollPrecisely(event);
@@ -52,17 +52,15 @@ public class MouseWheelZoomListener implements MouseWheelListener {
     }
 
     /**
-     * Checks whether an event belongs to a touchpad movement. Only touchpads report movements that are too small for a
-     * whole step, while normal mouse wheels always report at least one. Later events of the same movement can contain whole
-     * steps.
+     * Checks whether an event belongs to a touchpad movement. Touchpads and high-resolution mouse wheels report movements
+     * that are too small for a whole step, while normal mouse wheels do not.
      */
     private boolean isFromTouchpad(MouseWheelEvent event) {
         if (event.getWhen() - lastScrollTime > TOUCHPAD_PAUSE_IN_MILLISECONDS) {
             touchpad = false;
-            horizontalRemainder = 0;
-            verticalRemainder = 0;
         }
         lastScrollTime = event.getWhen();
+        // later events of the same movement can contain whole steps!
         touchpad |= event.getScrollType() == MouseWheelEvent.WHEEL_UNIT_SCROLL && event.getWheelRotation() == 0;
         return touchpad;
     }

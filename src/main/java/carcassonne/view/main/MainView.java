@@ -170,7 +170,7 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
-     * Zooms with previews while keeping the spot under the mouse pointer in place. Uses the center of the visible area if
+     * Zooms with previews while keeping the point under the mouse pointer in place. Uses the center of the visible area if
      * the mouse pointer is somewhere else.
      * @param pixels is the number of pixels to zoom by, which is negative for zooming out.
      */
@@ -336,7 +336,7 @@ public class MainView extends JFrame implements NotifiableView {
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
             setZoom(newLevel, mode, anchor);
-            menu.getZoomSlider().setValue(zoomLevel); // also moves the slider for keys, menu, and mouse wheel!
+            menu.getZoomSlider().setValue(zoomLevel); // also moves the slider when zooming without it!
         }
     }
 

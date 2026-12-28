@@ -23,8 +23,8 @@ class LayeredScrollPaneTest {
     private final LayeredScrollPane scrollPane = new LayeredScrollPane();
 
     @Test
-    @DisplayName("The spot under the pointer stays there at every zoom level")
-    void testSpotStaysUnderPointer() throws InterruptedException, InvocationTargetException {
+    @DisplayName("The point under the pointer stays there after many zoom steps")
+    void testPointStaysUnderPointer() throws InterruptedException, InvocationTargetException {
         assumeFalse(GraphicsEnvironment.isHeadless(), "Requires headful AWT to run.");
         SwingUtilities.invokeAndWait(() -> {
             resizeLayer(100);
