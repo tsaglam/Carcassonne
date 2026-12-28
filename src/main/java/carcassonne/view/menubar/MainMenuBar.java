@@ -1,5 +1,6 @@
 package carcassonne.view.menubar;
 
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -30,6 +31,7 @@ public class MainMenuBar extends JMenuBar {
     private static final String NEW_ROUND = "Start New Round";
     private static final String OPTIONS = "Options";
     private static final String PLAYER_SETTINGS = "Player Settings";
+    private static final String TILE_PREVIEW = "Preview Tile on Hover";
     private static final String VIEW = "View";
     private static final String ABOUT = "About";
 
@@ -139,6 +141,10 @@ public class MainMenuBar extends JMenuBar {
         menuView.add(slider.getZoomIn());
         menuView.add(slider);
         menuView.add(slider.getZoomOut());
+        menuView.addSeparator();
+        JCheckBoxMenuItem itemTilePreview = new JCheckBoxMenuItem(TILE_PREVIEW, true);
+        itemTilePreview.addActionListener(_ -> mainView.setTilePreviewEnabled(itemTilePreview.isSelected()));
+        menuView.add(itemTilePreview);
         add(menuView);
     }
 }

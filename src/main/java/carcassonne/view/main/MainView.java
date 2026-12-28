@@ -45,8 +45,9 @@ public class MainView extends JFrame implements NotifiableView {
     // FIELDS:
     private final ControllerFacade controller;
     private Player currentPlayer;
-    private Tile previewedTile;
-    private BufferedImage coloredHighlight;
+    private transient Tile previewedTile;
+    private boolean isTilePreviewEnabled;
+    private transient BufferedImage coloredHighlight;
     private int gridHeight;
     private int gridWidth;
     private MeepleLayer meepleLayer;
@@ -65,6 +66,7 @@ public class MainView extends JFrame implements NotifiableView {
         gridHeight = controller.getSettings().getGridHeight();
         zoomLevel = ZoomConfig.DEFAULT_LEVEL.pixels();
         previewedTile = new Tile(TileType.Null);
+        isTilePreviewEnabled = true;
         buildFrame();
     }
 
@@ -236,6 +238,17 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
+     * Enables or disables the mouseover preview of the tile. If disabled, only the color of the current player is shown.
+     * @param isTilePreviewEnabled determines whether the tile is previewed.
+     */
+    public void setTilePreviewEnabled(boolean isTilePreviewEnabled) {
+        this.isTilePreviewEnabled = isTilePreviewEnabled;
+        if (currentPlayer != null) { // only update highlights when there is an active round
+            refreshHighlight();
+        }
+    }
+
+    /**
      * Highlights a position on the grid to indicate that the tile is a possible placement spot.
      * @param x is the x coordinate.
      * @param y is the y coordinate.
@@ -357,7 +370,8 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     private void refreshHighlight() {
-        coloredHighlight = PaintShop.getColoredTilePreview(previewedTile, currentPlayer);
+        Tile tile = isTilePreviewEnabled ? previewedTile : new Tile(TileType.Null);
+        coloredHighlight = PaintShop.getColoredTilePreview(tile, currentPlayer);
         tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, false));
     }
 
