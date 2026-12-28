@@ -38,6 +38,7 @@ public class TileView extends SecondaryView {
     private List<TiltingLabel> tileLabels;
     private List<Tile> tiles;
     private int selectionIndex;
+    private final MainView mainView;
 
     /**
      * Simple constructor which uses the constructor of the <code>Smallview</code>.
@@ -46,6 +47,7 @@ public class TileView extends SecondaryView {
      */
     public TileView(ControllerFacade controller, MainView ui) {
         super(controller, ui);
+        mainView = ui;
         buildContent();
         pack();
         selectionSize = dialogPanel.getWidth() - VERTICAL_SPACE;
@@ -71,6 +73,7 @@ public class TileView extends SecondaryView {
             tiles.get(selectionIndex).rotateLeft();
             updateTileLabel(selectionIndex);
             tileLabels.get(selectionIndex).glideFrom(-QUARTER_TURN_IN_DEGREES);
+            updateTilePreview();
         }
     }
 
@@ -82,6 +85,7 @@ public class TileView extends SecondaryView {
             tiles.get(selectionIndex).rotateRight();
             updateTileLabel(selectionIndex);
             tileLabels.get(selectionIndex).glideFrom(QUARTER_TURN_IN_DEGREES);
+            updateTilePreview();
         }
     }
 
@@ -124,6 +128,7 @@ public class TileView extends SecondaryView {
             setCurrentPlayer(currentPlayer);
             updatePreviewLabels();
             showUI();
+            updateTilePreview();
         }
     }
 
@@ -145,6 +150,7 @@ public class TileView extends SecondaryView {
             selectionIndex = index;
             updateTileLabel(index);
             updateTileLabel(oldSelection);
+            updateTilePreview();
         }
     }
 
@@ -207,6 +213,13 @@ public class TileView extends SecondaryView {
         for (int i = 0; i < tiles.size(); i++) {
             tileLabels.get(i).setVisible(true);
             updateTileLabel(i);
+        }
+    }
+
+    // Shows the selected tile on the grid, but only while it can be placed.
+    private void updateTilePreview() {
+        if (isVisible()) {
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 

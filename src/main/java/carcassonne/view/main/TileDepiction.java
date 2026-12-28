@@ -28,6 +28,7 @@ public class TileDepiction {
     private BufferedImage coloredTile;
     private int tileSize;
     private Player recentlyPlaced;
+    private boolean isHovered;
 
     /**
      * Simple constructor calling the <codeJLabel>JLabel(ImageIcon image)</code> constructor.
@@ -60,13 +61,13 @@ public class TileDepiction {
 
             @Override
             public void mouseEntered(MouseEvent event) {
-                if (highlightTile.equals(tile) && coloredHighlight != null) {
-                    label.setIcon(coloredHighlight);
-                }
+                isHovered = true;
+                showColoredHighlight();
             }
 
             @Override
             public void mouseExited(MouseEvent event) {
+                isHovered = false;
                 if (highlightTile.equals(tile)) {
                     setTile(highlightTile);
                 }
@@ -96,14 +97,16 @@ public class TileDepiction {
         } else {
             label.setIcon(PaintShop.getScaledIcon(coloredTile, tileSize, preview));
         }
+        showColoredHighlight();
     }
 
     /**
-     * Sets a colored mouseover highlight.
+     * Sets a colored mouseover highlight, which is immediately visible if the mouse is over this tile.
      * @param coloredHighlight is the {@link ImageIcon} depicting the highlight, or null for no highlight.
      */
     public void setColoredHighlight(ImageIcon coloredHighlight) {
         this.coloredHighlight = coloredHighlight;
+        showColoredHighlight();
     }
 
     /**
@@ -161,5 +164,11 @@ public class TileDepiction {
      */
     public Tile getTile() {
         return tile;
+    }
+
+    private void showColoredHighlight() {
+        if (isHovered && highlightTile.equals(tile) && coloredHighlight != null) {
+            label.setIcon(coloredHighlight);
+        }
     }
 }

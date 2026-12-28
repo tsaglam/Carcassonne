@@ -8,10 +8,10 @@ import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.Point;
 import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import javax.swing.ActionMap;
-import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -22,6 +22,7 @@ import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TileType;
 import carcassonne.view.GlobalKeyBindingManager;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.PaintShop;
@@ -44,6 +45,8 @@ public class MainView extends JFrame implements NotifiableView {
     // FIELDS:
     private final ControllerFacade controller;
     private Player currentPlayer;
+    private Tile tilePreview;
+    private BufferedImage coloredHighlight;
     private int gridHeight;
     private int gridWidth;
     private MeepleLayer meepleLayer;
@@ -61,6 +64,7 @@ public class MainView extends JFrame implements NotifiableView {
         gridWidth = controller.getSettings().getGridWidth();
         gridHeight = controller.getSettings().getGridHeight();
         zoomLevel = ZoomConfig.DEFAULT_LEVEL.pixels();
+        tilePreview = new Tile(TileType.Null);
         buildFrame();
     }
 
@@ -193,11 +197,7 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public void updateToChangedZoomLevel(ZoomMode mode) {
         if (currentPlayer != null) { // only update highlights when there is an active round
-            if (mode == SMOOTH) {
-                tileLayer.refreshHighlight(PaintShop.getColoredHighlight(currentPlayer, zoomLevel));
-            } else {
-                tileLayer.disableColoredHighlight();
-            }
+            tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, mode == FAST));
         }
         tileLayer.changeZoomLevel(zoomLevel, mode == FAST);
         meepleLayer.synchronizeLayerSizes(gridWidth, gridHeight, zoomLevel); // IMPORTANT: Ensures that the meeples are on the tiles.
@@ -215,8 +215,24 @@ public class MainView extends JFrame implements NotifiableView {
             scrollPane.validateAndCenter(); // ensures centered view on game start for heterogeneous multi-monitor setups
         }
         this.currentPlayer = currentPlayer;
-        ImageIcon newHighlight = PaintShop.getColoredHighlight(currentPlayer, zoomLevel);
-        tileLayer.refreshHighlight(newHighlight);
+        refreshHighlight();
+    }
+
+    /**
+     * Shows a tile as mouseover preview on the possible placement spots.
+     * @param tile is the tile to preview.
+     */
+    public void setTilePreview(Tile tile) {
+        checkParameters(tile);
+        tilePreview = tile;
+        refreshHighlight();
+    }
+
+    /**
+     * Removes the tile from the mouseover preview, which then only shows the color of the current player.
+     */
+    public void resetTilePreview() {
+        setTilePreview(new Tile(TileType.Null));
     }
 
     /**
@@ -338,6 +354,11 @@ public class MainView extends JFrame implements NotifiableView {
             setZoom(newLevel, mode, anchor);
             menu.getZoomSlider().setValue(zoomLevel); // also moves the slider when zooming without it!
         }
+    }
+
+    private void refreshHighlight() {
+        coloredHighlight = PaintShop.getColoredTile(tilePreview, currentPlayer);
+        tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, false));
     }
 
     private void checkCoordinates(int x, int y) {

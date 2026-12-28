@@ -27,7 +27,6 @@ import carcassonne.util.MultiResolutionTileImage;
 public final class PaintShop {
     private static final int HIGH_DPI_FACTOR = 2;
     private static final BufferedImage emblemImage = ensureIntArgb(ImageLoadingUtil.EMBLEM.createBufferedImage());
-    private static final BufferedImage highlightBaseImage = ensureIntArgb(ImageLoadingUtil.NULL_TILE.createBufferedImage());
     private static final BufferedImage highlightImage = ensureIntArgb(ImageLoadingUtil.HIGHLIGHT.createBufferedImage());
     private static final int MAXIMAL_ALPHA = 255;
     private static final int MAXIMUM_MEEPLE_CACHE_SIZE = 500;
@@ -65,16 +64,6 @@ public final class PaintShop {
      */
     public static void clearCachedImages() {
         cachedMeepleImages.clear();
-    }
-
-    /**
-     * Returns a custom colored highlight image.
-     * @param player determines the color of the highlight.
-     * @param size is the edge length in pixels of the image.
-     * @return the highlighted tile.
-     */
-    public static ImageIcon getColoredHighlight(Player player, int size) {
-        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, player.getColor()), size, false);
     }
 
     /**

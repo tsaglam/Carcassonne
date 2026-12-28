@@ -3,6 +3,7 @@ package carcassonne.view.main;
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.Mockito.mock;
@@ -10,6 +11,7 @@ import static org.mockito.Mockito.mock;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.image.MultiResolutionImage;
 
@@ -26,7 +28,7 @@ import carcassonne.model.tile.TileType;
 import carcassonne.settings.GameSettings;
 
 /**
- * Tests how a {@link TileDepiction} shows highlighted tiles while zooming.
+ * Tests how a {@link TileDepiction} shows highlighted tiles while zooming and hovering.
  */
 class TileDepictionTest {
     private static final int TILE_SIZE = 64;
@@ -62,6 +64,35 @@ class TileDepictionTest {
         assertNotEquals(getCenterColor(getPaintedImage(depiction, LARGER_TILE_SIZE)), getCenterColor(coloredTile), "Final image should be colored!");
         depiction.setTileSize(TILE_RESOLUTION, true);
         assertNotEquals(getCenterColor(getPaintedImage(depiction, TILE_RESOLUTION)), getCenterColor(coloredPreview), "Preview should be colored!");
+    }
+
+    @Test
+    @DisplayName("Hovered placement spots always show the latest preview")
+    void testHoveringPlacementSpot() {
+        // Setup:
+        Tile highlightTile = new Tile(TileType.Null);
+        TileDepiction depiction = new TileDepiction(TILE_SIZE, new Tile(TileType.Null), highlightTile, mock(ControllerFacade.class), 0, 0);
+        depiction.highlightSelection();
+        ImageIcon preview = new ImageIcon();
+        ImageIcon rotatedPreview = new ImageIcon();
+        depiction.setColoredHighlight(preview);
+        assertNotSame(preview, depiction.getLabel().getIcon(), "Preview should only be visible while hovering!");
+
+        // Change the preview and zoom while hovering:
+        moveMouse(depiction, MouseEvent.MOUSE_ENTERED);
+        assertSame(preview, depiction.getLabel().getIcon(), "Preview should be visible while hovering!");
+        depiction.setColoredHighlight(rotatedPreview);
+        depiction.setTileSize(LARGER_TILE_SIZE, true);
+        assertSame(rotatedPreview, depiction.getLabel().getIcon(), "Preview should be up to date!");
+        assertSame(highlightTile, depiction.getTile(), "Previewed tile should not be placed!");
+
+        // Stop hovering:
+        moveMouse(depiction, MouseEvent.MOUSE_EXITED);
+        assertNotSame(rotatedPreview, depiction.getLabel().getIcon(), "Preview should disappear!");
+    }
+
+    private static void moveMouse(TileDepiction depiction, int eventType) {
+        depiction.getLabel().dispatchEvent(new MouseEvent(depiction.getLabel(), eventType, 0, 0, 0, 0, 0, false));
     }
 
     private static Image getPaintedImage(TileDepiction depiction, int size) {

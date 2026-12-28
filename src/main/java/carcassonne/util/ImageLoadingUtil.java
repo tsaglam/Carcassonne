@@ -23,7 +23,6 @@ public enum ImageLoadingUtil {
     EMBLEM("emblem.png"),
     HIGHLIGHT("highlight.png"),
     LEFT("icons/left.png"),
-    NULL_TILE("tiles/Null0.png"),
     RIGHT("icons/right.png"),
     SKIP("icons/skip.png"),
     SPLASH("splash.png");
