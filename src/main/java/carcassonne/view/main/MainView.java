@@ -160,17 +160,17 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
-     * Zooms in if the maximum zoom level has not been reached.
+     * Zooms in around the mouse pointer if the maximum zoom level has not been reached.
      */
     public void zoomIn() {
-        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH, null);
+        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH);
     }
 
     /**
-     * Zooms out if the minimum zoom level has not been reached.
+     * Zooms out around the mouse pointer if the minimum zoom level has not been reached.
      */
     public void zoomOut() {
-        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH, null);
+        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH);
     }
 
     /**
@@ -179,7 +179,7 @@ public class MainView extends JFrame implements NotifiableView {
      * @param pixels is the number of pixels to zoom by, which is negative for zooming out.
      */
     public void zoomAroundPointer(int pixels) {
-        zoomBy(pixels, FAST, scrollPane.getViewport().getMousePosition(true));
+        zoomBy(pixels, FAST);
     }
 
     /**
@@ -347,11 +347,11 @@ public class MainView extends JFrame implements NotifiableView {
         scrollPane.restoreAnchoredView(factor);
     }
 
-    private void zoomBy(int pixels, ZoomMode mode, Point anchor) {
+    private void zoomBy(int pixels, ZoomMode mode) {
         // long avoids an integer overflow for huge scroll amounts!
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
-            setZoom(newLevel, mode, anchor);
+            setZoom(newLevel, mode, scrollPane.getViewport().getMousePosition(true));
             menu.getZoomSlider().setValue(zoomLevel); // also moves the slider when zooming without it!
         }
     }
