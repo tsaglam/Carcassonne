@@ -66,8 +66,7 @@ public class MouseWheelZoomListener implements MouseWheelListener {
     }
 
     /**
-     * Scrolls at the same speed as the scroll pane, but by single pixels. The remaining fraction is kept for the next
-     * event.
+     * Scrolls at the same speed as the scroll pane, but by single pixels.
      */
     private void scrollPrecisely(MouseWheelEvent event) {
         boolean horizontal = event.isShiftDown(); // also set by macOS for horizontal touchpad movements!

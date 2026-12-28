@@ -104,7 +104,7 @@ public class TouchpadGestureHandler {
      * then.
      * @param magnification is the relative change in size since the last call, which is negative for zooming out.
      */
-    public void magnify(double magnification) {
+    private void magnify(double magnification) {
         if (twisting) {
             return;
         }
@@ -118,7 +118,7 @@ public class TouchpadGestureHandler {
      * quarter turn, unless the fingers pause for a moment.
      * @param degrees is the rotation since the last call, which is positive for rotating to the left.
      */
-    public void rotate(double degrees) {
+    private void rotate(double degrees) {
         gestureEnd.restart();
         rotationPause.restart();
         rotationProgress += degrees;
@@ -137,10 +137,7 @@ public class TouchpadGestureHandler {
         tileView.tilt(rotationProgress);
     }
 
-    /**
-     * Finishes the current gesture. Replaces the zoom previews with smooth images and resets the zoom progress.
-     */
-    public void finishGesture() {
+    private void finishGesture() {
         zoomTimer.stop();
         applyZoomProgress();
         zoomProgress = 0;

@@ -76,7 +76,7 @@ public class LayeredScrollPane extends JScrollPane {
     public void validateAndCenter() {
         validate(); // IMPORTANT: required to allow proper centering
         centerScrollBars(getHorizontalScrollBar().getMaximum(), getVerticalScrollBar().getMaximum());
-        lastRestoredView = null; // forgets the remembered point!
+        lastRestoredView = null;
     }
 
     /**
