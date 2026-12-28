@@ -1,5 +1,6 @@
 package carcassonne.view;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -30,10 +31,6 @@ public final class PaintShop {
     private static final BufferedImage highlightImage = ensureIntArgb(ImageLoadingUtil.HIGHLIGHT.createBufferedImage());
     private static final int MAXIMAL_ALPHA = 255;
     private static final float PREVIEW_COLOR_REDUCTION = 0.4f;
-    // brightness as perceived by the human eye:
-    private static final float RED_WEIGHT = 0.299f;
-    private static final float GREEN_WEIGHT = 0.587f;
-    private static final float BLUE_WEIGHT = 0.114f;
     private static final int MAXIMUM_MEEPLE_CACHE_SIZE = 500;
     private static final ConcurrentHashMap<String, ImageIcon> cachedMeepleImages = new ConcurrentHashMap<>();
     private static final Map<TerrainType, BufferedImage> templateMap = buildImageMap(true);
@@ -236,16 +233,14 @@ public final class PaintShop {
         return image;
     }
 
-    // blends every pixel with a gray of the same brightness.
     private static BufferedImage reduceColor(BufferedImage originalImage) {
+        BufferedImage grayImage = new BufferedImage(originalImage.getWidth(), originalImage.getHeight(), BufferedImage.TYPE_BYTE_GRAY);
+        grayImage.createGraphics().drawImage(originalImage, 0, 0, null);
         BufferedImage image = deepCopy(originalImage);
-        int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
-        int alpha = Math.round(MAXIMAL_ALPHA * PREVIEW_COLOR_REDUCTION);
-        for (int i = 0; i < pixels.length; i++) {
-            Color color = new Color(pixels[i]);
-            int brightness = Math.round(RED_WEIGHT * color.getRed() + GREEN_WEIGHT * color.getGreen() + BLUE_WEIGHT * color.getBlue());
-            pixels[i] = blend(pixels[i], new Color(brightness, brightness, brightness, alpha).getRGB(), false);
-        }
+        Graphics2D graphics = image.createGraphics();
+        graphics.setComposite(AlphaComposite.SrcOver.derive(PREVIEW_COLOR_REDUCTION));
+        graphics.drawImage(grayImage, 0, 0, null);
+        graphics.dispose();
         return image;
     }
 
