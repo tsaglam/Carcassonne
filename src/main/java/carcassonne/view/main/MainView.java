@@ -45,7 +45,7 @@ public class MainView extends JFrame implements NotifiableView {
     // FIELDS:
     private final ControllerFacade controller;
     private Player currentPlayer;
-    private Tile tilePreview;
+    private Tile previewedTile;
     private BufferedImage coloredHighlight;
     private int gridHeight;
     private int gridWidth;
@@ -64,7 +64,7 @@ public class MainView extends JFrame implements NotifiableView {
         gridWidth = controller.getSettings().getGridWidth();
         gridHeight = controller.getSettings().getGridHeight();
         zoomLevel = ZoomConfig.DEFAULT_LEVEL.pixels();
-        tilePreview = new Tile(TileType.Null);
+        previewedTile = new Tile(TileType.Null);
         buildFrame();
     }
 
@@ -224,7 +224,7 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public void setTilePreview(Tile tile) {
         checkParameters(tile);
-        tilePreview = tile;
+        previewedTile = tile;
         refreshHighlight();
     }
 
@@ -357,7 +357,7 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     private void refreshHighlight() {
-        coloredHighlight = PaintShop.getColoredPreview(tilePreview, currentPlayer);
+        coloredHighlight = PaintShop.getColoredTilePreview(previewedTile, currentPlayer);
         tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, false));
     }
 

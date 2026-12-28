@@ -102,7 +102,7 @@ public class TileDepiction {
 
     /**
      * Sets a colored mouseover highlight, which is immediately visible if the mouse is over this tile.
-     * @param coloredHighlight is the {@link ImageIcon} depicting the highlight, or null for no highlight.
+     * @param coloredHighlight is the {@link ImageIcon} depicting the highlight.
      */
     public void setColoredHighlight(ImageIcon coloredHighlight) {
         this.coloredHighlight = coloredHighlight;

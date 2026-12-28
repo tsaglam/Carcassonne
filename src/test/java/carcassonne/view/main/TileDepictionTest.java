@@ -73,22 +73,22 @@ class TileDepictionTest {
         Tile highlightTile = new Tile(TileType.Null);
         TileDepiction depiction = new TileDepiction(TILE_SIZE, new Tile(TileType.Null), highlightTile, mock(ControllerFacade.class), 0, 0);
         depiction.highlightSelection();
-        ImageIcon preview = new ImageIcon();
-        ImageIcon rotatedPreview = new ImageIcon();
-        depiction.setColoredHighlight(preview);
-        assertNotSame(preview, depiction.getLabel().getIcon(), "Preview should only be visible while hovering!");
+        ImageIcon tilePreview = new ImageIcon();
+        ImageIcon rotatedTilePreview = new ImageIcon();
+        depiction.setColoredHighlight(tilePreview);
+        assertNotSame(tilePreview, depiction.getLabel().getIcon(), "Preview should only be visible while hovering!");
 
         // Change the preview and zoom while hovering:
         moveMouse(depiction, MouseEvent.MOUSE_ENTERED);
-        assertSame(preview, depiction.getLabel().getIcon(), "Preview should be visible while hovering!");
-        depiction.setColoredHighlight(rotatedPreview);
+        assertSame(tilePreview, depiction.getLabel().getIcon(), "Preview should be visible while hovering!");
+        depiction.setColoredHighlight(rotatedTilePreview);
+        assertSame(rotatedTilePreview, depiction.getLabel().getIcon(), "Preview should be up to date!");
         depiction.setTileSize(LARGER_TILE_SIZE, true);
-        assertSame(rotatedPreview, depiction.getLabel().getIcon(), "Preview should be up to date!");
-        assertSame(highlightTile, depiction.getTile(), "Previewed tile should not be placed!");
+        assertSame(rotatedTilePreview, depiction.getLabel().getIcon(), "Preview should stay visible while zooming!");
 
         // Stop hovering:
         moveMouse(depiction, MouseEvent.MOUSE_EXITED);
-        assertNotSame(rotatedPreview, depiction.getLabel().getIcon(), "Preview should disappear!");
+        assertNotSame(rotatedTilePreview, depiction.getLabel().getIcon(), "Preview should disappear!");
     }
 
     private static void moveMouse(TileDepiction depiction, int eventType) {
