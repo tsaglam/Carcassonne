@@ -6,6 +6,7 @@ import static carcassonne.view.main.ZoomMode.SMOOTH;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Frame;
+import java.awt.Point;
 import java.awt.Toolkit;
 import java.util.Objects;
 
@@ -79,7 +80,9 @@ public class MainView extends JFrame implements NotifiableView {
     public void resetGrid() {
         meepleLayer.resetLayer();
         tileLayer.resetLayer();
+        currentPlayer = null; // centers the view when the next round starts!
         validate(); // might not be required all the time but is fast so it does not matter
+        scrollPane.repaintLayers(); // IMPORTANT: Prevents removed tiles from staying visible.
     }
 
     /**
@@ -156,28 +159,36 @@ public class MainView extends JFrame implements NotifiableView {
      * Zooms in if the maximum zoom level has not been reached.
      */
     public void zoomIn() {
-        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH);
+        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH, null);
     }
 
     /**
      * Zooms out if the minimum zoom level has not been reached.
      */
     public void zoomOut() {
-        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH);
+        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH, null);
     }
 
     /**
-     * Updates the zoom level.
+     * Zooms with previews while keeping the point under the mouse pointer in place. Uses the center of the visible area if
+     * the mouse pointer is somewhere else.
+     * @param pixels is the number of pixels to zoom by, which is negative for zooming out.
+     */
+    public void zoomAroundPointer(int pixels) {
+        zoomBy(pixels, FAST, scrollPane.getViewport().getMousePosition(true));
+    }
+
+    /**
+     * Updates the zoom level while keeping the center of the visible area in place.
      * @param level is the zoom level, which has to be between the minimum and maximum level.
      * @param mode determines the zoom mode, which affects image quality and performance.
      */
     public void setZoom(int level, ZoomMode mode) {
-        zoomLevel = level;
-        updateToChangedZoomLevel(mode);
+        setZoom(level, mode, null);
     }
 
     /**
-     * Updates the view to a changed zoom level. Centers the view.
+     * Updates the view to a changed zoom level.
      * @param mode determines the zoom mode, which affects image quality and performance.
      */
     public void updateToChangedZoomLevel(ZoomMode mode) {
@@ -191,7 +202,7 @@ public class MainView extends JFrame implements NotifiableView {
         tileLayer.changeZoomLevel(zoomLevel, mode == FAST);
         meepleLayer.synchronizeLayerSizes(gridWidth, gridHeight, zoomLevel); // IMPORTANT: Ensures that the meeples are on the tiles.
         meepleLayer.changeZoomLevel(zoomLevel);
-        scrollPane.validateAndCenter();
+        scrollPane.validate();
         scrollPane.repaintLayers(); // IMPORTANT: Prevents meeples from disappearing.
     }
 
@@ -300,7 +311,7 @@ public class MainView extends JFrame implements NotifiableView {
         setLayout(new BorderLayout());
         scrollPane = LookAndFeelUtil.createModifiedScrollPane();
         scrollPane.addLayers(meepleLayer, tileLayer);
-        scrollPane.addZoomListener(it -> zoomBy(it, FAST));
+        scrollPane.addZoomListener(this::zoomAroundPointer);
         add(scrollPane, BorderLayout.CENTER);
         setMinimumSize(MINIMAL_WINDOW_SIZE);
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -312,12 +323,20 @@ public class MainView extends JFrame implements NotifiableView {
         pack();
     }
 
-    private void zoomBy(int pixels, ZoomMode mode) {
+    private void setZoom(int level, ZoomMode mode, Point anchor) {
+        double factor = (double) level / zoomLevel;
+        zoomLevel = level;
+        scrollPane.anchorView(anchor);
+        updateToChangedZoomLevel(mode);
+        scrollPane.restoreAnchoredView(factor);
+    }
+
+    private void zoomBy(int pixels, ZoomMode mode, Point anchor) {
         // long avoids an integer overflow for huge scroll amounts!
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
-            setZoom(newLevel, mode);
-            menu.getZoomSlider().setValue(zoomLevel); // also moves the slider for keys, menu, and mouse wheel!
+            setZoom(newLevel, mode, anchor);
+            menu.getZoomSlider().setValue(zoomLevel); // also moves the slider when zooming without it!
         }
     }
 

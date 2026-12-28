@@ -1,3 +1,4 @@
 Manifest-Version: 1.0
 SplashScreen-Image: splash.png
 Main-Class: carcassonne.Carcassonne
+Add-Exports: java.desktop/com.apple.eawt.event
