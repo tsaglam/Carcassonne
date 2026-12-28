@@ -357,7 +357,7 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     private void refreshHighlight() {
-        coloredHighlight = PaintShop.getColoredTile(tilePreview, currentPlayer);
+        coloredHighlight = PaintShop.getColoredPreview(tilePreview, currentPlayer);
         tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, false));
     }
 

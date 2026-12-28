@@ -29,6 +29,7 @@ public final class PaintShop {
     private static final BufferedImage emblemImage = ensureIntArgb(ImageLoadingUtil.EMBLEM.createBufferedImage());
     private static final BufferedImage highlightImage = ensureIntArgb(ImageLoadingUtil.HIGHLIGHT.createBufferedImage());
     private static final int MAXIMAL_ALPHA = 255;
+    private static final float PREVIEW_COLOR_REDUCTION = 0.4f;
     private static final int MAXIMUM_MEEPLE_CACHE_SIZE = 500;
     private static final ConcurrentHashMap<String, ImageIcon> cachedMeepleImages = new ConcurrentHashMap<>();
     private static final Map<TerrainType, BufferedImage> templateMap = buildImageMap(true);
@@ -75,6 +76,18 @@ public final class PaintShop {
     public static BufferedImage getColoredTile(Tile tile, Player player) {
         BufferedImage baseImage = ConcurrentTileImageScaler.getOriginalImage(tile);
         // copy again, as images with direct pixel access never stay on the graphics card!
+        return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, player.getColor()));
+    }
+
+    /**
+     * Returns a colored tile image like {@link #getColoredTile(Tile, Player)}, but with paler tile colors to distinguish
+     * the preview from placed tiles.
+     * @param tile is the tile to be previewed.
+     * @param player is the player whose color is used.
+     * @return the colored preview image.
+     */
+    public static BufferedImage getColoredPreview(Tile tile, Player player) {
+        BufferedImage baseImage = reduceColor(ConcurrentTileImageScaler.getOriginalImage(tile), PREVIEW_COLOR_REDUCTION);
         return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, player.getColor()));
     }
 
@@ -215,6 +228,23 @@ public final class PaintShop {
                 int maskAlpha = (maskPixels[index] >> 24) & 0xFF;
                 imagePixels[index] = blend(imagePixels[index], (maskAlpha << 24) | (targetColor.getRGB() & 0x00FFFFFF), true);
             }
+        }
+        return image;
+    }
+
+    // blends every pixel with its own brightness, a reduction of 1 results in a grayscale image.
+    private static BufferedImage reduceColor(BufferedImage originalImage, float reduction) {
+        BufferedImage image = deepCopy(originalImage);
+        int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+        for (int i = 0; i < pixels.length; i++) {
+            int red = (pixels[i] >> 16) & 0xFF;
+            int green = (pixels[i] >> 8) & 0xFF;
+            int blue = pixels[i] & 0xFF;
+            float brightness = 0.299f * red + 0.587f * green + 0.114f * blue; // the eye is most sensitive to green
+            red += Math.round((brightness - red) * reduction);
+            green += Math.round((brightness - green) * reduction);
+            blue += Math.round((brightness - blue) * reduction);
+            pixels[i] = (pixels[i] & 0xFF000000) | (red << 16) | (green << 8) | blue;
         }
         return image;
     }
