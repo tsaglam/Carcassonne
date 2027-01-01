@@ -114,6 +114,14 @@ public class TileLayer extends JPanel {
     }
 
     /**
+     * Tilts the highlight under the mouse.
+     * @param degrees is the angle, which is positive for tilting to the left.
+     */
+    public void tiltHighlight(double degrees) {
+        tileLabels.forEach(it -> it.tiltHighlight(degrees));
+    }
+
+    /**
      * Refreshes the placement highlights.
      */
     public void refreshPlacementHighlights() {

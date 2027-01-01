@@ -231,6 +231,16 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
+     * Tilts the mouseover preview, if it shows the tile.
+     * @param degrees is the angle, which is positive for tilting to the left.
+     */
+    public void tiltTilePreview(double degrees) {
+        if (isTilePreviewEnabled) {
+            tileLayer.tiltHighlight(degrees);
+        }
+    }
+
+    /**
      * Removes the tile from the mouseover preview, which then only shows the color of the current player.
      */
     public void resetTilePreview() {

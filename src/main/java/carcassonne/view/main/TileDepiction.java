@@ -13,6 +13,7 @@ import carcassonne.model.Player;
 import carcassonne.model.tile.Tile;
 import carcassonne.model.tile.TileType;
 import carcassonne.view.PaintShop;
+import carcassonne.view.util.TiltingLabel;
 
 /**
  * Is a simple class derived form JLabel, which stores (additionally to the JLabel functions) the coordinates of the
@@ -23,7 +24,7 @@ public class TileDepiction {
     private Tile tile;
     private final Tile defaultTile;
     private final Tile highlightTile;
-    private final JLabel label;
+    private final TiltingLabel label;
     private ImageIcon coloredHighlight;
     private BufferedImage coloredTile;
     private int tileSize;
@@ -43,7 +44,7 @@ public class TileDepiction {
         this.defaultTile = defaultTile;
         this.highlightTile = highlightTile;
         this.tileSize = tileSize;
-        label = new JLabel();
+        label = new TiltingLabel(null);
         reset();
         label.addMouseListener(new MouseAdapter() {
             /**
@@ -83,6 +84,7 @@ public class TileDepiction {
         this.tile = tile;
         coloredTile = recentlyPlaced == null ? null : PaintShop.getColoredTile(tile, recentlyPlaced);
         setTileSize(tileSize, false);
+        label.straighten();
     }
 
     /**
@@ -107,6 +109,16 @@ public class TileDepiction {
     public void setColoredHighlight(ImageIcon coloredHighlight) {
         this.coloredHighlight = coloredHighlight;
         showColoredHighlight();
+    }
+
+    /**
+     * If the mouse is over this possible placement spot, tilts the highlight.
+     * @param degrees is the angle, which is positive for tilting to the left.
+     */
+    public void tiltHighlight(double degrees) {
+        if (isColoredHighlightVisible()) {
+            label.tilt(degrees);
+        }
     }
 
     /**
@@ -167,8 +179,13 @@ public class TileDepiction {
     }
 
     private void showColoredHighlight() {
-        if (isHovered && highlightTile.equals(tile) && coloredHighlight != null) {
+        if (isColoredHighlightVisible()) {
             label.setIcon(coloredHighlight);
+            label.setBackdrop(highlightTile.getScaledIcon(tileSize));
         }
+    }
+
+    private boolean isColoredHighlightVisible() {
+        return isHovered && highlightTile.equals(tile) && coloredHighlight != null;
     }
 }

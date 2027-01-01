@@ -1,7 +1,9 @@
 package carcassonne.view.main;
 
 import static carcassonne.settings.GameSettings.TILE_RESOLUTION;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -14,6 +16,7 @@ import java.awt.Image;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.image.MultiResolutionImage;
+import java.util.Arrays;
 
 import javax.swing.ImageIcon;
 
@@ -33,6 +36,7 @@ import carcassonne.settings.GameSettings;
 class TileDepictionTest {
     private static final int TILE_SIZE = 64;
     private static final int LARGER_TILE_SIZE = 96;
+    private static final double TILT_IN_DEGREES = 30;
 
     @BeforeAll
     static void requireHeadfulAwt() {
@@ -89,6 +93,35 @@ class TileDepictionTest {
         // Stop hovering:
         moveMouse(depiction, MouseEvent.MOUSE_EXITED);
         assertNotSame(rotatedTilePreview, depiction.getLabel().getIcon(), "Preview should disappear!");
+    }
+
+    @Test
+    @DisplayName("Only the hovered preview can be tilted")
+    void testTiltingPreview() {
+        TileDepiction depiction = new TileDepiction(TILE_SIZE, new Tile(TileType.Null), new Tile(TileType.Null), mock(ControllerFacade.class), 0, 0);
+        depiction.getLabel().setSize(TILE_SIZE, TILE_SIZE);
+        depiction.highlightSelection();
+        depiction.setColoredHighlight(new Tile(TileType.Monastery).getScaledIcon(TILE_SIZE));
+        int[] emptySpot = paintLabel(depiction);
+        depiction.tiltHighlight(TILT_IN_DEGREES);
+        assertArrayEquals(emptySpot, paintLabel(depiction), "Empty spot should not be tilted!");
+
+        moveMouse(depiction, MouseEvent.MOUSE_ENTERED);
+        int[] uprightPreview = paintLabel(depiction);
+        depiction.tiltHighlight(TILT_IN_DEGREES);
+        assertFalse(Arrays.equals(uprightPreview, paintLabel(depiction)), "Preview should be tilted!");
+        assertEquals(emptySpot[0], paintLabel(depiction)[0], "Empty spot should be visible behind the preview!");
+
+        moveMouse(depiction, MouseEvent.MOUSE_EXITED);
+        assertArrayEquals(emptySpot, paintLabel(depiction), "Empty spot should be upright again!");
+    }
+
+    private static int[] paintLabel(TileDepiction depiction) {
+        BufferedImage image = new BufferedImage(TILE_SIZE, TILE_SIZE, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        depiction.getLabel().paint(graphics);
+        graphics.dispose();
+        return image.getRGB(0, 0, TILE_SIZE, TILE_SIZE, null, 0, TILE_SIZE);
     }
 
     private static void moveMouse(TileDepiction depiction, int eventType) {
