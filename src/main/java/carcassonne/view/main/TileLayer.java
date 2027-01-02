@@ -107,18 +107,10 @@ public class TileLayer extends JPanel {
 
     /**
      * Refreshes the highlight image.
-     * @param newHighlight is the new image, or null for no highlight.
+     * @param newHighlight is the new image.
      */
     public void refreshHighlight(ImageIcon newHighlight) {
         tileLabels.forEach(it -> it.setColoredHighlight(newHighlight));
-    }
-
-    /**
-     * Temporarily disables colored tile mouseover highlight for possible placement spots (during zooming). The highlighting
-     * is indirectly enabled again when calling {@link #refreshHighlight(ImageIcon)}.
-     */
-    public void disableColoredHighlight() {
-        refreshHighlight(null);
     }
 
     /**

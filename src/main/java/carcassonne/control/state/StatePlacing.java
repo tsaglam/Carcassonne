@@ -12,6 +12,7 @@ import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
 import carcassonne.settings.GameSettings;
 import carcassonne.view.ViewFacade;
+import carcassonne.view.main.MainView;
 import carcassonne.view.util.GameMessage;
 
 /**
@@ -156,6 +157,7 @@ public class StatePlacing extends AbstractGameState {
     @Override
     protected void exit() {
         views.onTileView(it -> it.setVisible(false));
+        views.onMainView(MainView::resetTilePreview);
     }
 
 }

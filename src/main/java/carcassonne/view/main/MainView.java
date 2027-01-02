@@ -8,10 +8,10 @@ import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.Point;
 import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 import javax.swing.ActionMap;
-import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -22,6 +22,7 @@ import carcassonne.model.Player;
 import carcassonne.model.grid.GridDirection;
 import carcassonne.model.grid.GridSpot;
 import carcassonne.model.tile.Tile;
+import carcassonne.model.tile.TileType;
 import carcassonne.view.GlobalKeyBindingManager;
 import carcassonne.view.NotifiableView;
 import carcassonne.view.PaintShop;
@@ -44,6 +45,9 @@ public class MainView extends JFrame implements NotifiableView {
     // FIELDS:
     private final ControllerFacade controller;
     private Player currentPlayer;
+    private transient Tile previewedTile;
+    private boolean isTilePreviewEnabled;
+    private transient BufferedImage coloredHighlight;
     private int gridHeight;
     private int gridWidth;
     private MeepleLayer meepleLayer;
@@ -61,6 +65,8 @@ public class MainView extends JFrame implements NotifiableView {
         gridWidth = controller.getSettings().getGridWidth();
         gridHeight = controller.getSettings().getGridHeight();
         zoomLevel = ZoomConfig.DEFAULT_LEVEL.pixels();
+        previewedTile = new Tile(TileType.Null);
+        isTilePreviewEnabled = true;
         buildFrame();
     }
 
@@ -156,17 +162,17 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
-     * Zooms in if the maximum zoom level has not been reached.
+     * Zooms in around the mouse pointer if the maximum zoom level has not been reached.
      */
     public void zoomIn() {
-        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH, null);
+        zoomBy(ZoomConfig.STEP.pixels(), SMOOTH);
     }
 
     /**
-     * Zooms out if the minimum zoom level has not been reached.
+     * Zooms out around the mouse pointer if the minimum zoom level has not been reached.
      */
     public void zoomOut() {
-        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH, null);
+        zoomBy(-ZoomConfig.STEP.pixels(), SMOOTH);
     }
 
     /**
@@ -175,7 +181,7 @@ public class MainView extends JFrame implements NotifiableView {
      * @param pixels is the number of pixels to zoom by, which is negative for zooming out.
      */
     public void zoomAroundPointer(int pixels) {
-        zoomBy(pixels, FAST, scrollPane.getViewport().getMousePosition(true));
+        zoomBy(pixels, FAST);
     }
 
     /**
@@ -193,11 +199,7 @@ public class MainView extends JFrame implements NotifiableView {
      */
     public void updateToChangedZoomLevel(ZoomMode mode) {
         if (currentPlayer != null) { // only update highlights when there is an active round
-            if (mode == SMOOTH) {
-                tileLayer.refreshHighlight(PaintShop.getColoredHighlight(currentPlayer, zoomLevel));
-            } else {
-                tileLayer.disableColoredHighlight();
-            }
+            tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, mode == FAST));
         }
         tileLayer.changeZoomLevel(zoomLevel, mode == FAST);
         meepleLayer.synchronizeLayerSizes(gridWidth, gridHeight, zoomLevel); // IMPORTANT: Ensures that the meeples are on the tiles.
@@ -215,8 +217,35 @@ public class MainView extends JFrame implements NotifiableView {
             scrollPane.validateAndCenter(); // ensures centered view on game start for heterogeneous multi-monitor setups
         }
         this.currentPlayer = currentPlayer;
-        ImageIcon newHighlight = PaintShop.getColoredHighlight(currentPlayer, zoomLevel);
-        tileLayer.refreshHighlight(newHighlight);
+        refreshHighlight();
+    }
+
+    /**
+     * Shows a tile as mouseover preview on the possible placement spots.
+     * @param tile is the tile to preview.
+     */
+    public void setTilePreview(Tile tile) {
+        checkParameters(tile);
+        previewedTile = tile;
+        refreshHighlight();
+    }
+
+    /**
+     * Removes the tile from the mouseover preview, which then only shows the color of the current player.
+     */
+    public void resetTilePreview() {
+        setTilePreview(new Tile(TileType.Null));
+    }
+
+    /**
+     * Enables or disables the mouseover preview of the tile. If disabled, only the color of the current player is shown.
+     * @param isTilePreviewEnabled determines whether the tile is previewed.
+     */
+    public void setTilePreviewEnabled(boolean isTilePreviewEnabled) {
+        this.isTilePreviewEnabled = isTilePreviewEnabled;
+        if (currentPlayer != null) { // only update highlights when there is an active round
+            refreshHighlight();
+        }
     }
 
     /**
@@ -331,13 +360,19 @@ public class MainView extends JFrame implements NotifiableView {
         scrollPane.restoreAnchoredView(factor);
     }
 
-    private void zoomBy(int pixels, ZoomMode mode, Point anchor) {
+    private void zoomBy(int pixels, ZoomMode mode) {
         // long avoids an integer overflow for huge scroll amounts!
         int newLevel = Math.clamp((long) zoomLevel + pixels, ZoomConfig.MIN_LEVEL.pixels(), ZoomConfig.MAX_LEVEL.pixels());
         if (newLevel != zoomLevel) {
-            setZoom(newLevel, mode, anchor);
+            setZoom(newLevel, mode, scrollPane.getViewport().getMousePosition(true));
             menu.getZoomSlider().setValue(zoomLevel); // also moves the slider when zooming without it!
         }
+    }
+
+    private void refreshHighlight() {
+        Tile tile = isTilePreviewEnabled ? previewedTile : new Tile(TileType.Null);
+        coloredHighlight = PaintShop.getColoredTilePreview(tile, currentPlayer);
+        tileLayer.refreshHighlight(PaintShop.getScaledIcon(coloredHighlight, zoomLevel, false));
     }
 
     private void checkCoordinates(int x, int y) {

@@ -38,6 +38,7 @@ public class TileView extends SecondaryView {
     private List<TiltingLabel> tileLabels;
     private List<Tile> tiles;
     private int selectionIndex;
+    private final MainView mainView;
 
     /**
      * Simple constructor which uses the constructor of the <code>Smallview</code>.
@@ -46,6 +47,7 @@ public class TileView extends SecondaryView {
      */
     public TileView(ControllerFacade controller, MainView ui) {
         super(controller, ui);
+        mainView = ui;
         buildContent();
         pack();
         selectionSize = dialogPanel.getWidth() - VERTICAL_SPACE;
@@ -71,6 +73,7 @@ public class TileView extends SecondaryView {
             tiles.get(selectionIndex).rotateLeft();
             updateTileLabel(selectionIndex);
             tileLabels.get(selectionIndex).glideFrom(-QUARTER_TURN_IN_DEGREES);
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -82,6 +85,7 @@ public class TileView extends SecondaryView {
             tiles.get(selectionIndex).rotateRight();
             updateTileLabel(selectionIndex);
             tileLabels.get(selectionIndex).glideFrom(QUARTER_TURN_IN_DEGREES);
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -124,6 +128,7 @@ public class TileView extends SecondaryView {
             setCurrentPlayer(currentPlayer);
             updatePreviewLabels();
             showUI();
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 
@@ -137,14 +142,15 @@ public class TileView extends SecondaryView {
 
     /**
      * Selects a specific tile label, increasing its size and adding a border. Resets the previous selection.
-     * @param index is the index of the label. If the index is not valid nothing will happen.
+     * @param index is the index of the label. If the index is not valid or the UI is not active nothing will happen.
      */
     private void selectTileLabel(int index) {
-        if (index < tiles.size()) {
+        if (isVisible() && index < tiles.size()) {
             int oldSelection = selectionIndex;
             selectionIndex = index;
             updateTileLabel(index);
             updateTileLabel(oldSelection);
+            mainView.setTilePreview(getSelectedTile());
         }
     }
 

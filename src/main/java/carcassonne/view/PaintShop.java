@@ -1,5 +1,6 @@
 package carcassonne.view;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -27,9 +28,9 @@ import carcassonne.util.MultiResolutionTileImage;
 public final class PaintShop {
     private static final int HIGH_DPI_FACTOR = 2;
     private static final BufferedImage emblemImage = ensureIntArgb(ImageLoadingUtil.EMBLEM.createBufferedImage());
-    private static final BufferedImage highlightBaseImage = ensureIntArgb(ImageLoadingUtil.NULL_TILE.createBufferedImage());
     private static final BufferedImage highlightImage = ensureIntArgb(ImageLoadingUtil.HIGHLIGHT.createBufferedImage());
     private static final int MAXIMAL_ALPHA = 255;
+    private static final float PREVIEW_COLOR_REDUCTION = 0.4f;
     private static final int MAXIMUM_MEEPLE_CACHE_SIZE = 500;
     private static final ConcurrentHashMap<String, ImageIcon> cachedMeepleImages = new ConcurrentHashMap<>();
     private static final Map<TerrainType, BufferedImage> templateMap = buildImageMap(true);
@@ -68,16 +69,6 @@ public final class PaintShop {
     }
 
     /**
-     * Returns a custom colored highlight image.
-     * @param player determines the color of the highlight.
-     * @param size is the edge length in pixels of the image.
-     * @return the highlighted tile.
-     */
-    public static ImageIcon getColoredHighlight(Player player, int size) {
-        return getScaledIcon(colorMaskBased(highlightBaseImage, highlightImage, player.getColor()), size, false);
-    }
-
-    /**
      * Returns a colored tile image in its original resolution. Coloring is slow, so the image should be kept while zooming.
      * @param tile is the tile to be colored.
      * @param player is the player whose color is used.
@@ -86,6 +77,18 @@ public final class PaintShop {
     public static BufferedImage getColoredTile(Tile tile, Player player) {
         BufferedImage baseImage = ConcurrentTileImageScaler.getOriginalImage(tile);
         // copy again, as images with direct pixel access never stay on the graphics card!
+        return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, player.getColor()));
+    }
+
+    /**
+     * Returns a colored tile image like {@link #getColoredTile(Tile, Player)}, but with paler tile colors to distinguish
+     * the preview from placed tiles.
+     * @param tile is the tile to be previewed.
+     * @param player is the player whose color is used.
+     * @return the colored preview image.
+     */
+    public static BufferedImage getColoredTilePreview(Tile tile, Player player) {
+        BufferedImage baseImage = reduceColor(ConcurrentTileImageScaler.getOriginalImage(tile));
         return ImageLoadingUtil.makeCompatible(colorMaskBased(baseImage, highlightImage, player.getColor()));
     }
 
@@ -227,6 +230,19 @@ public final class PaintShop {
                 imagePixels[index] = blend(imagePixels[index], (maskAlpha << 24) | (targetColor.getRGB() & 0x00FFFFFF), true);
             }
         }
+        return image;
+    }
+
+    private static BufferedImage reduceColor(BufferedImage originalImage) {
+        BufferedImage grayImage = new BufferedImage(originalImage.getWidth(), originalImage.getHeight(), BufferedImage.TYPE_BYTE_GRAY);
+        Graphics2D grayGraphics = grayImage.createGraphics();
+        grayGraphics.drawImage(originalImage, 0, 0, null);
+        grayGraphics.dispose();
+        BufferedImage image = deepCopy(originalImage);
+        Graphics2D graphics = image.createGraphics();
+        graphics.setComposite(AlphaComposite.SrcOver.derive(PREVIEW_COLOR_REDUCTION));
+        graphics.drawImage(grayImage, 0, 0, null);
+        graphics.dispose();
         return image;
     }
 
