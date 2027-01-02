@@ -5,6 +5,7 @@ import javax.swing.JSlider;
 import javax.swing.SwingConstants;
 
 import carcassonne.view.main.MainView;
+import carcassonne.view.main.ZoomMode;
 import carcassonne.view.util.ZoomConfig;
 
 /**
@@ -39,8 +40,8 @@ public class ZoomSlider extends JSlider {
         addChangeListener(zoomListener);
         zoomIn = new JMenuItem(ZOOM_IN);
         zoomOut = new JMenuItem(ZOOM_OUT);
-        zoomIn.addActionListener(_ -> mainView.zoomIn());
-        zoomOut.addActionListener(_ -> mainView.zoomOut());
+        zoomIn.addActionListener(_ -> zoomBy(ZoomConfig.STEP.pixels(), mainView));
+        zoomOut.addActionListener(_ -> zoomBy(-ZoomConfig.STEP.pixels(), mainView));
     }
 
     /**
@@ -57,5 +58,11 @@ public class ZoomSlider extends JSlider {
      */
     public JMenuItem getZoomIn() {
         return zoomIn;
+    }
+
+    // keeps the center in place, as the mouse pointer is still where the menu item was.
+    private void zoomBy(int pixels, MainView mainView) {
+        setValue(getValue() + pixels);
+        mainView.setZoom(getValue(), ZoomMode.SMOOTH);
     }
 }
