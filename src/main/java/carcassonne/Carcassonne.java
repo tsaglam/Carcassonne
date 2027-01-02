@@ -33,7 +33,7 @@ public final class Carcassonne {
      * <code>CAMetalLayer nextDrawable</code> while holding the AWT lock, so the event dispatch thread waits. Add a vendor
      * after confirming the stall.
      */
-    private static final List<String> RUNTIME_VENDORS_WITH_METAL_STALL = List.of("Oracle Corporation", "Homebrew");
+    private static final List<String> RUNTIME_VENDORS_WITH_METAL_STALL = List.of("Oracle Corporation", "Homebrew", "Eclipse Adoptium");
 
     /**
      * Main method that starts the game.
