@@ -1,4 +1,4 @@
-package carcassonne.view.secondary;
+package carcassonne.view.util;
 
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -22,6 +22,7 @@ public class TiltingLabel extends JLabel {
 
     private final Timer glideTimer;
     private final Timer glideDelay;
+    private transient Icon backdrop;
     private double tilt;
     private double glideAngle;
     private double initialGlideAngle;
@@ -36,36 +37,50 @@ public class TiltingLabel extends JLabel {
         glideTimer = new Timer(FRAME_INTERVAL_IN_MILLISECONDS, _ -> glide());
         glideTimer.setInitialDelay(0);
 
-        glideDelay = new Timer(GLIDE_DELAY_IN_MILLISECONDS, _ -> glideFrom(0));
+        glideDelay = new Timer(GLIDE_DELAY_IN_MILLISECONDS, _ -> glideBack());
         glideDelay.setRepeats(false);
     }
 
     /**
-     * Tilts the label until there are no further calls for a moment.
-     * @param degrees is the angle, which is positive for tilting to the left.
+     * Sets the icon that is visible behind the corners of the tilted label.
+     * @param backdrop is the icon.
      */
-    public void tilt(double degrees) {
-        tilt = degrees;
-        glideDelay.restart();
+    public void setBackdrop(Icon backdrop) {
+        this.backdrop = backdrop;
+    }
+
+    /**
+     * Returns to the upright position without gliding.
+     */
+    public void straighten() {
+        glideTimer.stop();
+        glideDelay.stop();
+        glideAngle = 0;
+        tilt = 0;
         repaint();
     }
 
     /**
-     * Glides back to the upright position. The given angle is added to the current one.
-     * @param degrees is the angle to start from, which is positive for the left.
+     * Tilts the label until there are no further calls for a moment. The angle is added to the one of a running glide.
+     * @param degrees is the angle, which is positive for tilting to the left. The label glides back at once if it is zero.
      */
-    public void glideFrom(double degrees) {
-        glideAngle += tilt + degrees;
-        tilt = 0;
-        initialGlideAngle = glideAngle;
-        glideStart = System.nanoTime();
-        glideTimer.restart();
+    public void tilt(double degrees) {
+        if (degrees != 0) {
+            tilt = degrees;
+            glideDelay.restart();
+            repaint();
+        } else if (tilt != 0) {
+            glideBack();
+        }
     }
 
     @Override
     protected void paintComponent(Graphics graphics) {
         Graphics2D tilted = (Graphics2D) graphics.create();
         if (tilt + glideAngle != 0) {
+            if (backdrop != null) {
+                backdrop.paintIcon(this, graphics, 0, 0);
+            }
             double angle = -Math.toRadians(tilt + glideAngle);
             double scale = 1 / (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle))); // keeps the corners visible!
             tilted.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
@@ -78,9 +93,18 @@ public class TiltingLabel extends JLabel {
         tilted.dispose();
     }
 
+    private void glideBack() {
+        glideDelay.stop();
+        glideAngle += tilt;
+        tilt = 0;
+        initialGlideAngle = glideAngle;
+        glideStart = System.nanoTime();
+        glideTimer.restart();
+    }
+
     private void glide() {
         double progress = Math.min(1, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - glideStart) / (double) GLIDE_DURATION_IN_MILLISECONDS);
-        glideAngle = initialGlideAngle * (1 - progress * progress * (3 - 2 * progress)); // starts and ends slowly
+        glideAngle = initialGlideAngle * (1 - progress) * (1 - progress); // starts fast and ends slowly
         if (progress == 1) {
             glideTimer.stop();
         }

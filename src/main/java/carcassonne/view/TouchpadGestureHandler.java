@@ -15,6 +15,7 @@ import javax.swing.MenuSelectionManager;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import carcassonne.model.tile.Tile;
 import carcassonne.view.main.MainView;
 import carcassonne.view.main.ZoomMode;
 import carcassonne.view.secondary.TileView;
@@ -33,8 +34,9 @@ public class TouchpadGestureHandler {
     private static final int ROTATION_PAUSE_IN_MILLISECONDS = 200;
     private static final int FRAME_INTERVAL_IN_MILLISECONDS = 8; // one frame at 120 Hz
     private static final double QUARTER_TURN_IN_DEGREES = 90;
-    private static final double ROTATION_THRESHOLD_IN_DEGREES = 40;
+    private static final double ROTATION_THRESHOLD_IN_DEGREES = 20;
     private static final double TWIST_THRESHOLD_IN_DEGREES = 10; // pinching barely rotates
+    private static final double PINCH_THRESHOLD = 0.1; // twisting barely changes the size
 
     private final MainView mainView;
     private final TileView tileView;
@@ -45,8 +47,10 @@ public class TouchpadGestureHandler {
     private boolean zooming;
     private boolean twisting;
     private double zoomProgress;
+    private double pinchProgress;
     private double rotationProgress;
     private double lastDirection;
+    private Tile twistedTile;
 
     /**
      * Creates the gesture handler.
@@ -114,22 +118,32 @@ public class TouchpadGestureHandler {
             return;
         }
         gestureEnd.restart();
+        pinchProgress += Math.abs(magnification);
         zoomProgress += mainView.getZoom() * magnification;
         zoomTimer.start(); // zooms once per frame, as touchpads report several movements per frame!
     }
 
     /**
-     * Rotates the tile to place once the fingers rotated far enough. Rotating it further in the same direction takes a full
-     * quarter turn, unless the fingers pause for a moment.
+     * Lets the tile to place follow the fingers until they rotated far enough, then rotates it. Rotating it further in the
+     * same direction takes a full quarter turn, unless the fingers pause for a moment. Does nothing while pinching.
      * @param degrees is the rotation since the last call, which is positive for rotating to the left.
      */
     private void rotate(double degrees) {
         gestureEnd.restart();
+        if (pinchProgress > PINCH_THRESHOLD) {
+            return;
+        }
         rotationPause.restart();
+        Tile tile = tileView.isVisible() ? tileView.getSelectedTile() : null;
+        if (tile != twistedTile) {
+            resetRotation();
+            twistedTile = tile;
+        }
         rotationProgress += degrees;
         twisting |= Math.abs(rotationProgress) > TWIST_THRESHOLD_IN_DEGREES;
         double direction = Math.signum(rotationProgress);
         double threshold = direction == lastDirection ? QUARTER_TURN_IN_DEGREES : ROTATION_THRESHOLD_IN_DEGREES;
+        double tilt = direction == lastDirection ? 0 : rotationProgress;
         if (Math.abs(rotationProgress) > threshold) {
             rotationProgress = 0;
             lastDirection = direction;
@@ -138,8 +152,10 @@ public class TouchpadGestureHandler {
             } else {
                 tileView.rotateRight();
             }
+            tileView.tilt(tilt - direction * QUARTER_TURN_IN_DEGREES); // looks like before the rotation
+            tilt = 0;
         }
-        tileView.tilt(rotationProgress);
+        tileView.tilt(tilt);
     }
 
     private void finishGesture() {
@@ -147,6 +163,7 @@ public class TouchpadGestureHandler {
         applyZoomProgress();
         zoomProgress = 0;
         twisting = false;
+        pinchProgress = 0;
         if (zooming) {
             zooming = false;
             mainView.updateToChangedZoomLevel(ZoomMode.SMOOTH);

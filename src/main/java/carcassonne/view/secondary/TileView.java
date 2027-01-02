@@ -18,6 +18,7 @@ import carcassonne.settings.GameSettings;
 import carcassonne.util.ImageLoadingUtil;
 import carcassonne.view.main.MainView;
 import carcassonne.view.util.MouseClickListener;
+import carcassonne.view.util.TiltingLabel;
 
 /**
  * view class for the tile orientation. It lets the user look at the tile to place and rotate it both right and left.
@@ -28,8 +29,6 @@ public class TileView extends SecondaryView {
     private static final int BOTTOM_SPACE = 5;
     private static final int VERTICAL_SPACE = 10;
     private static final double SELECTION_FACTOR = 0.9;
-    private static final double QUARTER_TURN_IN_DEGREES = 90;
-    private static final double TILT_FACTOR = 0.4;
     private static final int SELECTION_BORDER_WIDTH = 3;
     private static final String NO_TILE_TO_SELECT = "has no Tile to select!";
     private static final String TOOL_TIP = "Tile of type ";
@@ -72,7 +71,6 @@ public class TileView extends SecondaryView {
         if (isVisible() && selectionIndex < tiles.size()) {
             tiles.get(selectionIndex).rotateLeft();
             updateTileLabel(selectionIndex);
-            tileLabels.get(selectionIndex).glideFrom(-QUARTER_TURN_IN_DEGREES);
             mainView.setTilePreview(getSelectedTile());
         }
     }
@@ -84,17 +82,19 @@ public class TileView extends SecondaryView {
         if (isVisible() && selectionIndex < tiles.size()) {
             tiles.get(selectionIndex).rotateRight();
             updateTileLabel(selectionIndex);
-            tileLabels.get(selectionIndex).glideFrom(QUARTER_TURN_IN_DEGREES);
             mainView.setTilePreview(getSelectedTile());
         }
     }
 
     /**
-     * Tilts the selected tile a little to show that the fingers rotate, but not far enough yet to rotate the tile.
-     * @param degrees is the angle of the fingers, which is positive for tilting to the left.
+     * If the UI is active, tilts the selected tile and its preview, which glide back after a moment.
+     * @param degrees is the angle, which is positive for tilting to the left. They glide back at once if it is zero.
      */
     public void tilt(double degrees) {
-        tileLabels.get(selectionIndex).tilt(degrees * TILT_FACTOR);
+        if (isVisible()) {
+            tileLabels.get(selectionIndex).tilt(degrees);
+            mainView.tiltTilePreview(degrees);
+        }
     }
 
     /**
@@ -151,6 +151,7 @@ public class TileView extends SecondaryView {
             updateTileLabel(index);
             updateTileLabel(oldSelection);
             mainView.setTilePreview(getSelectedTile());
+            mainView.tiltTilePreview(0);
         }
     }
 
