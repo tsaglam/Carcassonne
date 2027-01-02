@@ -50,7 +50,6 @@ public class TouchpadGestureHandler {
     private double pinchProgress;
     private double rotationProgress;
     private double lastDirection;
-    private double furthestProgress;
     private Tile twistedTile;
 
     /**
@@ -125,9 +124,8 @@ public class TouchpadGestureHandler {
     }
 
     /**
-     * Lets the tile to place follow the fingers. It rotates once the fingers rotated far enough, and rotates back once they
-     * clearly return. Rotating it further in the same direction takes a full quarter turn, unless the fingers pause for a
-     * moment. Does nothing while pinching, as the fingers also rotate a little then.
+     * Lets the tile to place follow the fingers until they rotated far enough, then rotates it. Rotating it further in the
+     * same direction takes a full quarter turn, unless the fingers pause for a moment. Does nothing while pinching.
      * @param degrees is the rotation since the last call, which is positive for rotating to the left.
      */
     private void rotate(double degrees) {
@@ -144,21 +142,18 @@ public class TouchpadGestureHandler {
         rotationProgress += degrees;
         twisting |= Math.abs(rotationProgress) > TWIST_THRESHOLD_IN_DEGREES;
         double direction = Math.signum(rotationProgress);
-        double progress = lastDirection * rotationProgress;
-        furthestProgress = Math.max(furthestProgress, progress);
-        boolean isReturning = furthestProgress - progress > ROTATION_THRESHOLD_IN_DEGREES;
-        boolean isAdvancing = direction != -lastDirection && Math.abs(rotationProgress) > ROTATION_THRESHOLD_IN_DEGREES;
-        if (isReturning || isAdvancing) {
-            rotationProgress -= direction * QUARTER_TURN_IN_DEGREES;
+        double threshold = direction == lastDirection ? QUARTER_TURN_IN_DEGREES : ROTATION_THRESHOLD_IN_DEGREES;
+        if (Math.abs(rotationProgress) > threshold) {
+            rotationProgress = 0;
             lastDirection = direction;
-            furthestProgress = direction * rotationProgress;
             if (direction > 0) {
                 tileView.rotateLeft();
             } else {
                 tileView.rotateRight();
             }
+            tileView.glideFrom(-direction * QUARTER_TURN_IN_DEGREES);
         }
-        tileView.tilt(rotationProgress);
+        tileView.tilt(direction == lastDirection ? 0 : rotationProgress);
     }
 
     private void finishGesture() {
@@ -176,7 +171,6 @@ public class TouchpadGestureHandler {
     private void resetRotation() {
         rotationProgress = 0;
         lastDirection = 0;
-        furthestProgress = 0;
     }
 
     private void applyZoomProgress() {

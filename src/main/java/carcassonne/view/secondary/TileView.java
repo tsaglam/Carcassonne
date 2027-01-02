@@ -98,6 +98,17 @@ public class TileView extends SecondaryView {
     }
 
     /**
+     * If the UI is active, lets the selected tile and its preview glide to the upright position.
+     * @param degrees is the angle to start from, which is added to the current one and positive for the left.
+     */
+    public void glideFrom(double degrees) {
+        if (isVisible()) {
+            tileLabels.get(selectionIndex).glideFrom(degrees);
+            mainView.glideTilePreviewFrom(degrees);
+        }
+    }
+
+    /**
      * Selects the next tile label above the current selected one.
      */
     public void selectAbove() {
