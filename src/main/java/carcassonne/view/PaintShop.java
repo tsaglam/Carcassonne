@@ -235,7 +235,9 @@ public final class PaintShop {
 
     private static BufferedImage reduceColor(BufferedImage originalImage) {
         BufferedImage grayImage = new BufferedImage(originalImage.getWidth(), originalImage.getHeight(), BufferedImage.TYPE_BYTE_GRAY);
-        grayImage.createGraphics().drawImage(originalImage, 0, 0, null);
+        Graphics2D grayGraphics = grayImage.createGraphics();
+        grayGraphics.drawImage(originalImage, 0, 0, null);
+        grayGraphics.dispose();
         BufferedImage image = deepCopy(originalImage);
         Graphics2D graphics = image.createGraphics();
         graphics.setComposite(AlphaComposite.SrcOver.derive(PREVIEW_COLOR_REDUCTION));
