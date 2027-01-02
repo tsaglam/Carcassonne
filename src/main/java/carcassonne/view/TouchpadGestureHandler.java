@@ -143,6 +143,7 @@ public class TouchpadGestureHandler {
         twisting |= Math.abs(rotationProgress) > TWIST_THRESHOLD_IN_DEGREES;
         double direction = Math.signum(rotationProgress);
         double threshold = direction == lastDirection ? QUARTER_TURN_IN_DEGREES : ROTATION_THRESHOLD_IN_DEGREES;
+        double tilt = direction == lastDirection ? 0 : rotationProgress;
         if (Math.abs(rotationProgress) > threshold) {
             rotationProgress = 0;
             lastDirection = direction;
@@ -151,9 +152,10 @@ public class TouchpadGestureHandler {
             } else {
                 tileView.rotateRight();
             }
-            tileView.glideFrom(-direction * QUARTER_TURN_IN_DEGREES);
+            tileView.tilt(tilt - direction * QUARTER_TURN_IN_DEGREES); // looks like before the rotation
+            tilt = 0;
         }
-        tileView.tilt(direction == lastDirection ? 0 : rotationProgress);
+        tileView.tilt(tilt);
     }
 
     private void finishGesture() {

@@ -122,16 +122,6 @@ public class TileDepiction {
     }
 
     /**
-     * If the mouse is over this possible placement spot, lets the highlight glide to the upright position.
-     * @param degrees is the angle to start from, which is added to the current one and positive for the left.
-     */
-    public void glideHighlightFrom(double degrees) {
-        if (isColoredHighlightVisible()) {
-            label.glideFrom(degrees);
-        }
-    }
-
-    /**
      * Enables the colored mouseover highlight.
      */
     public void highlightSelection() {

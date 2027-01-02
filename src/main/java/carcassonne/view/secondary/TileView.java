@@ -88,23 +88,12 @@ public class TileView extends SecondaryView {
 
     /**
      * If the UI is active, tilts the selected tile and its preview, which glide back after a moment.
-     * @param degrees is the angle, which is positive for tilting to the left.
+     * @param degrees is the angle, which is positive for tilting to the left. They glide back at once if it is zero.
      */
     public void tilt(double degrees) {
         if (isVisible()) {
             tileLabels.get(selectionIndex).tilt(degrees);
             mainView.tiltTilePreview(degrees);
-        }
-    }
-
-    /**
-     * If the UI is active, lets the selected tile and its preview glide to the upright position.
-     * @param degrees is the angle to start from, which is added to the current one and positive for the left.
-     */
-    public void glideFrom(double degrees) {
-        if (isVisible()) {
-            tileLabels.get(selectionIndex).glideFrom(degrees);
-            mainView.glideTilePreviewFrom(degrees);
         }
     }
 

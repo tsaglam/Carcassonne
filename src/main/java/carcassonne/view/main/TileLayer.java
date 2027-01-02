@@ -122,14 +122,6 @@ public class TileLayer extends JPanel {
     }
 
     /**
-     * Lets the highlight under the mouse glide to the upright position.
-     * @param degrees is the angle to start from, which is added to the current one and positive for the left.
-     */
-    public void glideHighlightFrom(double degrees) {
-        tileLabels.forEach(it -> it.glideHighlightFrom(degrees));
-    }
-
-    /**
      * Refreshes the placement highlights.
      */
     public void refreshPlacementHighlights() {

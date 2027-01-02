@@ -241,16 +241,6 @@ public class MainView extends JFrame implements NotifiableView {
     }
 
     /**
-     * Lets the mouseover preview glide to the upright position, if it shows the tile.
-     * @param degrees is the angle to start from, which is added to the current one and positive for the left.
-     */
-    public void glideTilePreviewFrom(double degrees) {
-        if (isTilePreviewEnabled) {
-            tileLayer.glideHighlightFrom(degrees);
-        }
-    }
-
-    /**
      * Removes the tile from the mouseover preview, which then only shows the color of the current player.
      */
     public void resetTilePreview() {
